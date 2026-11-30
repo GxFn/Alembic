@@ -127,8 +127,8 @@ class ReleaseChecker {
     const nodeVersion = process.version;
     const majorVersion = parseInt(nodeVersion.slice(1).split('.')[0], 10);
 
-    if (majorVersion < 22) {
-      this.errors.push(`Node.js 版本过低: ${nodeVersion} (需要 >=22)`);
+    if (majorVersion < 26) {
+      this.errors.push(`Node.js 版本过低: ${nodeVersion} (需要 >=26)`);
       error(`Node.js: ${nodeVersion}`);
     } else {
       success(`Node.js: ${nodeVersion}`);

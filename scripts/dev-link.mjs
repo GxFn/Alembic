@@ -102,8 +102,8 @@ Options:
 function preflight() {
   log('Preflight checks...');
   const major = Number(process.versions.node.split('.')[0]);
-  if (major < 22) {
-    throw new Error(`Node.js >= 22 is required. Current version: ${process.versions.node}`);
+  if (major < 26) {
+    throw new Error(`Node.js >= 26 is required. Current version: ${process.versions.node}`);
   }
 
   ensureNodeModules(repoRoot, 'Run `npm ci` in the Alembic repository first.');

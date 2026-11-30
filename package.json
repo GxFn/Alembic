@@ -5,7 +5,7 @@
   "type": "module",
   "main": "dist/lib/Bootstrap.js",
   "engines": {
-    "node": ">=24.22.2"
+    "node": ">=26.13.1"
   },
   "imports": {
     "#shared/*": {
@@ -176,7 +176,7 @@
     "@types/express": "^5.0.6",
     "@types/js-yaml": "^4.0.9",
     "@types/minimist": "^1.2.5",
-    "@types/node": "^22.19.18",
+    "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^4.0.18",
     "husky": "^9.1.7",
     "lint-staged": "^16.3.2",
