@@ -1,0 +1,518 @@
+{
+  "id": "j1",
+  "viewType": "教学时序",
+  "subject": "准备工作区、启动服务、采集事实各在什么时候发生？",
+  "nodes": [
+    {
+      "name": "终端",
+      "evidence": "E-J1-01",
+      "ref": {
+        "path": "bin/cli.ts",
+        "line": 130,
+        "end": 151,
+        "symbol": {
+          "name": "command",
+          "line": 130,
+          "kind": "引用"
+        }
+      }
+    },
+    {
+      "name": "初始化服务",
+      "evidence": "E-J1-01",
+      "ref": {
+        "path": "lib/cli/SetupService.ts",
+        "line": 186,
+        "end": 223,
+        "symbol": {
+          "name": "getSteps",
+          "line": 186,
+          "kind": "MethodDeclaration"
+        }
+      }
+    },
+    {
+      "name": "本地运行时",
+      "evidence": "E-J1-06",
+      "ref": {
+        "path": "bin/daemon-server.ts",
+        "line": 109,
+        "end": 123,
+        "symbol": {
+          "name": "httpServer",
+          "line": 109,
+          "kind": "VariableDeclaration"
+        }
+      }
+    },
+    {
+      "name": "启动维护",
+      "evidence": "E-J1-07",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/runtime/UiStartupTasks.ts",
+        "line": 186,
+        "end": 200,
+        "symbol": {
+          "name": "runUiStartupTasks",
+          "line": 43,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "项目事实",
+      "evidence": "E-J1-04",
+      "ref": {
+        "path": "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+        "line": 268,
+        "end": 285,
+        "symbol": {
+          "name": "enumerateInventory",
+          "line": 268,
+          "kind": "VariableDeclaration"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-J1-01",
+      "from": "终端",
+      "to": "初始化服务",
+      "label": "安排五步",
+      "desc": "准备目录配置、知识文件、数据库、平台和向量索引。每一步单独记录结果，前一步报错后仍可能继续。",
+      "refs": [
+        {
+          "path": "bin/cli.ts",
+          "line": 130,
+          "end": 151,
+          "symbol": {
+            "name": "command",
+            "line": 130,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/cli/SetupService.ts",
+          "line": 186,
+          "end": 223,
+          "symbol": {
+            "name": "getSteps",
+            "line": 186,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "构造器的模式测试无法证明完整的五步执行和汇总。"
+    },
+    {
+      "id": "E-J1-02",
+      "from": "初始化服务",
+      "to": "本地运行时",
+      "label": "同步已有文件",
+      "desc": "数据库步骤临时打开 AppRuntime，将解析器数据根交给知识同步器，调用 sync 并跳过违规记录。finally 尝试关闭运行时并还原环境。",
+      "refs": [
+        {
+          "path": "lib/cli/SetupService.ts",
+          "line": 580,
+          "end": 623,
+          "symbol": {
+            "name": "stepDatabase",
+            "line": 571,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/cli/SetupService.ts",
+          "line": 630,
+          "end": 640,
+          "symbol": {
+            "name": "_syncRecipesToDB",
+            "line": 630,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/Bootstrap.ts",
+          "line": 203,
+          "end": 222,
+          "symbol": {
+            "name": "initializeDatabase",
+            "line": 203,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/GenerateLifecycle.test.ts",
+        "line": 55,
+        "end": 55,
+        "owner": "test should have functional database",
+        "matcher": "toBeDefined"
+      },
+      "coverage": "间接覆盖",
+      "reason": "仅检查数据库实例可用。setup 的同步参数与 finally 由源码核对。"
+    },
+    {
+      "id": "E-J1-05",
+      "from": "初始化服务",
+      "to": "终端",
+      "label": "阅读分项结果",
+      "desc": "返回 skipped 或 warning 时，向量步骤仍可能以 ok 为真进入汇总。需单独核实是否构建、索引条数和告警。",
+      "refs": [
+        {
+          "path": "lib/cli/SetupService.ts",
+          "line": 209,
+          "end": 223,
+          "symbol": {
+            "name": "run",
+            "line": 198,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/cli/SetupService.ts",
+          "line": 244,
+          "end": 257,
+          "symbol": {
+            "name": "printSummary",
+            "line": 244,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/cli/SetupService.ts",
+          "line": 745,
+          "end": 795,
+          "symbol": {
+            "name": "stepVectorIndex",
+            "line": 745,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "未找到同时核对汇总计数和向量跳过原因的用例。"
+    },
+    {
+      "id": "E-J1-06",
+      "from": "终端",
+      "to": "本地运行时",
+      "label": "另行启动服务",
+      "desc": "常规 start 激活目标项目。若创建了新 daemon，先确认健康，再对外公布就绪状态。",
+      "refs": [
+        {
+          "path": "bin/cli.ts",
+          "line": 93,
+          "end": 118,
+          "symbol": {
+            "name": "action",
+            "line": 93,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+          "line": 261,
+          "end": 275,
+          "symbol": {
+            "name": "openDashboard",
+            "line": 261,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "bin/daemon-server.ts",
+          "line": 109,
+          "end": 123,
+          "symbol": {
+            "name": "httpServer",
+            "line": 109,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "bin/daemon-server.ts",
+          "line": 213,
+          "end": 231,
+          "symbol": {
+            "name": "main",
+            "line": 54,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectRuntimeControl.test.ts",
+        "line": 674,
+        "end": 679,
+        "owner": "test switch stops the current active runtime, starts target, and ",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "间接覆盖",
+      "reason": "控制器的启动替身验证目标就绪，未执行完整启动命令。"
+    },
+    {
+      "id": "E-J1-07",
+      "from": "本地运行时",
+      "to": "启动维护",
+      "label": "后台刷新",
+      "desc": "后台在 ready 之后异步安排维护。同步已有 Markdown、检查到期暂存与刷新索引均可能发生。",
+      "refs": [
+        {
+          "path": "bin/daemon-server.ts",
+          "line": 225,
+          "end": 241,
+          "symbol": {
+            "name": "main",
+            "line": 54,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/runtime/UiStartupTasks.ts",
+          "line": 49,
+          "end": 88,
+          "symbol": {
+            "name": "runUiStartupTasks",
+            "line": 43,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/runtime/UiStartupTasks.ts",
+          "line": 94,
+          "end": 109,
+          "symbol": {
+            "name": "runUiStartupTasks",
+            "line": 43,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/runtime/UiStartupTasks.ts",
+          "line": 186,
+          "end": 200,
+          "symbol": {
+            "name": "runUiStartupTasks",
+            "line": 43,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/UiStartupRecipeGeneration.test.ts",
+        "line": 13,
+        "end": 13,
+        "owner": "test first startup plans generation without running legacy vector",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "间接覆盖",
+      "reason": "夹具只确认调用维护函数，没有验证每项维护都完成。"
+    },
+    {
+      "id": "E-J1-08",
+      "from": "启动维护",
+      "to": "本地运行时",
+      "label": "返回维护报告",
+      "desc": "有代次存储但尚无生效版本时跳过旧式向量协调，维护仍可返回 planned。读到错误列表时，需要逐项查。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/runtime/UiStartupTasks.ts",
+          "line": 116,
+          "end": 142,
+          "symbol": {
+            "name": "runUiStartupTasks",
+            "line": 43,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/runtime/UiStartupTasks.ts",
+          "line": 160,
+          "end": 183,
+          "symbol": {
+            "name": "runUiStartupTasks",
+            "line": 43,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "bin/daemon-server.ts",
+          "line": 232,
+          "end": 240,
+          "symbol": {
+            "name": "main",
+            "line": 54,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/UiStartupRecipeGeneration.test.ts",
+        "line": 14,
+        "end": 17,
+        "owner": "test first startup plans generation without running legacy vector",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "夹具维护结果为 planned，活跃代次为空。并未生成真实向量。"
+    },
+    {
+      "id": "E-J1-03",
+      "from": "本地运行时",
+      "to": "项目事实",
+      "label": "读取分析范围",
+      "desc": "收到普通后台首扫请求后，由规划器解析项目范围，准备采集输入。启动维护本身不自动创建这次任务。",
+      "refs": [
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 289,
+          "end": 312,
+          "symbol": {
+            "name": "router",
+            "line": 289,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/RecipePipelineFacade.ts",
+          "line": 54,
+          "end": 70,
+          "symbol": {
+            "name": "planGate",
+            "line": 54,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+          "line": 59,
+          "end": 73,
+          "symbol": {
+            "name": "runPlanSelectionGate",
+            "line": 48,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/project-scope/ProjectScopeAnalysis.ts",
+          "line": 104,
+          "end": 120,
+          "symbol": {
+            "name": "resolveProjectScopeAnalysisContext",
+            "line": 104,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        "line": 580,
+        "end": 585,
+        "owner": "test allows coldStart plans without module bindings",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "间接覆盖",
+      "reason": "断言计划消费者重新打开事实，HTTP 触发过程按调用链核实。"
+    },
+    {
+      "id": "E-J1-04",
+      "from": "项目事实",
+      "to": "本地运行时",
+      "label": "回读文件清单",
+      "desc": "核对分析产物中有无目标仓库和文件，再判断规划是否选中相关维度。",
+      "refs": [
+        {
+          "path": "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+          "line": 268,
+          "end": 285,
+          "symbol": {
+            "name": "enumerateInventory",
+            "line": 268,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+          "line": 354,
+          "end": 365,
+          "symbol": {
+            "name": "artifact",
+            "line": 316,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+          "line": 75,
+          "end": 106,
+          "symbol": {
+            "name": "projectContextFacts",
+            "line": 75,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectContextCertifiedAdapters.test.ts",
+        "line": 242,
+        "end": 245,
+        "owner": "test captures SDK import targets while excluding runtime files in",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "断言清单中的相对路径与夹具预期相符。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "setup-summary",
+      "question": "看到「Setup 完成」可以确认哪些事？",
+      "options": [
+        {
+          "name": "向量服务未注册",
+          "facts": "向量步骤返回 skipped",
+          "answer": "汇总仍可把它计作成功，不能确认索引已建。",
+          "evidence": "E-J1-05",
+          "trace": [
+            "E-J1-01",
+            "E-J1-05"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "没有活跃代次",
+          "facts": "启动维护报告 planned",
+          "answer": "尚不能把这份计划当作已激活的向量版本。",
+          "evidence": "E-J1-08",
+          "trace": [
+            "E-J1-06",
+            "E-J1-07",
+            "E-J1-08"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "已有仓库数据",
+          "facts": "数据库步骤执行过 sync",
+          "answer": "只说明尝试同步已有知识，不代表已经分析新源码。",
+          "evidence": "E-J1-02",
+          "trace": [
+            "E-J1-01",
+            "E-J1-02"
+          ],
+          "focus": 0
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/project-scope/ProjectScopeAnalysis.ts"
+  ],
+  "selected": [],
+  "reading": "第 1 至 3 步是 setup。第 4 至 6 步是另一次启动。第 7 步开始于独立的后台规划请求。三段不会自动串联。"
+}

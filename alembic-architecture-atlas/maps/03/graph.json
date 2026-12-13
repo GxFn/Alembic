@@ -1,0 +1,493 @@
+{
+  "id": "03",
+  "viewType": "函数调用",
+  "subject": "服务入口何时继续，何时结束？",
+  "nodes": [
+    {
+      "name": "服务入口",
+      "evidence": "E-03-01",
+      "ref": {
+        "path": "bin/daemon-server.ts",
+        "line": 75,
+        "end": 85,
+        "symbol": {
+          "name": "main",
+          "line": 54,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "启动边界",
+      "evidence": "E-03-01",
+      "ref": {
+        "path": "lib/daemon/runtime/ServerStartupBoundary.ts",
+        "line": 12,
+        "end": 23,
+        "symbol": {
+          "name": "initializeServerRuntime",
+          "line": 12,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "初始化",
+      "evidence": "E-03-02",
+      "ref": {
+        "path": "lib/Bootstrap.ts",
+        "line": 144,
+        "end": 148,
+        "symbol": {
+          "name": "duration",
+          "line": 144,
+          "kind": "VariableDeclaration"
+        }
+      }
+    },
+    {
+      "name": "配置选择",
+      "evidence": "E-03-05",
+      "ref": {
+        "path": "lib/infrastructure/config/AppConfigLoader.ts",
+        "line": 1,
+        "end": 7,
+        "symbol": {
+          "name": "ConfigLoader",
+          "line": 1,
+          "kind": "引用"
+        }
+      }
+    },
+    {
+      "name": "外部准备",
+      "evidence": "E-03-06",
+      "ref": {
+        "path": "lib/Bootstrap.ts",
+        "line": 279,
+        "end": 303,
+        "symbol": {
+          "name": "initializeStrictExternalSetup",
+          "line": 279,
+          "kind": "MethodDeclaration"
+        }
+      }
+    },
+    {
+      "name": "数据库",
+      "evidence": "E-03-03",
+      "ref": {
+        "path": "lib/Bootstrap.ts",
+        "line": 203,
+        "end": 222,
+        "symbol": {
+          "name": "initializeDatabase",
+          "line": 203,
+          "kind": "MethodDeclaration"
+        }
+      }
+    },
+    {
+      "name": "网关",
+      "evidence": "E-03-04",
+      "ref": {
+        "path": "lib/Bootstrap.ts",
+        "line": 245,
+        "end": 258,
+        "symbol": {
+          "name": "initializeGateway",
+          "line": 245,
+          "kind": "MethodDeclaration"
+        }
+      }
+    },
+    {
+      "name": "失败恢复",
+      "evidence": "E-03-07",
+      "ref": {
+        "path": "lib/Bootstrap.ts",
+        "line": 305,
+        "end": 321,
+        "symbol": {
+          "name": "recoverStrictExternalSetupAfterFailure",
+          "line": 305,
+          "kind": "MethodDeclaration"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-03-01",
+      "from": "服务入口",
+      "to": "启动边界",
+      "label": "等待初始化",
+      "desc": "daemon 和独立 API 都调用同一服务启动函数。它返回空值时，调用者直接退出，不会创建 HTTP 监听器。",
+      "refs": [
+        {
+          "path": "bin/daemon-server.ts",
+          "line": 75,
+          "end": 85,
+          "symbol": {
+            "name": "main",
+            "line": 54,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "bin/api-server.ts",
+          "line": 58,
+          "end": 73,
+          "symbol": {
+            "name": "main",
+            "line": 37,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/runtime/ServerStartupBoundary.ts",
+          "line": 12,
+          "end": 23,
+          "symbol": {
+            "name": "initializeServerRuntime",
+            "line": 12,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/StrictProductionBoundaryStatic.test.ts",
+        "line": 15,
+        "end": 15,
+        "owner": "it wires both supported server launchers through the executable",
+        "matcher": "toContain"
+      },
+      "coverage": "间接覆盖",
+      "reason": "静态测试确认 API 使用共同入口，不代表已经验证两种进程的启动结果。"
+    },
+    {
+      "id": "E-03-02",
+      "from": "启动边界",
+      "to": "初始化",
+      "label": "调用 initialize",
+      "desc": "等待运行时返回。仅 runtime-ready 通过，startup-action-completed 返回 null，其他状态抛错。",
+      "refs": [
+        {
+          "path": "lib/daemon/runtime/ServerStartupBoundary.ts",
+          "line": 12,
+          "end": 23,
+          "symbol": {
+            "name": "initializeServerRuntime",
+            "line": 12,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/Bootstrap.ts",
+          "line": 94,
+          "end": 121,
+          "symbol": {
+            "name": "initialize",
+            "line": 94,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/Bootstrap.ts",
+          "line": 144,
+          "end": 148,
+          "symbol": {
+            "name": "duration",
+            "line": 144,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/StrictExternalSetupRecovery.test.ts",
+        "line": 126,
+        "end": 131,
+        "owner": "it server startup boundary passes only a fully initialized runt",
+        "matcher": "toThrow"
+      },
+      "coverage": "直接覆盖",
+      "reason": "用替身返回 initializing 时，断言启动边界明确拒绝。上一行另对 runtime-ready 返回原对象作断言。"
+    },
+    {
+      "id": "E-03-05",
+      "from": "初始化",
+      "to": "配置选择",
+      "label": "读取工作区设置",
+      "desc": "先按显式环境中的项目目录或当前目录找设置，不覆盖已有变量。嵌入模型的本地配置只有在未指定提供方时才补入。",
+      "refs": [
+        {
+          "path": "lib/Bootstrap.ts",
+          "line": 98,
+          "end": 113,
+          "symbol": {
+            "name": "initialize",
+            "line": 94,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/Bootstrap.ts",
+          "line": 162,
+          "end": 178,
+          "symbol": {
+            "name": "AppRuntime",
+            "line": 54,
+            "kind": "ClassDeclaration"
+          }
+        },
+        {
+          "path": "lib/Bootstrap.ts",
+          "line": 398,
+          "end": 425,
+          "symbol": {
+            "name": "applyLocalEmbeddingConfigToProcessEnv",
+            "line": 398,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/infrastructure/config/AppConfigLoader.ts",
+          "line": 1,
+          "end": 7,
+          "symbol": {
+            "name": "ConfigLoader",
+            "line": 1,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/BootstrapRuntimeSettings.test.ts",
+        "line": 124,
+        "end": 124,
+        "owner": "test keeps explicit embed provider env ahead of v2 localEmbedding",
+        "matcher": "toBeUndefined"
+      },
+      "coverage": "直接覆盖",
+      "reason": "显式指定向量提供方和模型后，本地端点没有混入进程配置。"
+    },
+    {
+      "id": "E-03-06",
+      "from": "初始化",
+      "to": "外部准备",
+      "label": "判断是否继续",
+      "desc": "严格外部准备没有请求时继续。恢复或完成动作可以提前结束。execute 路径不能冒充已完成的准备动作。",
+      "refs": [
+        {
+          "path": "lib/Bootstrap.ts",
+          "line": 115,
+          "end": 121,
+          "symbol": {
+            "name": "initialize",
+            "line": 94,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/Bootstrap.ts",
+          "line": 279,
+          "end": 303,
+          "symbol": {
+            "name": "initializeStrictExternalSetup",
+            "line": 279,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/StrictProductionBoundaryStatic.test.ts",
+        "line": 52,
+        "end": 54,
+        "owner": "it engages the external setup authority before config/logger/da",
+        "matcher": "toBeLessThan"
+      },
+      "coverage": "间接覆盖",
+      "reason": "静态断言验证提前返回在加载配置之前，未运行真实外部准备。"
+    },
+    {
+      "id": "E-03-03",
+      "from": "初始化",
+      "to": "数据库",
+      "label": "连接与迁移",
+      "desc": "连接使用工作空间解析器。存在外部准备会话时先处理重置，再执行迁移。",
+      "refs": [
+        {
+          "path": "lib/Bootstrap.ts",
+          "line": 123,
+          "end": 139,
+          "symbol": {
+            "name": "initialize",
+            "line": 94,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/Bootstrap.ts",
+          "line": 203,
+          "end": 222,
+          "symbol": {
+            "name": "initializeDatabase",
+            "line": 203,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/StrictProductionBoundaryStatic.test.ts",
+        "line": 58,
+        "end": 60,
+        "owner": "it engages the external setup authority before config/logger/da",
+        "matcher": "toBeLessThan"
+      },
+      "coverage": "间接覆盖",
+      "reason": "测试比较源码文本顺序，要求外部重置发生在迁移前，不证明本次数据库迁移成功。"
+    },
+    {
+      "id": "E-03-04",
+      "from": "初始化",
+      "to": "网关",
+      "label": "创建请求入口",
+      "desc": "数据库就绪后建立核心组件和网关。",
+      "refs": [
+        {
+          "path": "lib/Bootstrap.ts",
+          "line": 135,
+          "end": 148,
+          "symbol": {
+            "name": "initialize",
+            "line": 94,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/Bootstrap.ts",
+          "line": 245,
+          "end": 258,
+          "symbol": {
+            "name": "initializeGateway",
+            "line": 245,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/GenerateLifecycle.test.ts",
+        "line": 33,
+        "end": 33,
+        "owner": "test should initialize all components",
+        "matcher": "toBeDefined"
+      },
+      "coverage": "间接覆盖",
+      "reason": "断言初始化后存在网关，调用先后以源码为准。"
+    },
+    {
+      "id": "E-03-07",
+      "from": "初始化",
+      "to": "失败恢复",
+      "label": "检查执行会话",
+      "desc": "只对已持有且动作为 execute 的外部会话，尝试关闭连接并进入恢复。恢复也失败时保留两个异常。",
+      "refs": [
+        {
+          "path": "lib/Bootstrap.ts",
+          "line": 149,
+          "end": 158,
+          "symbol": {
+            "name": "error",
+            "line": 149,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/Bootstrap.ts",
+          "line": 305,
+          "end": 321,
+          "symbol": {
+            "name": "recoverStrictExternalSetupAfterFailure",
+            "line": 305,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "未找到同一用例对原初始化错误及恢复错误同时存在的验证。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "startup",
+      "question": "初始化函数已经返回，可以接收 HTTP 请求吗？",
+      "options": [
+        {
+          "name": "运行时就绪",
+          "facts": "startupDisposition 为 runtime-ready",
+          "answer": "服务可以继续装配容器。端口是否已监听和探活要另外核对。",
+          "evidence": "E-03-02",
+          "trace": [
+            "E-03-01",
+            "E-03-02"
+          ],
+          "focus": 0,
+          "label": "接受就绪对象",
+          "coverage": "直接覆盖",
+          "reason": "检查服务启动边界将 ready 对象原样返回。",
+          "test": {
+            "path": "test/unit/StrictExternalSetupRecovery.test.ts",
+            "line": 125,
+            "end": 125,
+            "owner": "it server startup boundary passes only a fully initialized runt",
+            "matcher": "toBe"
+          }
+        },
+        {
+          "name": "准备动作已完成",
+          "facts": "返回 startup-action-completed",
+          "answer": "启动边界返回空值，外层不启动服务器。",
+          "evidence": "E-03-06",
+          "trace": [
+            "E-03-01",
+            "E-03-02",
+            "E-03-06"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "初始化中",
+          "facts": "仅拿到 initializing",
+          "answer": "边界抛出 SERVER_STARTUP_RUNTIME_NOT_READY，不能继续提供服务。",
+          "evidence": "E-03-02",
+          "trace": [
+            "E-03-01",
+            "E-03-02"
+          ],
+          "focus": 0,
+          "label": "拒绝未就绪",
+          "halt": "尚未就绪"
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/Bootstrap.ts",
+    "lib/daemon/runtime/ServerStartupBoundary.ts"
+  ],
+  "selected": [
+    "bin/daemon-server.ts",
+    "lib/daemon/runtime/ServerStartupBoundary.ts",
+    "lib/Bootstrap.ts",
+    "lib/project-scope/ProjectScopeRegistry.ts",
+    "lib/infrastructure/config/AppConfigLoader.ts",
+    "@alembic/core/database",
+    "lib/governance/gateway/Gateway.ts",
+    "bin/api-server.ts",
+    "lib/recipe-pipeline/generate/strict/StrictExternalSetupRecovery.ts",
+    "@alembic/core/config"
+  ],
+  "reading": "从服务入口看检查函数。返回 ready 才能继续装配，准备动作结束或缺少就绪标志时不会启动监听。",
+  "compact": true
+}

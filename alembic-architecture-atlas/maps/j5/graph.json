@@ -1,0 +1,414 @@
+{
+  "id": "j5",
+  "viewType": "恢复决策",
+  "subject": "从中断信号追到可保留的结果",
+  "nodes": [
+    {
+      "name": "中断线索",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/execution/AgentRunProjections.ts",
+        "line": 101,
+        "end": 120,
+        "symbol": {
+          "name": "isRecoverableProducerTimeoutIssue",
+          "line": 101,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-J5-01"
+    },
+    {
+      "name": "超时判定",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/execution/consumers/DimensionResultConsumer.ts",
+        "line": 115,
+        "end": 140,
+        "symbol": {
+          "name": "resolveGenerateDimensionConsumerRunIssue",
+          "line": 115,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-J5-01"
+    },
+    {
+      "name": "保留提交",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/execution/consumers/CandidateAccounting.ts",
+        "line": 142,
+        "end": 154,
+        "symbol": {
+          "name": "collectAcceptedSubmitCallSourceRefs",
+          "line": 142,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-J5-02"
+    },
+    {
+      "name": "不满足例外",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/execution/SessionExecutionBuilder.ts",
+        "line": 165,
+        "end": 189,
+        "symbol": {
+          "name": "input",
+          "line": 114,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-J5-05"
+    },
+    {
+      "name": "主动取消",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts",
+        "line": 315,
+        "end": 341,
+        "symbol": {
+          "name": "abortSession",
+          "line": 315,
+          "kind": "MethodDeclaration"
+        }
+      },
+      "evidence": "E-J5-03"
+    },
+    {
+      "name": "收尾中止信号",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/execution/AiDimensionFinalizer.ts",
+        "line": 152,
+        "end": 161,
+        "symbol": {
+          "name": "createAiDimensionAbortGuard",
+          "line": 152,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-J5-06"
+    },
+    {
+      "name": "旧任务失败",
+      "ref": {
+        "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+        "line": 943,
+        "end": 952,
+        "symbol": {
+          "name": "current",
+          "line": 943,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-J5-04"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-J5-01",
+      "from": "中断线索",
+      "to": "超时判定",
+      "label": "满足五项条件",
+      "desc": "除超时、需要候选、成功数和生产输出外，还要求超时阶段为空或包含 produce。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AgentRunProjections.ts",
+          "line": 101,
+          "end": 120,
+          "symbol": {
+            "name": "isRecoverableProducerTimeoutIssue",
+            "line": 101,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/consumers/DimensionResultConsumer.ts",
+          "line": 115,
+          "end": 140,
+          "symbol": {
+            "name": "resolveGenerateDimensionConsumerRunIssue",
+            "line": 115,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateProjection.test.ts",
+        "line": 543,
+        "end": 550,
+        "owner": "test recovers only producer timeout after a successful candidate ",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "生产总结超时且已有一次成功提交的夹具通过恢复判定。"
+    },
+    {
+      "id": "E-J5-02",
+      "from": "超时判定",
+      "to": "保留提交",
+      "label": "按有效来源记账",
+      "desc": "已恢复的超时会清除本次运行问题，随后按正常完成口径核对候选和成功来源。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/execution/consumers/DimensionResultConsumer.ts",
+          "line": 124,
+          "end": 139,
+          "symbol": {
+            "name": "rawRunIssue",
+            "line": 124,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/consumers/CandidateAccounting.ts",
+          "line": 49,
+          "end": 68,
+          "symbol": {
+            "name": "applyGenerateDimensionCandidateAccounting",
+            "line": 36,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/consumers/CandidateAccounting.ts",
+          "line": 142,
+          "end": 154,
+          "symbol": {
+            "name": "collectAcceptedSubmitCallSourceRefs",
+            "line": 142,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateDimensionConsumer.test.ts",
+        "line": 131,
+        "end": 136,
+        "owner": "test separates run issue recovery from candidate accounting",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "明确断言恢复标志为真、有效候选数为一且运行问题已清除。"
+    },
+    {
+      "id": "E-J5-05",
+      "from": "超时判定",
+      "to": "不满足例外",
+      "label": "分析阶段超时",
+      "desc": "若诊断只列 analyze，已有成功计数也不能替代生产阶段超时条件。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AgentRunProjections.ts",
+          "line": 111,
+          "end": 120,
+          "symbol": {
+            "name": "isRecoverableProducerTimeoutIssue",
+            "line": 101,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/SessionExecutionBuilder.ts",
+          "line": 165,
+          "end": 189,
+          "symbol": {
+            "name": "input",
+            "line": 114,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateProjection.test.ts",
+        "line": 551,
+        "end": 572,
+        "owner": "test recovers only producer timeout after a successful candidate ",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "对只标记分析阶段超时的输入，断言恢复判定为假。"
+    },
+    {
+      "id": "E-J5-03",
+      "from": "中断线索",
+      "to": "主动取消",
+      "label": "匹配会话",
+      "desc": "匹配运行中的会话时，取消未结束维度并保留已完成项。",
+      "refs": [
+        {
+          "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+          "line": 352,
+          "end": 382,
+          "symbol": {
+            "name": "bootstrapSessionId",
+            "line": 352,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts",
+          "line": 315,
+          "end": 341,
+          "symbol": {
+            "name": "abortSession",
+            "line": 315,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonJobRunner.test.ts",
+        "line": 219,
+        "end": 234,
+        "owner": "test persists a running bootstrap abort as a cancelled job with f",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "后台任务为 cancelled，会话为 aborted，仍保留五项完成。"
+    },
+    {
+      "id": "E-J5-06",
+      "from": "主动取消",
+      "to": "收尾中止信号",
+      "label": "维度已结束",
+      "desc": "同一会话已不在运行时，执行器使用 markCancelled。收尾检查同时考虑会话是否有效及用户是否取消。",
+      "refs": [
+        {
+          "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+          "line": 359,
+          "end": 373,
+          "symbol": {
+            "name": "status",
+            "line": 359,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts",
+          "line": 396,
+          "end": 429,
+          "symbol": {
+            "name": "isSessionValid",
+            "line": 396,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionFinalizer.ts",
+          "line": 152,
+          "end": 161,
+          "symbol": {
+            "name": "createAiDimensionAbortGuard",
+            "line": 152,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/AiDimensionFinalizer.test.ts",
+        "line": 116,
+        "end": 116,
+        "owner": "test keeps abort checks local to the finalizer steps",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "只验证收尾检查会返回中止，未验证所有收尾副作用都撤销。"
+    },
+    {
+      "id": "E-J5-04",
+      "from": "中断线索",
+      "to": "旧任务失败",
+      "label": "进程重启",
+      "desc": "新进程处理遗留活动任务，附带重启原因。已处于终态的记录受收尾逻辑保护。",
+      "refs": [
+        {
+          "path": "bin/daemon-server.ts",
+          "line": 94,
+          "end": 99,
+          "symbol": {
+            "name": "main",
+            "line": 54,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+          "line": 572,
+          "end": 585,
+          "symbol": {
+            "name": "markInterruptedDaemonJobs",
+            "line": 572,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+          "line": 943,
+          "end": 952,
+          "symbol": {
+            "name": "current",
+            "line": 943,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonJobRunner.test.ts",
+        "line": 145,
+        "end": 148,
+        "owner": "test fails active daemon jobs and logs the recovery action",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "直接检查旧任务为失败且错误码为 DAEMON_RESTARTED。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "timeout",
+      "question": "同样有成功提交，哪种超时能保留结果？",
+      "options": [
+        {
+          "name": "生产阶段",
+          "facts": "需要候选，已有成功数和生产输出，超时诊断含 produce",
+          "answer": "符合例外，继续核对已接受的候选。",
+          "evidence": "E-J5-01",
+          "trace": [
+            "E-J5-01"
+          ],
+          "focus": 0,
+          "label": "满足恢复条件"
+        },
+        {
+          "name": "分析阶段",
+          "facts": "其他条件相同，但只列出 analyze 超时",
+          "answer": "不符合生产超时例外，按问题分支处理。",
+          "evidence": "E-J5-05",
+          "trace": [
+            "E-J5-01",
+            "E-J5-05"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "没有成功提交",
+          "facts": "存在生产输出但没有成功的提交",
+          "answer": "不符合恢复条件，不能只凭文本认定已有候选。",
+          "evidence": "E-J5-01",
+          "trace": [
+            "E-J5-01"
+          ],
+          "focus": 0,
+          "label": "没有成功提交",
+          "halt": "不满足超时例外",
+          "coverage": "仅源码",
+          "reason": "收集器要求成功数量大于零。正例中有一次成功，不能把正例用于零成功分支。",
+          "test": null
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts"
+  ],
+  "selected": []
+}

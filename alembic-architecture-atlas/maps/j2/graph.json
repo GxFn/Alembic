@@ -1,0 +1,431 @@
+{
+  "id": "j2",
+  "viewType": "恢复决策",
+  "subject": "从终端区分重建、重扫与等待",
+  "nodes": [
+    {
+      "name": "终端扫描",
+      "ref": {
+        "path": "bin/cli.ts",
+        "line": 757,
+        "end": 774,
+        "symbol": {
+          "name": "runGenerateWorkflow",
+          "line": 758,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-J2-01"
+    },
+    {
+      "name": "普通首扫",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+        "line": 156,
+        "end": 169,
+        "symbol": {
+          "name": "db",
+          "line": 156,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-J2-01"
+    },
+    {
+      "name": "增量入口",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+        "line": 235,
+        "end": 255,
+        "symbol": {
+          "name": "runIncrementalRescanWorkflow",
+          "line": 210,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-J2-02"
+    },
+    {
+      "name": "跳过维度填充",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+        "line": 772,
+        "end": 779,
+        "symbol": {
+          "name": "runIncrementalRescanWorkflow",
+          "line": 210,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-J2-03"
+    },
+    {
+      "name": "允许派发",
+      "ref": {
+        "path": "bin/cli.ts",
+        "line": 994,
+        "end": 1019,
+        "symbol": {
+          "name": "opts",
+          "line": 995,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-J2-04"
+    },
+    {
+      "name": "状态报告",
+      "ref": {
+        "path": "lib/project-facts/ProjectContextPresenters.ts",
+        "line": 128,
+        "end": 139,
+        "symbol": {
+          "name": "presentProjectContextRescanResponse",
+          "line": 59,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-J2-05"
+    },
+    {
+      "name": "参数核对",
+      "ref": {
+        "path": "bin/cli.ts",
+        "line": 948,
+        "end": 957,
+        "symbol": {
+          "name": "raw",
+          "line": 948,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-J2-06"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-J2-01",
+      "from": "终端扫描",
+      "to": "普通首扫",
+      "label": "全量重建",
+      "desc": "分派到 full，调用普通重置策略。CLI 还要有 wait 参数和返回会话才进入轮询。",
+      "refs": [
+        {
+          "path": "bin/cli.ts",
+          "line": 757,
+          "end": 774,
+          "symbol": {
+            "name": "runGenerateWorkflow",
+            "line": 758,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "bin/cli.ts",
+          "line": 840,
+          "end": 850,
+          "symbol": {
+            "name": "opts",
+            "line": 842,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 156,
+          "end": 169,
+          "symbol": {
+            "name": "db",
+            "line": 156,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/CleanupService.test.ts",
+        "line": 55,
+        "end": 55,
+        "owner": "test fullReset clears post-initial Core and Alembic data tables",
+        "matcher": "toContain"
+      },
+      "coverage": "间接覆盖",
+      "reason": "断言清理服务执行表删除，未调用真实 CLI。"
+    },
+    {
+      "id": "E-J2-02",
+      "from": "终端扫描",
+      "to": "增量入口",
+      "label": "普通或强制",
+      "desc": "两者都经 incremental 分派，强制选项会改变重扫意图与清理策略。",
+      "refs": [
+        {
+          "path": "bin/cli.ts",
+          "line": 942,
+          "end": 957,
+          "symbol": {
+            "name": "runGenerateWorkflow",
+            "line": 944,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 215,
+          "end": 222,
+          "symbol": {
+            "name": "analysisScope",
+            "line": 215,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 235,
+          "end": 255,
+          "symbol": {
+            "name": "runIncrementalRescanWorkflow",
+            "line": 210,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeRescanIntent.test.ts",
+        "line": 32,
+        "end": 32,
+        "owner": "test uses force-rescan only when force is requested",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "强制选项传给意图构造器时，明确断言返回 force-rescan。具体 CLI 参数依据源码。"
+    },
+    {
+      "id": "E-J2-03",
+      "from": "增量入口",
+      "to": "跳过维度填充",
+      "label": "未带等待参数",
+      "desc": "CLI 把 wait 取反。跳过开关会拦下普通维度派发，但前面的演化审计仍有自己的执行条件。",
+      "refs": [
+        {
+          "path": "bin/cli.ts",
+          "line": 948,
+          "end": 956,
+          "symbol": {
+            "name": "raw",
+            "line": 948,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 428,
+          "end": 445,
+          "symbol": {
+            "name": "runIncrementalRescanWorkflow",
+            "line": 210,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 772,
+          "end": 779,
+          "symbol": {
+            "name": "runIncrementalRescanWorkflow",
+            "line": 210,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateWorkflow.test.ts",
+        "line": 117,
+        "end": 117,
+        "owner": "test keeps workflow session release registration before async dis",
+        "matcher": "toContain"
+      },
+      "coverage": "间接覆盖",
+      "reason": "源码测试只检查 skipAsyncFill 字样，未跑两组真实参数。"
+    },
+    {
+      "id": "E-J2-04",
+      "from": "增量入口",
+      "to": "允许派发",
+      "label": "带等待参数",
+      "desc": "执行集合非空且其余条件满足时，可派发普通维度。还要看返回报告决定是否轮询。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 772,
+          "end": 779,
+          "symbol": {
+            "name": "runIncrementalRescanWorkflow",
+            "line": 210,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 822,
+          "end": 835,
+          "symbol": {
+            "name": "runIncrementalRescanWorkflow",
+            "line": 210,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "bin/cli.ts",
+          "line": 994,
+          "end": 1019,
+          "symbol": {
+            "name": "opts",
+            "line": 995,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeRescanPlan.test.ts",
+        "line": 102,
+        "end": 102,
+        "owner": "test builds a domain plan with coverage, decay, manual request, a",
+        "matcher": "toEqual"
+      },
+      "coverage": "间接覆盖",
+      "reason": "断言计划中的执行维度，未观察真实 CLI 等待。"
+    },
+    {
+      "id": "E-J2-05",
+      "from": "增量入口",
+      "to": "状态报告",
+      "label": "核对展示字段",
+      "desc": "报告根据受控生产、执行维度数及内联结果计算 asyncFill。它没有核对 CLI 跳过开关，因此状态可能仍显示 filling。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 903,
+          "end": 918,
+          "symbol": {
+            "name": "runIncrementalRescanWorkflow",
+            "line": 210,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/project-facts/ProjectContextPresenters.ts",
+          "line": 89,
+          "end": 100,
+          "symbol": {
+            "name": "executionDimensionCount",
+            "line": 89,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/project-facts/ProjectContextPresenters.ts",
+          "line": 128,
+          "end": 139,
+          "symbol": {
+            "name": "presentProjectContextRescanResponse",
+            "line": 59,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "这是入口、分派与返回逻辑组合的静态推论，未在真实项目复现。"
+    },
+    {
+      "id": "E-J2-06",
+      "from": "终端扫描",
+      "to": "参数核对",
+      "label": "检查文件上限",
+      "desc": "命令声明了 max-files 选项，调用时的参数对象却没有 maxFiles。",
+      "refs": [
+        {
+          "path": "bin/cli.ts",
+          "line": 925,
+          "end": 935,
+          "symbol": {
+            "name": "command",
+            "line": 925,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "bin/cli.ts",
+          "line": 948,
+          "end": 957,
+          "symbol": {
+            "name": "raw",
+            "line": 948,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "按生产参数逐项比较，未找到覆盖重扫文件上限透传的 CLI 断言。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "report",
+      "question": "终端已退出，报告还写着 filling，是否有后台工作？",
+      "options": [
+        {
+          "name": "缺少等待参数",
+          "facts": "CLI 跳过维度填充，仍有待执行维度",
+          "answer": "报告可能显示 filling。先核对派发条件，不能仅按字段等待。",
+          "evidence": "E-J2-05",
+          "trace": [
+            "E-J2-02",
+            "E-J2-03",
+            "E-J2-05"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "有等待参数",
+          "facts": "计划中有执行维度，报告 asyncFill 为真",
+          "answer": "普通 CLI 可进入轮询，还要分别核对完成数与失败数。",
+          "evidence": "E-J2-04",
+          "trace": [
+            "E-J2-02",
+            "E-J2-04"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "执行集合为空",
+          "facts": "普通重扫未安排维度任务",
+          "answer": "展示字段为假。仍需阅读来源协调、清理与演化结果。",
+          "evidence": "E-J2-05",
+          "trace": [
+            "E-J2-02",
+            "E-J2-05"
+          ],
+          "focus": 1,
+          "label": "无可执行维度",
+          "coverage": "仅源码",
+          "reason": "执行集合为空时，展示函数的 asyncFill 条件不成立。",
+          "test": null
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/recipe-pipeline/generate/incremental/RescanMiningPlanArgs.ts"
+  ],
+  "selected": [],
+  "entryPaths": [
+    {
+      "entry": "A-b86991b3fa5b",
+      "key": "report",
+      "choice": 0,
+      "text": "重扫报告为什么可能显示填充中"
+    }
+  ]
+}

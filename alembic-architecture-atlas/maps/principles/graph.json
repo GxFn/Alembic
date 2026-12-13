@@ -1,0 +1,313 @@
+{
+  "id": "principles",
+  "viewType": "验证决策",
+  "subject": "六个判断，各自需要什么证据？",
+  "nodes": [
+    {
+      "name": "待核实结果",
+      "evidence": "E-PRINCIPLES-01",
+      "ref": {
+        "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+        "line": 226,
+        "end": 242,
+        "symbol": {
+          "name": "selectProject",
+          "line": 226,
+          "kind": "MethodDeclaration"
+        }
+      }
+    },
+    {
+      "name": "项目归属",
+      "evidence": "E-PRINCIPLES-01",
+      "ref": {
+        "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+        "line": 437,
+        "end": 460,
+        "symbol": {
+          "name": "now",
+          "line": 437,
+          "kind": "VariableDeclaration"
+        }
+      }
+    },
+    {
+      "name": "写入事实",
+      "evidence": "E-PRINCIPLES-02",
+      "ref": {
+        "path": "lib/http/routes/knowledge.ts",
+        "line": 493,
+        "end": 526,
+        "symbol": {
+          "name": "results",
+          "line": 491,
+          "kind": "VariableDeclaration"
+        }
+      }
+    },
+    {
+      "name": "读取能力",
+      "evidence": "E-PRINCIPLES-03",
+      "ref": {
+        "path": "lib/http/routes/search.ts",
+        "line": 372,
+        "end": 409,
+        "symbol": {
+          "name": "actualMode",
+          "line": 372,
+          "kind": "VariableDeclaration"
+        }
+      }
+    },
+    {
+      "name": "公开可见性",
+      "evidence": "E-PRINCIPLES-04",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+        "line": 909,
+        "end": 940,
+        "symbol": {
+          "name": "finalizeAndPublish",
+          "line": 860,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "任务结果",
+      "evidence": "E-PRINCIPLES-05",
+      "ref": {
+        "path": "lib/daemon/jobs/bootstrapStatusClassification.ts",
+        "line": 18,
+        "end": 32,
+        "symbol": {
+          "name": "classifyBootstrapErrorStatus",
+          "line": 18,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "过程材料",
+      "evidence": "E-PRINCIPLES-06",
+      "ref": {
+        "path": "lib/http/routes/jobs.ts",
+        "line": 402,
+        "end": 437,
+        "symbol": {
+          "name": "buildJobDisplaySnapshotResponse",
+          "line": 399,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-PRINCIPLES-01",
+      "from": "待核实结果",
+      "to": "项目归属",
+      "label": "选中与运行",
+      "desc": "selectProject 把新选择写入记录，清空活动字段。是否有实际运行实例还要比较实时状态。",
+      "refs": [
+        {
+          "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+          "line": 226,
+          "end": 242,
+          "symbol": {
+            "name": "selectProject",
+            "line": 226,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+          "line": 437,
+          "end": 460,
+          "symbol": {
+            "name": "now",
+            "line": 437,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectRuntimeControl.test.ts",
+        "line": 318,
+        "end": 318,
+        "owner": "test persists selected state globally without writing into projec",
+        "matcher": "toBeNull"
+      },
+      "coverage": "直接覆盖",
+      "reason": "夹具只做选择，断言没有活跃项目。不能外推为选择一定会停掉其他进程。"
+    },
+    {
+      "id": "E-PRINCIPLES-02",
+      "from": "待核实结果",
+      "to": "写入事实",
+      "label": "缺回执先回读",
+      "desc": "同一批请求里，已确认入口不保证每个条目有回执。",
+      "refs": [
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 493,
+          "end": 526,
+          "symbol": {
+            "name": "results",
+            "line": 491,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        "line": 163,
+        "end": 172,
+        "owner": "it reports an all-unknown batch without inventing a confirmed w",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "操作 confirmed 为真，但两项写入未知，没有任何发布成功项。"
+    },
+    {
+      "id": "E-PRINCIPLES-03",
+      "from": "待核实结果",
+      "to": "读取能力",
+      "label": "核对实际模式",
+      "desc": "即使有检索结果，也需要判断使用的是语义还是关键词信号。",
+      "refs": [
+        {
+          "path": "lib/http/routes/search.ts",
+          "line": 372,
+          "end": 409,
+          "symbol": {
+            "name": "actualMode",
+            "line": 372,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/SearchRouteTelemetry.test.ts",
+        "line": 151,
+        "end": 159,
+        "owner": "test preserves Core sparse-only RRF telemetry without reporting a",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "降级夹具清楚记录实际模式和原因。"
+    },
+    {
+      "id": "E-PRINCIPLES-04",
+      "from": "待核实结果",
+      "to": "公开可见性",
+      "label": "检查提交依据",
+      "desc": "专用重建要检查快照、公开路由和终态日志。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+          "line": 909,
+          "end": 940,
+          "symbol": {
+            "name": "finalizeAndPublish",
+            "line": 860,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/StrictRecipePipelineFacade.integration.test.ts",
+        "line": 211,
+        "end": 220,
+        "owner": "it runs the real Facade/Generate/ColdStart chain through one pu",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "断言公开切换之前已有服务快照和清单阶段。"
+    },
+    {
+      "id": "E-PRINCIPLES-05",
+      "from": "待核实结果",
+      "to": "任务结果",
+      "label": "部分成功",
+      "desc": "已关联的会话带有错误时，任务归类取决于完成项数。先检查取消，再判断 completed_with_errors，保留维度摘要。",
+      "refs": [
+        {
+          "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+          "line": 1038,
+          "end": 1053,
+          "symbol": {
+            "name": "classifyBootstrapSessionForJob",
+            "line": 1038,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/jobs/bootstrapStatusClassification.ts",
+          "line": 18,
+          "end": 32,
+          "symbol": {
+            "name": "classifyBootstrapErrorStatus",
+            "line": 18,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/BootstrapStatusClassification.test.ts",
+        "line": 14,
+        "end": 16,
+        "owner": "it 部分成功:completed_with_errors 且 completed>0 → completed(单维失败不拖垮",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "用部分成功输入直接验证分类函数返回 completed。"
+    },
+    {
+      "id": "E-PRINCIPLES-06",
+      "from": "待核实结果",
+      "to": "过程材料",
+      "label": "区分读取和写回",
+      "desc": "查询独立展示快照时，若持久记录缺失而仍保留事件，处理器可以重建并写回。无证据时则返回不完整标记。",
+      "refs": [
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 225,
+          "end": 243,
+          "symbol": {
+            "name": "router",
+            "line": 225,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 402,
+          "end": 437,
+          "symbol": {
+            "name": "buildJobDisplaySnapshotResponse",
+            "line": 399,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/JobsRoute.test.ts",
+        "line": 169,
+        "end": 169,
+        "owner": "test persists display snapshots from retained process events for ",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "快照响应构造器执行后，测试核对返回的文件路径确实存在。"
+    }
+  ],
+  "cases": [],
+  "contracts": [
+    "lib/shared/knowledge-write-receipt.ts"
+  ],
+  "selected": [],
+  "reading": "从同一个问题分出五条核验路径，不表示运行顺序。只检查与你这次判断有关的分支。",
+  "right": true,
+  "placement": "SIMPLE"
+}

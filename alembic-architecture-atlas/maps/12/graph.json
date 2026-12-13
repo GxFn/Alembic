@@ -1,0 +1,610 @@
+{
+  "id": "12",
+  "viewType": "数据流",
+  "subject": "从旧快照、当前文件和审计结果选择执行维度",
+  "nodes": [
+    {
+      "name": "重扫意图",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+        "line": 215,
+        "end": 223,
+        "symbol": {
+          "name": "analysisScope",
+          "line": 215,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-12-01"
+    },
+    {
+      "name": "知识快照",
+      "ref": {
+        "path": "lib/service/cleanup/CleanupService.ts",
+        "line": 587,
+        "end": 596,
+        "symbol": {
+          "name": "snapshotRecipes",
+          "line": 533,
+          "kind": "MethodDeclaration"
+        }
+      },
+      "evidence": "E-12-01"
+    },
+    {
+      "name": "清理范围",
+      "ref": {
+        "path": "lib/service/cleanup/CleanupService.ts",
+        "line": 478,
+        "end": 516,
+        "symbol": {
+          "name": "forceRescanClean",
+          "line": 454,
+          "kind": "MethodDeclaration"
+        }
+      },
+      "evidence": "E-12-07"
+    },
+    {
+      "name": "当前文件清单",
+      "ref": {
+        "path": "lib/project-facts/ProjectContextWorkflowFacts.ts",
+        "line": 277,
+        "end": 285,
+        "symbol": {
+          "name": "incrementalPlan",
+          "line": 277,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-12-06"
+    },
+    {
+      "name": "路径差异",
+      "ref": {
+        "path": "lib/project-facts/ProjectContextWorkflowFacts.ts",
+        "line": 817,
+        "end": 867,
+        "symbol": {
+          "name": "buildProjectContextFileDiffPlan",
+          "line": 817,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-12-06"
+    },
+    {
+      "name": "来源协调",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+        "line": 354,
+        "end": 375,
+        "symbol": {
+          "name": "runIncrementalRescanWorkflow",
+          "line": 210,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-12-02"
+    },
+    {
+      "name": "演化审计",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+        "line": 458,
+        "end": 469,
+        "symbol": {
+          "name": "runIncrementalRescanWorkflow",
+          "line": 210,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-12-03"
+    },
+    {
+      "name": "证据审计",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+        "line": 475,
+        "end": 493,
+        "symbol": {
+          "name": "rawAuditSummary",
+          "line": 475,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-12-08"
+    },
+    {
+      "name": "重扫计划",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+        "line": 571,
+        "end": 589,
+        "symbol": {
+          "name": "gapPlan",
+          "line": 571,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-12-04"
+    },
+    {
+      "name": "维度执行",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+        "line": 822,
+        "end": 855,
+        "symbol": {
+          "name": "runIncrementalRescanWorkflow",
+          "line": 210,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-12-05"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-12-01",
+      "from": "重扫意图",
+      "to": "知识快照",
+      "label": "确定清理策略",
+      "desc": "常规与强制各有策略。其他策略值会走只取快照的分支，未把它当作公开 CLI 的只读选项。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 215,
+          "end": 223,
+          "symbol": {
+            "name": "analysisScope",
+            "line": 215,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 232,
+          "end": 269,
+          "symbol": {
+            "name": "recipeSnapshot",
+            "line": 232,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/service/cleanup/CleanupService.ts",
+          "line": 533,
+          "end": 547,
+          "symbol": {
+            "name": "snapshotRecipes",
+            "line": 533,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/service/cleanup/CleanupService.ts",
+          "line": 587,
+          "end": 596,
+          "symbol": {
+            "name": "snapshotRecipes",
+            "line": 533,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeRescanIntent.test.ts",
+        "line": 15,
+        "end": 22,
+        "owner": "test uses rescan-clean as the default cleanup policy",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "间接覆盖",
+      "reason": "断言默认清理策略和填充开关，未验证所有清理动作或快照内容。"
+    },
+    {
+      "id": "E-12-07",
+      "from": "重扫意图",
+      "to": "清理范围",
+      "label": "保留哪些数据",
+      "desc": "两个清理函数列出的五张派生表相同，都另外处理旧候选、废弃项和运行文件。不要把重扫当成预览。",
+      "refs": [
+        {
+          "path": "lib/service/cleanup/CleanupService.ts",
+          "line": 153,
+          "end": 172,
+          "symbol": {
+            "name": "RESCAN_CLEAN_TABLES",
+            "line": 154,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/service/cleanup/CleanupService.ts",
+          "line": 391,
+          "end": 430,
+          "symbol": {
+            "name": "rescanClean",
+            "line": 367,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/service/cleanup/CleanupService.ts",
+          "line": 478,
+          "end": 516,
+          "symbol": {
+            "name": "forceRescanClean",
+            "line": 454,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/CleanupService.test.ts",
+        "line": 159,
+        "end": 159,
+        "owner": "test rescanClean preserves incremental evidence tables",
+        "matcher": "toContain"
+      },
+      "coverage": "间接覆盖",
+      "reason": "仅验证普通重扫未直接清空来源表，不证明所有文件均保留。"
+    },
+    {
+      "id": "E-12-06",
+      "from": "当前文件清单",
+      "to": "路径差异",
+      "label": "只比较路径",
+      "desc": "无历史快照时返回全量评估。比较已有清单时，新增和删除来自路径差集，modified 为空。",
+      "refs": [
+        {
+          "path": "lib/project-facts/ProjectContextWorkflowFacts.ts",
+          "line": 277,
+          "end": 285,
+          "symbol": {
+            "name": "incrementalPlan",
+            "line": 277,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/project-facts/ProjectContextWorkflowFacts.ts",
+          "line": 817,
+          "end": 867,
+          "symbol": {
+            "name": "buildProjectContextFileDiffPlan",
+            "line": 817,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "没有找到同路径仅改正文后直接验证本地 modified 字段的断言，按算法核实。"
+    },
+    {
+      "id": "E-12-02",
+      "from": "当前文件清单",
+      "to": "来源协调",
+      "label": "修复改名",
+      "desc": "使用当前范围的来源身份。若可取到基线则传入，随后依次协调、尝试修复改名并应用修复。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 280,
+          "end": 302,
+          "symbol": {
+            "name": "runIncrementalRescanWorkflow",
+            "line": 210,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 315,
+          "end": 341,
+          "symbol": {
+            "name": "sourceIdentities",
+            "line": 315,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 354,
+          "end": 375,
+          "symbol": {
+            "name": "runIncrementalRescanWorkflow",
+            "line": 210,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "没有用例在一次完整重扫中同时验证改名、来源表和条目文件。"
+    },
+    {
+      "id": "E-12-03",
+      "from": "路径差异",
+      "to": "演化审计",
+      "label": "过滤已处理项",
+      "desc": "差异进入影响规划器。已由提交结果标为处理的条目被排除，剩余候选在服务可用时才交给演化审计。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 381,
+          "end": 397,
+          "symbol": {
+            "name": "candidatePlan",
+            "line": 381,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 406,
+          "end": 440,
+          "symbol": {
+            "name": "runIncrementalRescanWorkflow",
+            "line": 210,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 458,
+          "end": 469,
+          "symbol": {
+            "name": "runIncrementalRescanWorkflow",
+            "line": 210,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "按生产分支核对，没有把演化服务的单独用例解释为完整重扫验证。"
+    },
+    {
+      "id": "E-12-08",
+      "from": "知识快照",
+      "to": "证据审计",
+      "label": "核对旧条目",
+      "desc": "审计同时取得已有条目、当前文件和候选计划，随后汇总提案与废弃计数。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 475,
+          "end": 493,
+          "symbol": {
+            "name": "rawAuditSummary",
+            "line": 475,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeRescanPlan.test.ts",
+        "line": 100,
+        "end": 100,
+        "owner": "test builds a domain plan with coverage, decay, manual request, a",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "间接覆盖",
+      "reason": "覆盖断言以预先构造的审计摘要为输入，未运行真实审计。"
+    },
+    {
+      "id": "E-12-04",
+      "from": "证据审计",
+      "to": "重扫计划",
+      "label": "区分核实与新增",
+      "desc": "计划组合审计、请求维度和文件差异。执行集合与补写集合可以不同。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 511,
+          "end": 530,
+          "symbol": {
+            "name": "knowledgeRescanPlan",
+            "line": 511,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 571,
+          "end": 589,
+          "symbol": {
+            "name": "gapPlan",
+            "line": 571,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeRescanPlan.test.ts",
+        "line": 105,
+        "end": 111,
+        "owner": "test builds a domain plan with coverage, decay, manual request, a",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "夹具直接断言 api 只验证、ui 产出、storage 跳过三个决定。"
+    },
+    {
+      "id": "E-12-09",
+      "from": "路径差异",
+      "to": "重扫计划",
+      "label": "传入受影响维度",
+      "desc": "有差异对象时传入受影响维度和三个文件列表。没有差异对象时传空值。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 518,
+          "end": 530,
+          "symbol": {
+            "name": "knowledgeRescanPlan",
+            "line": 511,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "通用计划用例没有验证主仓如何把快照字段翻译为工作流参数。"
+    },
+    {
+      "id": "E-12-05",
+      "from": "重扫计划",
+      "to": "维度执行",
+      "label": "决定是否派发",
+      "desc": "排除受控生产和模块路线，普通填充还要求执行集合非空且允许异步填充。空集合时另有保存快照的路径。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 678,
+          "end": 695,
+          "symbol": {
+            "name": "perModuleMining",
+            "line": 678,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 772,
+          "end": 783,
+          "symbol": {
+            "name": "runIncrementalRescanWorkflow",
+            "line": 210,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 822,
+          "end": 855,
+          "symbol": {
+            "name": "runIncrementalRescanWorkflow",
+            "line": 210,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateWorkflow.test.ts",
+        "line": 115,
+        "end": 115,
+        "owner": "test keeps workflow session release registration before async dis",
+        "matcher": "toContain"
+      },
+      "coverage": "间接覆盖",
+      "reason": "只检查源码存在内联判断函数，未直接运行两种派发模式。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "scan",
+      "question": "这次变更能从文件列表看出来吗？",
+      "options": [
+        {
+          "name": "同路径改值",
+          "facts": "文件名不变，只修改超时时间",
+          "answer": "路径列表没有新增或删除。另查来源与内容审计。",
+          "evidence": "E-12-06",
+          "trace": [
+            "E-12-06"
+          ],
+          "focus": 1,
+          "label": "路径集合未变"
+        },
+        {
+          "name": "文件改名",
+          "facts": "旧路径消失，新路径出现",
+          "answer": "差异包含增删。是否识别成改名还需看协调与修复。",
+          "evidence": "E-12-02",
+          "trace": [
+            "E-12-06",
+            "E-12-02"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "快照缺失",
+          "facts": "尚无上一次清单用于比较",
+          "answer": "文件计划返回全量评估，仍由后续计划决定具体执行维度。",
+          "evidence": "E-12-06",
+          "trace": [
+            "E-12-06"
+          ],
+          "focus": 1,
+          "label": "尚无历史快照",
+          "coverage": "仅源码",
+          "reason": "首次无历史清单进入全量评估的分支按本地实现核对。",
+          "test": null
+        }
+      ]
+    },
+    {
+      "key": "rescan",
+      "question": "显示已有覆盖，为什么仍要分析？",
+      "options": [
+        {
+          "name": "只核实",
+          "facts": "夹具中 api 已有覆盖，但仍需验证",
+          "answer": "可进入执行集合而不补写条目。",
+          "evidence": "E-12-04",
+          "trace": [
+            "E-12-08",
+            "E-12-04"
+          ],
+          "focus": 0,
+          "label": "只核实旧知识"
+        },
+        {
+          "name": "需要补写",
+          "facts": "夹具中 ui 维度低于目标",
+          "answer": "维度进入产出计划，后续能否生成还要看执行与提交。",
+          "evidence": "E-12-04",
+          "trace": [
+            "E-12-08",
+            "E-12-04"
+          ],
+          "focus": 0,
+          "label": "需要补写"
+        },
+        {
+          "name": "未启用等待",
+          "facts": "没有派发普通维度填充",
+          "answer": "仍可能调用演化审计，不能据此断定没有 AI 调用。",
+          "evidence": "E-12-03",
+          "trace": [
+            "E-12-03"
+          ],
+          "focus": 1,
+          "label": "另查演化条件",
+          "halt": "未确认演化执行",
+          "coverage": "仅源码",
+          "reason": "等待选项不决定是否有演化候选；未确认命中时不推断已调用演化模型。",
+          "test": null
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/recipe-pipeline/generate/incremental/RescanMiningPlanArgs.ts"
+  ],
+  "selected": [
+    "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+    "lib/service/cleanup/CleanupService.ts",
+    "lib/recipe-pipeline/generate/GenerateWorkflow.ts",
+    "lib/recipe-pipeline/generate/incremental/RescanMiningPlanArgs.ts",
+    "lib/recipe-pipeline/generate/incremental/RescanCoverageLedgerWriter.ts",
+    "lib/project-facts/ProjectContextWorkflowFacts.ts",
+    "lib/recipe-pipeline/sustain/ProduceSessionPlan.ts"
+  ],
+  "fileRouting": "shared-trunks",
+  "filePlacement": "SIMPLE"
+}

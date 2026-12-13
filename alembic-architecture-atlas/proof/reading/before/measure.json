@@ -1,0 +1,31 @@
+{
+  "entries": [
+    207,
+    27
+  ],
+  "alembic coldstart": "#/file?path=bin%2Fcli.ts",
+  "alembic rescan": "#/file?path=bin%2Fcli.ts",
+  "/api/v1/jobs/bootstrap": "#/file?path=lib%2Fhttp%2Froutes%2Fjobs.ts",
+  "/api/v1/jobs/rescan": "#/file?path=lib%2Fhttp%2Froutes%2Fjobs.ts",
+  "line": "#/file?path=bin%2Fcli.ts",
+  "selected": {
+    "x": 459.90234375,
+    "y": 776.894287109375,
+    "width": 580.988037109375,
+    "height": 38.27142333984375
+  },
+  "wheelStart": [
+    196,
+    528
+  ],
+  "wheelEnd": [
+    196,
+    399
+  ],
+  "mobile": {
+    "x": 253.1380615234375,
+    "y": 415.26214599609375,
+    "width": 164.55844116210938,
+    "height": 56.200103759765625
+  }
+}

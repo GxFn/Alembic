@@ -1,0 +1,383 @@
+{
+  "id": "j3",
+  "viewType": "运行时序",
+  "subject": "用同一个编号串起发布、回读与检索",
+  "nodes": [
+    {
+      "name": "知识路由",
+      "ref": {
+        "path": "lib/http/routes/knowledge.ts",
+        "line": 223,
+        "end": 228,
+        "symbol": {
+          "name": "router",
+          "line": 223,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-J3-01"
+    },
+    {
+      "name": "生产网关",
+      "ref": {
+        "path": "lib/http/routes/knowledge.ts",
+        "line": 337,
+        "end": 344,
+        "symbol": {
+          "name": "recipeProductionGateway",
+          "line": 337,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-J3-02"
+    },
+    {
+      "name": "检索服务",
+      "ref": {
+        "path": "lib/http/routes/search.ts",
+        "line": 197,
+        "end": 217,
+        "symbol": {
+          "name": "handleResidentSearch",
+          "line": 176,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-J3-04"
+    },
+    {
+      "name": "审核者",
+      "ref": {
+        "path": "lib/http/routes/knowledge.ts",
+        "line": 345,
+        "end": 358,
+        "symbol": {
+          "name": "searchFreshness",
+          "line": 345,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-J3-06"
+    },
+    {
+      "name": "查询者",
+      "ref": {
+        "path": "lib/http/routes/search.ts",
+        "line": 129,
+        "end": 148,
+        "symbol": {
+          "name": "router",
+          "line": 129,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-J3-04"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-J3-01",
+      "from": "知识路由",
+      "to": "生产网关",
+      "label": "读准备度",
+      "desc": "可选的 GET 以条目编号检查准备度。审核者读完阻断项与警告后，再决定是否另发发布请求。",
+      "refs": [
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 223,
+          "end": 228,
+          "symbol": {
+            "name": "router",
+            "line": 223,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+        "line": 134,
+        "end": 134,
+        "owner": "test returns the complete Core retrieval readiness report without",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "直接覆盖",
+      "reason": "路由测试核对 evaluateReadiness 收到请求中的目标编号。"
+    },
+    {
+      "id": "E-J3-02",
+      "from": "知识路由",
+      "to": "生产网关",
+      "label": "确认并发布",
+      "desc": "PATCH 先检查操作确认，再把目标编号和上下文传给网关的 publish。",
+      "refs": [
+        {
+          "path": "lib/http/entrypoint-safety.ts",
+          "line": 13,
+          "end": 34,
+          "symbol": {
+            "name": "operationConfirmed",
+            "line": 13,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 331,
+          "end": 344,
+          "symbol": {
+            "name": "router",
+            "line": 331,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 337,
+          "end": 344,
+          "symbol": {
+            "name": "recipeProductionGateway",
+            "line": 337,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+        "line": 216,
+        "end": 220,
+        "owner": "test single knowledge publish is controller-authorized and report",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "直接覆盖",
+      "reason": "模拟网关明确收到了发布目标与操作上下文。"
+    },
+    {
+      "id": "E-J3-05",
+      "from": "生产网关",
+      "to": "知识路由",
+      "label": "返回写回执",
+      "desc": "本图继续走发布成功分支。若返回 null，知识路由将报告写入状态未知并停止本次显式刷新。",
+      "refs": [
+        {
+          "path": "lib/shared/knowledge-write-receipt.ts",
+          "line": 32,
+          "end": 48,
+          "symbol": {
+            "name": "requireKnowledgeWriteReceipt",
+            "line": 32,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 340,
+          "end": 346,
+          "symbol": {
+            "name": "entry",
+            "line": 340,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        "line": 91,
+        "end": 91,
+        "owner": "it does not report a missing $operation receipt as a successful",
+        "matcher": "toHaveBeenCalled"
+      },
+      "coverage": "间接覆盖",
+      "reason": "缺回执反例断言没有调用刷新方法。有效回执分支另查第 4 步的成功报告。"
+    },
+    {
+      "id": "E-J3-03",
+      "from": "知识路由",
+      "to": "检索服务",
+      "label": "维护索引",
+      "desc": "先尝试强制刷新，再单独协调向量。审阅者拿到的成功响应还可能含有待补项。",
+      "refs": [
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 748,
+          "end": 761,
+          "symbol": {
+            "name": "refreshKnowledgeSearchSurface",
+            "line": 737,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 763,
+          "end": 785,
+          "symbol": {
+            "name": "refreshKnowledgeSearchSurface",
+            "line": 737,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+        "line": 222,
+        "end": 232,
+        "owner": "test single knowledge publish is controller-authorized and report",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "路由测试验证两个维护标志与一个待排队数量，未断言真实向量写入。"
+    },
+    {
+      "id": "E-J3-06",
+      "from": "知识路由",
+      "to": "审核者",
+      "label": "返回发布结果",
+      "desc": "记下条目编号、发布标记和两份维护结果。发布响应本身没有执行接下来的查询。",
+      "refs": [
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 345,
+          "end": 358,
+          "symbol": {
+            "name": "searchFreshness",
+            "line": 345,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+        "line": 222,
+        "end": 232,
+        "owner": "test single knowledge publish is controller-authorized and report",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "测试检查控制器确认、active 标签与检索刷新字段。"
+    },
+    {
+      "id": "E-J3-07",
+      "from": "审核者",
+      "to": "知识路由",
+      "label": "另行回读",
+      "desc": "交接时按同一编号请求详情，对照当前正文、状态和可取得的来源。",
+      "refs": [
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 260,
+          "end": 269,
+          "symbol": {
+            "name": "router",
+            "line": 260,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 67,
+          "end": 83,
+          "symbol": {
+            "name": "entry",
+            "line": 67,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "未找到把同一次单条发布与下一次 HTTP 详情查询串联的断言。此步为建议的验收操作。"
+    },
+    {
+      "id": "E-J3-04",
+      "from": "查询者",
+      "to": "检索服务",
+      "label": "按词检索",
+      "desc": "先用明确术语请求关键词搜索，核对第一批结果中的条目编号。本图把 HTTP 检索入口和引擎合称检索服务。",
+      "refs": [
+        {
+          "path": "lib/http/routes/search.ts",
+          "line": 129,
+          "end": 148,
+          "symbol": {
+            "name": "router",
+            "line": 129,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/search.ts",
+          "line": 197,
+          "end": 217,
+          "symbol": {
+            "name": "handleResidentSearch",
+            "line": 176,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/SearchPipeline.test.ts",
+        "line": 243,
+        "end": 243,
+        "owner": "it keyword 模式应搜索到匹配条目",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "引擎的独立关键词夹具验证 URLSession 命中 se-1，未复用刚发布的记录。"
+    },
+    {
+      "id": "E-J3-08",
+      "from": "检索服务",
+      "to": "查询者",
+      "label": "对照实际模式",
+      "desc": "再用不同的措辞请求语义模式，分别核对目标编号、实际模式和使用标记。命中与语义参与分别验收。",
+      "refs": [
+        {
+          "path": "lib/http/routes/search.ts",
+          "line": 371,
+          "end": 388,
+          "symbol": {
+            "name": "coreMeta",
+            "line": 371,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/search.ts",
+          "line": 400,
+          "end": 426,
+          "symbol": {
+            "name": "buildResidentSearchMeta",
+            "line": 358,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/search.ts",
+          "line": 539,
+          "end": 556,
+          "symbol": {
+            "name": "buildSearchWorkspaceIdentity",
+            "line": 539,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/SearchRouteTelemetry.test.ts",
+        "line": 151,
+        "end": 159,
+        "owner": "test preserves Core sparse-only RRF telemetry without reporting a",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "路由夹具断言请求 semantic，但因嵌入失败没有语义或向量参与。"
+    }
+  ],
+  "cases": [],
+  "contracts": [
+    "lib/shared/knowledge-write-receipt.ts",
+    "lib/shared/schemas/http-requests.ts"
+  ],
+  "selected": []
+}

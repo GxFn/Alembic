@@ -1,0 +1,623 @@
+{
+  "id": "13",
+  "viewType": "运行时序",
+  "subject": "一次分析如何变成可追查的候选记录",
+  "nodes": [
+    {
+      "name": "任务派发",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/execution/AiDimensionDispatcher.ts",
+        "line": 40,
+        "end": 46,
+        "symbol": {
+          "name": "dispatchAiDimensionRuns",
+          "line": 40,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-13-01"
+    },
+    {
+      "name": "维度管线",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/execution/AiDimensionPipeline.ts",
+        "line": 62,
+        "end": 67,
+        "symbol": {
+          "name": "runAiDimensionPipeline",
+          "line": 62,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-13-01"
+    },
+    {
+      "name": "会话执行器",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/runtime/GenerateEventEmitter.ts",
+        "line": 188,
+        "end": 201,
+        "symbol": {
+          "name": "isNonNormalDimensionPayload",
+          "line": 188,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-13-02"
+    },
+    {
+      "name": "子计划构造",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/execution/SessionExecutionBuilder.ts",
+        "line": 92,
+        "end": 118,
+        "symbol": {
+          "name": "childExecutionState",
+          "line": 92,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-13-06"
+    },
+    {
+      "name": "Agent 服务",
+      "ref": {
+        "path": "lib/injection/modules/AgentModule.ts",
+        "line": 126,
+        "end": 143,
+        "symbol": {
+          "name": "register",
+          "line": 30,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-13-03"
+    },
+    {
+      "name": "提交记账",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/execution/AgentRunProjections.ts",
+        "line": 440,
+        "end": 452,
+        "symbol": {
+          "name": "projectGenerateDimensionAgentOutput",
+          "line": 318,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-13-08"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-13-01",
+      "from": "任务派发",
+      "to": "维度管线",
+      "label": "安排异步执行",
+      "desc": "典型首扫把填充视图和维度传入派发器。setImmediate 安排后续调用，异步失败会被记录。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionDispatcher.ts",
+          "line": 40,
+          "end": 46,
+          "symbol": {
+            "name": "dispatchAiDimensionRuns",
+            "line": 40,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/TaskManagerDispatch.ts",
+          "line": 55,
+          "end": 72,
+          "symbol": {
+            "name": "dispatchPipelineFill",
+            "line": 55,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionPipeline.ts",
+          "line": 62,
+          "end": 67,
+          "symbol": {
+            "name": "runAiDimensionPipeline",
+            "line": 62,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "未找到逐项核实事件循环调度和失败日志的行为断言。"
+    },
+    {
+      "id": "E-13-02",
+      "from": "维度管线",
+      "to": "会话执行器",
+      "label": "先查执行能力",
+      "desc": "具备执行条件才进入会话。若缺少能力，发出 skipped 及 ai-unavailable 并返回空会话。此跳过类型单独看并不命中失败列表。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionPipeline.ts",
+          "line": 26,
+          "end": 41,
+          "symbol": {
+            "name": "runAiDimensionPipelineForResult",
+            "line": 26,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionPreparation.ts",
+          "line": 238,
+          "end": 249,
+          "symbol": {
+            "name": "emitAiDimensionAiUnavailable",
+            "line": 238,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/runtime/GenerateEventEmitter.ts",
+          "line": 61,
+          "end": 81,
+          "symbol": {
+            "name": "emitDimensionComplete",
+            "line": 61,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/runtime/GenerateEventEmitter.ts",
+          "line": 188,
+          "end": 201,
+          "symbol": {
+            "name": "isNonNormalDimensionPayload",
+            "line": 188,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateEventEmitter.test.ts",
+        "line": 34,
+        "end": 41,
+        "owner": "test routes non-normal dimension completion payloads to failed ta",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "间接覆盖",
+      "reason": "仅明确断言另一种异常状态调用失败登记，未断言 ai-unavailable 的完整处理。"
+    },
+    {
+      "id": "E-13-06",
+      "from": "会话执行器",
+      "to": "子计划构造",
+      "label": "剔除已跳过项",
+      "desc": "执行决定先处理增量复用和检查点。存在重扫上下文时，当前活动维度禁用检查点恢复。构造器过滤被跳过的编号。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionSessionRunner.ts",
+          "line": 126,
+          "end": 145,
+          "symbol": {
+            "name": "admissions",
+            "line": 126,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/DimensionAdmission.ts",
+          "line": 61,
+          "end": 94,
+          "symbol": {
+            "name": "rescanForceExecuteDimIds",
+            "line": 61,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/SessionExecutionBuilder.ts",
+          "line": 92,
+          "end": 118,
+          "symbol": {
+            "name": "childExecutionState",
+            "line": 92,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateSessionExecutionBuilder.test.ts",
+        "line": 87,
+        "end": 89,
+        "owner": "test builds parent input with unskipped child plans and lazy runt",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "给定跳过项后，断言送入父输入的维度只剩 a 与 b。"
+    },
+    {
+      "id": "E-13-03",
+      "from": "会话执行器",
+      "to": "Agent 服务",
+      "label": "提交父输入",
+      "desc": "组装并发、子计划和结果回调，再等待 agentService.run。调用异常会被记录并重新抛出。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionSessionRunner.ts",
+          "line": 317,
+          "end": 348,
+          "symbol": {
+            "name": "runAiDimensionSession",
+            "line": 58,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionSessionRunner.ts",
+          "line": 360,
+          "end": 368,
+          "symbol": {
+            "name": "err",
+            "line": 360,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/injection/modules/AgentModule.ts",
+          "line": 126,
+          "end": 143,
+          "symbol": {
+            "name": "register",
+            "line": 30,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateSessionExecutionBuilder.test.ts",
+        "line": 85,
+        "end": 85,
+        "owner": "test builds parent input with unskipped child plans and lazy runt",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "仅验证输入的执行配置为 generate-session，未证明模型调用成功。"
+    },
+    {
+      "id": "E-13-07",
+      "from": "Agent 服务",
+      "to": "会话执行器",
+      "label": "交回维度结果",
+      "desc": "子回调先找本地计划与状态，判断是否发生可恢复的生产总结超时。不能恢复时交给错误消费者。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/execution/SessionExecutionBuilder.ts",
+          "line": 134,
+          "end": 163,
+          "symbol": {
+            "name": "dimId",
+            "line": 134,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/SessionExecutionBuilder.ts",
+          "line": 165,
+          "end": 200,
+          "symbol": {
+            "name": "input",
+            "line": 114,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AgentRunProjections.ts",
+          "line": 101,
+          "end": 120,
+          "symbol": {
+            "name": "isRecoverableProducerTimeoutIssue",
+            "line": 101,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateSessionExecutionBuilder.test.ts",
+        "line": 327,
+        "end": 330,
+        "owner": "test routes child results, errors, and tier completion callbacks",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "直接覆盖",
+      "reason": "对无成功提交凭据的阶段超时，断言错误回调收到 timeout 及原因。"
+    },
+    {
+      "id": "E-13-08",
+      "from": "会话执行器",
+      "to": "提交记账",
+      "label": "识别有效提交",
+      "desc": "从质量门和生产阶段取得结果，筛选 knowledge.submit 并分别统计成功与拒绝。需要候选才使用成功数。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AgentRunProjections.ts",
+          "line": 329,
+          "end": 342,
+          "symbol": {
+            "name": "analyzeResult",
+            "line": 329,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AgentRunProjections.ts",
+          "line": 401,
+          "end": 430,
+          "symbol": {
+            "name": "producerToolCalls",
+            "line": 401,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AgentRunProjections.ts",
+          "line": 440,
+          "end": 452,
+          "symbol": {
+            "name": "projectGenerateDimensionAgentOutput",
+            "line": 318,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateProjection.test.ts",
+        "line": 449,
+        "end": 466,
+        "owner": "test projects dimension agent output into analysis and producer s",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "同一维度两次提交，断言一个候选和一个拒绝结果。"
+    },
+    {
+      "id": "E-13-05",
+      "from": "会话执行器",
+      "to": "提交记账",
+      "label": "收集成功来源",
+      "desc": "正常完成或特定超时恢复后，从成功调用的 sourceRefs、referencedFiles 和 reasoning.sources 取出合并去重的来源。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/execution/consumers/DimensionResultConsumer.ts",
+          "line": 467,
+          "end": 492,
+          "symbol": {
+            "name": "runIssueState",
+            "line": 467,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/consumers/CandidateAccounting.ts",
+          "line": 49,
+          "end": 68,
+          "symbol": {
+            "name": "applyGenerateDimensionCandidateAccounting",
+            "line": 36,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/consumers/CandidateAccounting.ts",
+          "line": 142,
+          "end": 177,
+          "symbol": {
+            "name": "collectAcceptedSubmitCallSourceRefs",
+            "line": 142,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateDimensionConsumer.test.ts",
+        "line": 139,
+        "end": 139,
+        "owner": "test separates run issue recovery from candidate accounting",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "已恢复的超时夹具明确断言两个去重后的来源位置。"
+    },
+    {
+      "id": "E-13-04",
+      "from": "Agent 服务",
+      "to": "会话执行器",
+      "label": "核实父结果",
+      "desc": "父结果返回后按实际结果键计数。未返回且未跳过的维度要调用缺失处理函数。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionSessionRunner.ts",
+          "line": 298,
+          "end": 315,
+          "symbol": {
+            "name": "consumeGenerateSessionResult",
+            "line": 298,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionSessionRunner.ts",
+          "line": 346,
+          "end": 369,
+          "symbol": {
+            "name": "parentRunResult",
+            "line": 346,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AgentRunProjections.ts",
+          "line": 491,
+          "end": 533,
+          "symbol": {
+            "name": "projectGenerateSessionResult",
+            "line": 483,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateSessionConsumer.test.ts",
+        "line": 59,
+        "end": 59,
+        "owner": "test projects parent result and reports missing dimensions throug",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "直接覆盖",
+      "reason": "子维度 ui 未返回时直接断言缺失回调收到 ui。"
+    },
+    {
+      "id": "E-13-09",
+      "from": "会话执行器",
+      "to": "维度管线",
+      "label": "交回统计并收尾",
+      "desc": "收尾器先消费技能等结果，再按入口选择完成步骤并请求持久化。重扫主动跳过交付、百科和语义记忆。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionPipeline.ts",
+          "line": 56,
+          "end": 60,
+          "symbol": {
+            "name": "startedAtMs",
+            "line": 56,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionFinalizer.ts",
+          "line": 90,
+          "end": 120,
+          "symbol": {
+            "name": "finalizerStepMap",
+            "line": 90,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionFinalizer.ts",
+          "line": 194,
+          "end": 214,
+          "symbol": {
+            "name": "pipelineMode",
+            "line": 194,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/AiDimensionFinalizer.test.ts",
+        "line": 84,
+        "end": 90,
+        "owner": "test summarizes rescan completion without opening delivery or mem",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "重扫的完成摘要明确将交付、百科与语义记忆标为 skipped。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "ai",
+      "question": "分析结束后有可用知识吗？",
+      "options": [
+        {
+          "name": "执行条件缺失",
+          "facts": "维度报告含 skipped 和 ai-unavailable",
+          "answer": "本轮无法执行该项。先核实模型与执行能力。",
+          "evidence": "E-13-02",
+          "trace": [
+            "E-13-01",
+            "E-13-02"
+          ],
+          "focus": 1,
+          "label": "条件缺失，跳过",
+          "halt": "不进入执行器",
+          "coverage": "仅源码",
+          "reason": "仅从准备分支与事件归类可以看出跳过，现有异常事件夹具没有直接断言此处的 ai-unavailable。",
+          "test": null
+        },
+        {
+          "name": "缺少维度",
+          "facts": "父调用返回，预期子结果缺失",
+          "answer": "单独核查缺失编号，不能按父状态认定全部成功。",
+          "evidence": "E-13-04",
+          "trace": [
+            "E-13-01",
+            "E-13-02",
+            "E-13-06",
+            "E-13-03",
+            "E-13-04"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "有成功提交",
+          "facts": "正常完成且有成功提交调用",
+          "answer": "可以核实候选来源；发布状态需要另查。",
+          "evidence": "E-13-05",
+          "trace": [
+            "E-13-01",
+            "E-13-02",
+            "E-13-06",
+            "E-13-03",
+            "E-13-07",
+            "E-13-08",
+            "E-13-05"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "收到分析文字",
+          "facts": "没有有效知识提交工具返回",
+          "answer": "回复内容本身不能计入产出。",
+          "evidence": "E-13-08",
+          "trace": [
+            "E-13-01",
+            "E-13-02",
+            "E-13-06",
+            "E-13-03",
+            "E-13-07",
+            "E-13-08"
+          ],
+          "focus": 1,
+          "label": "无成功提交",
+          "coverage": "间接覆盖",
+          "reason": "测试区分一个成功和一个被拒的提交，不包含只有文字、没有任何工具结果的完整会话。",
+          "test": {
+            "path": "test/unit/GenerateProjection.test.ts",
+            "line": 449,
+            "end": 466,
+            "owner": "test projects dimension agent output into analysis and producer s",
+            "matcher": "toMatchObject"
+          }
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/recipe-pipeline/generate/execution/AiDimensionTypes.ts"
+  ],
+  "selected": [
+    "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+    "lib/recipe-pipeline/generate/execution/AiDimensionDispatcher.ts",
+    "lib/recipe-pipeline/generate/execution/AiDimensionPipeline.ts",
+    "lib/recipe-pipeline/generate/execution/AiDimensionSessionRunner.ts",
+    "lib/recipe-pipeline/generate/execution/AiDimensionFinalizer.ts",
+    "lib/recipe-pipeline/generate/execution/AiDimensionPreparation.ts",
+    "lib/recipe-pipeline/generate/execution/TaskManagerDispatch.ts",
+    "lib/recipe-pipeline/generate/execution/SessionExecutionBuilder.ts",
+    "lib/recipe-pipeline/generate/execution/AgentRunProjections.ts",
+    "lib/recipe-pipeline/generate/execution/DimensionAdmission.ts"
+  ]
+}

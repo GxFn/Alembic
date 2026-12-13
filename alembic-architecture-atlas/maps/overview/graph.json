@@ -1,0 +1,310 @@
+{
+  "id": "overview",
+  "viewType": "总体架构",
+  "subject": "从哪里提问，谁负责给出结果？",
+  "nodes": [
+    {
+      "name": "命令行",
+      "evidence": "E-OVERVIEW-01",
+      "ref": {
+        "path": "bin/cli.ts",
+        "line": 93,
+        "end": 118,
+        "symbol": {
+          "name": "action",
+          "line": 93,
+          "kind": "引用"
+        }
+      }
+    },
+    {
+      "name": "本地宿主",
+      "evidence": "E-OVERVIEW-03",
+      "ref": {
+        "path": "lib/injection/modules/KnowledgeModule.ts",
+        "line": 35,
+        "end": 59,
+        "symbol": {
+          "name": "register",
+          "line": 27,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "审核网页",
+      "evidence": "E-OVERVIEW-02",
+      "ref": {
+        "path": "lib/http/routes/jobs.ts",
+        "line": 289,
+        "end": 312,
+        "symbol": {
+          "name": "router",
+          "line": 289,
+          "kind": "引用"
+        }
+      }
+    },
+    {
+      "name": "知识内核",
+      "evidence": "E-OVERVIEW-03",
+      "ref": {
+        "path": "lib/injection/modules/KnowledgeRetrievalModule.ts",
+        "line": 23,
+        "end": 38,
+        "symbol": {
+          "name": "registerKnowledgeRetrieval",
+          "line": 20,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "分析引擎",
+      "evidence": "E-OVERVIEW-04",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/execution/AiDimensionSessionRunner.ts",
+        "line": 330,
+        "end": 369,
+        "symbol": {
+          "name": "runAiDimensionSession",
+          "line": 58,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "规范检查",
+      "evidence": "E-OVERVIEW-05",
+      "ref": {
+        "path": "lib/injection/modules/GuardModule.ts",
+        "line": 45,
+        "end": 82,
+        "symbol": {
+          "name": "register",
+          "line": 25,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-OVERVIEW-01",
+      "from": "命令行",
+      "to": "本地宿主",
+      "label": "进入项目",
+      "desc": "常规 start 请求项目控制器激活目标并打开网页。独立 search 命令直接为当前目录初始化容器并查询。",
+      "refs": [
+        {
+          "path": "bin/cli.ts",
+          "line": 93,
+          "end": 118,
+          "symbol": {
+            "name": "action",
+            "line": 93,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "bin/cli.ts",
+          "line": 1317,
+          "end": 1340,
+          "symbol": {
+            "name": "command",
+            "line": 1317,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+          "line": 261,
+          "end": 276,
+          "symbol": {
+            "name": "openDashboard",
+            "line": 261,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/CliAo4.test.ts",
+        "line": 22,
+        "end": 22,
+        "owner": "test source CLI keeps the owned runtime commands wired through co",
+        "matcher": "toContain"
+      },
+      "coverage": "间接覆盖",
+      "reason": "测试只验证 start 命令声明，两个分支的差异来自具体处理函数。"
+    },
+    {
+      "id": "E-OVERVIEW-02",
+      "from": "审核网页",
+      "to": "本地宿主",
+      "label": "提交请求",
+      "desc": "网页请求进入 HTTP 路由。后台作业可以先返回编号，单条发布则等待网关返回结果，两个过程应分别跟踪。",
+      "refs": [
+        {
+          "path": "lib/http/HttpServer.ts",
+          "line": 245,
+          "end": 261,
+          "symbol": {
+            "name": "apiPrefix",
+            "line": 245,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 289,
+          "end": 312,
+          "symbol": {
+            "name": "router",
+            "line": 289,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 331,
+          "end": 356,
+          "symbol": {
+            "name": "router",
+            "line": 331,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+        "line": 222,
+        "end": 232,
+        "owner": "test single knowledge publish is controller-authorized and report",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "间接覆盖",
+      "reason": "单条发布响应有测试。任务队列是另一条接口。"
+    },
+    {
+      "id": "E-OVERVIEW-03",
+      "from": "本地宿主",
+      "to": "知识内核",
+      "label": "存储与检索",
+      "desc": "容器把数据库、文件写入器和检索依赖接入共享知识服务。更新与同步后的正文可以独立检查。",
+      "refs": [
+        {
+          "path": "lib/injection/modules/KnowledgeModule.ts",
+          "line": 35,
+          "end": 59,
+          "symbol": {
+            "name": "register",
+            "line": 27,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/injection/modules/KnowledgeRetrievalModule.ts",
+          "line": 23,
+          "end": 38,
+          "symbol": {
+            "name": "registerKnowledgeRetrieval",
+            "line": 20,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeModuleFileFirst.test.ts",
+        "line": 68,
+        "end": 70,
+        "owner": "it registered evolution factories preserve promotion and patch ",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "集成夹具在更新、同步后按同一编号读回正文。"
+    },
+    {
+      "id": "E-OVERVIEW-04",
+      "from": "本地宿主",
+      "to": "分析引擎",
+      "label": "准备并运行",
+      "desc": "准备好服务与上下文后，按维度安排分析工作。最终还需核对哪些候选真正被接受。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionPipeline.ts",
+          "line": 26,
+          "end": 59,
+          "symbol": {
+            "name": "runAiDimensionPipelineForResult",
+            "line": 26,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionSessionRunner.ts",
+          "line": 330,
+          "end": 369,
+          "symbol": {
+            "name": "runAiDimensionSession",
+            "line": 58,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateSessionConsumer.test.ts",
+        "line": 58,
+        "end": 58,
+        "owner": "test projects parent result and reports missing dimensions throug",
+        "matcher": "toEqual"
+      },
+      "coverage": "间接覆盖",
+      "reason": "返回结果的缺失维度有断言，没有实际调用外部模型。"
+    },
+    {
+      "id": "E-OVERVIEW-05",
+      "from": "本地宿主",
+      "to": "规范检查",
+      "label": "检查代码",
+      "desc": "CLI 从文件读入代码，推断语言，传给 Guard 检查引擎。检查结果按单独的规则编号报告。",
+      "refs": [
+        {
+          "path": "bin/cli.ts",
+          "line": 1367,
+          "end": 1397,
+          "symbol": {
+            "name": "command",
+            "line": 1367,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/injection/modules/GuardModule.ts",
+          "line": 45,
+          "end": 82,
+          "symbol": {
+            "name": "register",
+            "line": 25,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/GuardCheck.test.ts",
+        "line": 156,
+        "end": 156,
+        "owner": "it 检测 eval()",
+        "matcher": "toBeDefined"
+      },
+      "coverage": "间接覆盖",
+      "reason": "直接检查 JavaScript 夹具能命中指定内置规则。未执行终端文件读取。"
+    }
+  ],
+  "cases": [],
+  "contracts": [
+    "package.json",
+    "lib/injection/ServiceMap.ts"
+  ],
+  "selected": [],
+  "reading": "箭头按功能委托阅读。网页与终端是两种入口；查询已有知识并不要求先执行一轮模型分析。"
+}

@@ -1,0 +1,801 @@
+{
+  "id": "objects",
+  "viewType": "对象关系",
+  "subject": "从任务编号、条目编号和来源路径分别能查到什么？",
+  "nodes": [
+    {
+      "name": "项目",
+      "evidence": "E-OBJECTS-01",
+      "ref": {
+        "path": "lib/project-scope/ProjectScopeAnalysis.ts",
+        "line": 104,
+        "end": 121,
+        "symbol": {
+          "name": "resolveProjectScopeAnalysisContext",
+          "line": 104,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "项目事实",
+      "evidence": "E-OBJECTS-01",
+      "ref": {
+        "path": "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+        "line": 229,
+        "end": 247,
+        "symbol": {
+          "name": "captureMainCertifiedProjectFacts",
+          "line": 229,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "后台任务",
+      "evidence": "E-OBJECTS-07",
+      "ref": {
+        "path": "lib/daemon/jobs/DaemonJobServices.ts",
+        "line": 51,
+        "end": 59,
+        "symbol": {
+          "name": "getJobStore",
+          "line": 51,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "生成会话",
+      "evidence": "E-OBJECTS-03",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts",
+        "line": 60,
+        "end": 104,
+        "symbol": {
+          "name": "TaskStatus",
+          "line": 59,
+          "kind": "VariableDeclaration"
+        }
+      }
+    },
+    {
+      "name": "维度任务",
+      "evidence": "E-OBJECTS-03",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts",
+        "line": 261,
+        "end": 277,
+        "symbol": {
+          "name": "startSession",
+          "line": 260,
+          "kind": "MethodDeclaration"
+        }
+      }
+    },
+    {
+      "name": "提交材料",
+      "evidence": "E-OBJECTS-04",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/execution/consumers/CandidateAccounting.ts",
+        "line": 142,
+        "end": 177,
+        "symbol": {
+          "name": "collectAcceptedSubmitCallSourceRefs",
+          "line": 142,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "知识条目",
+      "evidence": "E-OBJECTS-05",
+      "ref": {
+        "path": "lib/http/routes/knowledge.ts",
+        "line": 260,
+        "end": 269,
+        "symbol": {
+          "name": "router",
+          "line": 260,
+          "kind": "引用"
+        }
+      }
+    },
+    {
+      "name": "详情来源",
+      "evidence": "E-OBJECTS-05",
+      "ref": {
+        "path": "lib/http/routes/knowledge.ts",
+        "line": 42,
+        "end": 83,
+        "symbol": {
+          "name": "attachSourceRefStatus",
+          "line": 40,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "暂存晋级",
+      "evidence": "E-OBJECTS-06",
+      "ref": {
+        "path": "lib/injection/modules/KnowledgeEvolutionModule.ts",
+        "line": 39,
+        "end": 46,
+        "symbol": {
+          "name": "registerKnowledgeEvolution",
+          "line": 22,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "覆盖记录",
+      "evidence": "E-OBJECTS-08",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/incremental/RescanCoverageLedgerWriter.ts",
+        "line": 45,
+        "end": 86,
+        "symbol": {
+          "name": "writeKnowledgeRescanCoverageLedgerForDimension",
+          "line": 45,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "工作流",
+      "evidence": "E-OBJECTS-09",
+      "ref": {
+        "path": "lib/recipe-pipeline/RecipePipelineFacade.ts",
+        "line": 28,
+        "end": 34,
+        "symbol": {
+          "name": "executeRecipePipelineJob",
+          "line": 28,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-OBJECTS-01",
+      "from": "项目",
+      "to": "项目事实",
+      "label": "限定采集范围",
+      "desc": "将项目与数据根交给采集器，绑定实际代码范围。",
+      "refs": [
+        {
+          "path": "lib/project-scope/ProjectScopeAnalysis.ts",
+          "line": 104,
+          "end": 121,
+          "symbol": {
+            "name": "resolveProjectScopeAnalysisContext",
+            "line": 104,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+          "line": 229,
+          "end": 247,
+          "symbol": {
+            "name": "captureMainCertifiedProjectFacts",
+            "line": 229,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectContextCertifiedAdapters.test.ts",
+        "line": 89,
+        "end": 89,
+        "owner": "test Main live SourceGraph uses SQLite and SDK identity, then noo",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "验证投影中的项目根。"
+    },
+    {
+      "id": "E-OBJECTS-02",
+      "from": "后台任务",
+      "to": "生成会话",
+      "label": "记录关联编号",
+      "desc": "执行器收到尚在运行的会话时记录其编号。",
+      "refs": [
+        {
+          "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+          "line": 168,
+          "end": 188,
+          "symbol": {
+            "name": "result",
+            "line": 168,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        "line": 369,
+        "end": 372,
+        "owner": "test keeps rescan live bootstrap sessions visible through job pro",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "断言任务包含 bootstrapSessionId，且仍在运行。"
+    },
+    {
+      "id": "E-OBJECTS-03",
+      "from": "生成会话",
+      "to": "维度任务",
+      "label": "包含多项任务",
+      "desc": "会话以任务集合汇总独立状态。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts",
+          "line": 60,
+          "end": 104,
+          "symbol": {
+            "name": "TaskStatus",
+            "line": 59,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts",
+          "line": 261,
+          "end": 277,
+          "symbol": {
+            "name": "startSession",
+            "line": 260,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateTaskManager.test.ts",
+        "line": 64,
+        "end": 71,
+        "owner": "test ignores late task transitions after a user cancellation",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "两项任务被取消，摘要分别统计完成、失败与取消。"
+    },
+    {
+      "id": "E-OBJECTS-04",
+      "from": "维度任务",
+      "to": "提交材料",
+      "label": "提取有效来源",
+      "desc": "结果消费者从接受的工具调用参数中归并 sourceRefs、referencedFiles 和 reasoning.sources，同时记录提交摘要。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/execution/consumers/CandidateAccounting.ts",
+          "line": 49,
+          "end": 68,
+          "symbol": {
+            "name": "applyGenerateDimensionCandidateAccounting",
+            "line": 36,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/consumers/CandidateAccounting.ts",
+          "line": 142,
+          "end": 177,
+          "symbol": {
+            "name": "collectAcceptedSubmitCallSourceRefs",
+            "line": 142,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateDimensionConsumer.test.ts",
+        "line": 139,
+        "end": 139,
+        "owner": "test separates run issue recovery from candidate accounting",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "测试明确对比两条被接受的来源，维度分析文本本身不构成这一断言。"
+    },
+    {
+      "id": "E-OBJECTS-05",
+      "from": "知识条目",
+      "to": "详情来源",
+      "label": "按编号补来源",
+      "desc": "详情路由先按编号读条目，再尝试从 recipeSourceRefRepository 取来源并附上漂移信息。无可用引用时仍可能有条目返回。",
+      "refs": [
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 260,
+          "end": 269,
+          "symbol": {
+            "name": "router",
+            "line": 260,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 42,
+          "end": 83,
+          "symbol": {
+            "name": "attachSourceRefStatus",
+            "line": 40,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "提取成功提交来源的断言不能证明详情路由能重新读出完全相同的集合。"
+    },
+    {
+      "id": "E-OBJECTS-06",
+      "from": "知识条目",
+      "to": "暂存晋级",
+      "label": "满足晋级条件",
+      "desc": "注册的暂存管理器接入知识仓库和文件存储，晋级后再同步可以回读活跃状态。",
+      "refs": [
+        {
+          "path": "lib/injection/modules/KnowledgeEvolutionModule.ts",
+          "line": 39,
+          "end": 46,
+          "symbol": {
+            "name": "registerKnowledgeEvolution",
+            "line": 22,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "coverage": "直接覆盖",
+      "reason": "受控暂存夹具晋级后断言 active、发布者和已清除的暂存期限。",
+      "test": {
+        "path": "test/unit/KnowledgeModuleFileFirst.test.ts",
+        "line": 97,
+        "end": 101,
+        "owner": "it registered evolution factories preserve promotion and patch ",
+        "matcher": "toMatchObject"
+      }
+    },
+    {
+      "id": "E-OBJECTS-07",
+      "from": "项目",
+      "to": "后台任务",
+      "label": "指定存储位置",
+      "desc": "后台任务存储使用工作空间解析器的数据根。多目录范围内的两个代码目录可归属同一份任务存储。",
+      "refs": [
+        {
+          "path": "lib/injection/modules/InfraModule.ts",
+          "line": 86,
+          "end": 94,
+          "symbol": {
+            "name": "register",
+            "line": 45,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/jobs/DaemonJobServices.ts",
+          "line": 51,
+          "end": 59,
+          "symbol": {
+            "name": "getJobStore",
+            "line": 51,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectScopeRegistry.test.ts",
+        "line": 97,
+        "end": 102,
+        "owner": "test persists ghost-only ProjectScope folders and resolves each f",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "间接覆盖",
+      "reason": "测试直接核实成员的 jobsDir，未断言作业内容或真实后台进程。"
+    },
+    {
+      "id": "E-OBJECTS-08",
+      "from": "提交材料",
+      "to": "覆盖记录",
+      "label": "按路径计算",
+      "desc": "重扫按模块与维度计算覆盖。显式传入的来源即使为空，也不会退回分析阶段的文件列表。写覆盖前会去掉行锚点。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/execution/consumers/DimensionResultConsumer.ts",
+          "line": 477,
+          "end": 491,
+          "symbol": {
+            "name": "candidateAccounting",
+            "line": 477,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 798,
+          "end": 810,
+          "symbol": {
+            "name": "fillView",
+            "line": 783,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/RescanCoverageLedgerWriter.ts",
+          "line": 45,
+          "end": 86,
+          "symbol": {
+            "name": "writeKnowledgeRescanCoverageLedgerForDimension",
+            "line": 45,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeRescanCoverageLedgerWrite.test.ts",
+        "line": 198,
+        "end": 207,
+        "owner": "test rejected or source-ref-less output does not increase coverag",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "候选数为一且分析阶段有文件，但 acceptedSourceRefs 为空数组，断言按 no-source-refs 跳过。"
+    },
+    {
+      "id": "E-OBJECTS-09",
+      "from": "后台任务",
+      "to": "工作流",
+      "label": "按任务类型分派",
+      "desc": "后台执行器把任务选项交给生产入口。普通首扫、严格生产、深挖与一般重扫分别进入对应分支。工作流是一组过程，没有假定它有独立的数据库行。",
+      "refs": [
+        {
+          "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+          "line": 162,
+          "end": 177,
+          "symbol": {
+            "name": "runDaemonJob",
+            "line": 124,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/RecipePipelineFacade.ts",
+          "line": 28,
+          "end": 34,
+          "symbol": {
+            "name": "executeRecipePipelineJob",
+            "line": 28,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/RecipePipelineFacade.ts",
+          "line": 54,
+          "end": 87,
+          "symbol": {
+            "name": "planGate",
+            "line": 54,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        "line": 586,
+        "end": 599,
+        "owner": "test allows coldStart plans without module bindings",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "间接覆盖",
+      "reason": "夹具验证普通首扫进入 full，未覆盖所有分派组合。"
+    },
+    {
+      "id": "E-OBJECTS-10",
+      "from": "工作流",
+      "to": "项目事实",
+      "label": "读取规划材料",
+      "desc": "这里显示的是普通后台首扫分支。先按项目范围采集，再按规划消费者身份重新打开产物。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/RecipePipelineFacade.ts",
+          "line": 54,
+          "end": 68,
+          "symbol": {
+            "name": "planGate",
+            "line": 54,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+          "line": 59,
+          "end": 80,
+          "symbol": {
+            "name": "runPlanSelectionGate",
+            "line": 48,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        "line": 580,
+        "end": 585,
+        "owner": "test allows coldStart plans without module bindings",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "直接覆盖",
+      "reason": "测试核对了规划消费者身份和调用入口。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "source-record",
+      "question": "分析报告里提到了文件，能算入覆盖吗？",
+      "options": [
+        {
+          "name": "提交来源为空",
+          "facts": "有一条候选，acceptedSourceRefs 为 []，分析阶段有文件",
+          "answer": "在仓库和模块可用的夹具中，写入以 no-source-refs 跳过。",
+          "evidence": "E-OBJECTS-08",
+          "trace": [
+            "E-OBJECTS-08"
+          ],
+          "focus": 2,
+          "label": "来源为空，跳过",
+          "halt": "不写覆盖记录"
+        },
+        {
+          "name": "提交材料有来源",
+          "facts": "成功调用携带来源字段",
+          "answer": "可以先提取并去重。是否写入覆盖，还要看模块匹配与写入结果。",
+          "evidence": "E-OBJECTS-04",
+          "trace": [
+            "E-OBJECTS-04"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "详情缺少来源",
+          "facts": "条目可以回读，但没有补上来源列表",
+          "answer": "先查来源仓库和同步结果，不能从缺少详情字段推出提交没有附来源。",
+          "evidence": "E-OBJECTS-05",
+          "trace": [
+            "E-OBJECTS-05"
+          ],
+          "focus": 1,
+          "label": "未补来源"
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/daemon/jobs/DaemonJobWorkflowTypes.ts",
+    "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts",
+    "lib/project-facts/ProjectContextWorkflowFacts.ts"
+  ],
+  "selected": [],
+  "reading": "上三行按项目和执行记录查证。底行按条目编号回读知识。没有从任务直连条目，因为不能凭任务编号推导出所有条目编号。",
+  "plan": {
+    "width": 892,
+    "height": 537,
+    "nodes": {
+      "项目": [
+        36,
+        25
+      ],
+      "后台任务": [
+        365,
+        25
+      ],
+      "生成会话": [
+        694,
+        25
+      ],
+      "项目事实": [
+        36,
+        163
+      ],
+      "工作流": [
+        365,
+        163
+      ],
+      "维度任务": [
+        694,
+        163
+      ],
+      "提交材料": [
+        365,
+        301
+      ],
+      "覆盖记录": [
+        36,
+        301
+      ],
+      "详情来源": [
+        36,
+        451
+      ],
+      "知识条目": [
+        365,
+        451
+      ],
+      "暂存晋级": [
+        694,
+        451
+      ]
+    },
+    "routes": {
+      "E-OBJECTS-01": {
+        "label": [
+          117,
+          120
+        ],
+        "points": [
+          [
+            117,
+            79
+          ],
+          [
+            117,
+            163
+          ]
+        ]
+      },
+      "E-OBJECTS-07": {
+        "label": [
+          281,
+          52
+        ],
+        "points": [
+          [
+            198,
+            52
+          ],
+          [
+            365,
+            52
+          ]
+        ]
+      },
+      "E-OBJECTS-02": {
+        "label": [
+          610,
+          52
+        ],
+        "points": [
+          [
+            527,
+            52
+          ],
+          [
+            694,
+            52
+          ]
+        ]
+      },
+      "E-OBJECTS-09": {
+        "label": [
+          446,
+          120
+        ],
+        "points": [
+          [
+            446,
+            79
+          ],
+          [
+            446,
+            163
+          ]
+        ]
+      },
+      "E-OBJECTS-03": {
+        "label": [
+          775,
+          120
+        ],
+        "points": [
+          [
+            775,
+            79
+          ],
+          [
+            775,
+            163
+          ]
+        ]
+      },
+      "E-OBJECTS-10": {
+        "label": [
+          281,
+          190
+        ],
+        "points": [
+          [
+            365,
+            190
+          ],
+          [
+            198,
+            190
+          ]
+        ]
+      },
+      "E-OBJECTS-04": {
+        "label": [
+          626,
+          328
+        ],
+        "points": [
+          [
+            775,
+            217
+          ],
+          [
+            775,
+            328
+          ],
+          [
+            527,
+            328
+          ]
+        ]
+      },
+      "E-OBJECTS-08": {
+        "label": [
+          281,
+          328
+        ],
+        "points": [
+          [
+            365,
+            328
+          ],
+          [
+            198,
+            328
+          ]
+        ]
+      },
+      "E-OBJECTS-05": {
+        "label": [
+          281,
+          478
+        ],
+        "points": [
+          [
+            365,
+            478
+          ],
+          [
+            198,
+            478
+          ]
+        ]
+      },
+      "E-OBJECTS-06": {
+        "label": [
+          610,
+          478
+        ],
+        "points": [
+          [
+            527,
+            478
+          ],
+          [
+            694,
+            478
+          ]
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,482 @@
+{
+  "id": "04",
+  "viewType": "恢复决策",
+  "subject": "一个容器能复用什么，什么必须重新创建？",
+  "nodes": [
+    {
+      "name": "初始化请求",
+      "evidence": "E-04-01",
+      "ref": {
+        "path": "lib/injection/ServiceContainer.ts",
+        "line": 72,
+        "end": 87,
+        "symbol": {
+          "name": "initialize",
+          "line": 72,
+          "kind": "MethodDeclaration"
+        }
+      }
+    },
+    {
+      "name": "拒绝切根",
+      "evidence": "E-04-01",
+      "ref": {
+        "path": "lib/injection/ServiceContainer.ts",
+        "line": 72,
+        "end": 87,
+        "symbol": {
+          "name": "initialize",
+          "line": 72,
+          "kind": "MethodDeclaration"
+        }
+      }
+    },
+    {
+      "name": "模块注册",
+      "evidence": "E-04-02",
+      "ref": {
+        "path": "lib/injection/modules/InfraModule.ts",
+        "line": 46,
+        "end": 58,
+        "symbol": {
+          "name": "register",
+          "line": 45,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "按名取用",
+      "evidence": "E-04-03",
+      "ref": {
+        "path": "lib/injection/ServiceContainer.ts",
+        "line": 307,
+        "end": 314,
+        "symbol": {
+          "name": "get",
+          "line": 307,
+          "kind": "MethodDeclaration"
+        }
+      }
+    },
+    {
+      "name": "实例缓存",
+      "evidence": "E-04-04",
+      "ref": {
+        "path": "lib/injection/ServiceContainer.ts",
+        "line": 44,
+        "end": 61,
+        "symbol": {
+          "name": "singleton",
+          "line": 44,
+          "kind": "MethodDeclaration"
+        }
+      }
+    },
+    {
+      "name": "模型依赖重建",
+      "evidence": "E-04-05",
+      "ref": {
+        "path": "lib/injection/modules/AiModule.ts",
+        "line": 109,
+        "end": 140,
+        "symbol": {
+          "name": "manager",
+          "line": 109,
+          "kind": "VariableDeclaration"
+        }
+      }
+    },
+    {
+      "name": "保留检索实例",
+      "evidence": "E-04-06",
+      "ref": {
+        "path": "lib/injection/ServiceContainer.ts",
+        "line": 173,
+        "end": 193,
+        "symbol": {
+          "name": "reloadAiProvider",
+          "line": 173,
+          "kind": "MethodDeclaration"
+        }
+      }
+    },
+    {
+      "name": "跨进程刷新",
+      "evidence": "E-04-07",
+      "ref": {
+        "path": "lib/infrastructure/cache/CacheCoordinator.ts",
+        "line": 97,
+        "end": 126,
+        "symbol": {
+          "name": "CacheCoordinator",
+          "line": 28,
+          "kind": "ClassDeclaration"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-04-01",
+      "from": "初始化请求",
+      "to": "拒绝切根",
+      "label": "新旧根不同",
+      "desc": "仅在两个根都有值且不同的情况下拒绝，比较发生在覆盖单例之前。",
+      "refs": [
+        {
+          "path": "lib/injection/ServiceContainer.ts",
+          "line": 72,
+          "end": 87,
+          "symbol": {
+            "name": "initialize",
+            "line": 72,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "未找到专门覆盖双根冲突的行为断言。"
+    },
+    {
+      "id": "E-04-02",
+      "from": "初始化请求",
+      "to": "模块注册",
+      "label": "根检查通过",
+      "desc": "注入数据库等已存在对象，再依次注册工厂。",
+      "refs": [
+        {
+          "path": "lib/injection/ServiceContainer.ts",
+          "line": 87,
+          "end": 110,
+          "symbol": {
+            "name": "initialize",
+            "line": 72,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/injection/ServiceContainer.ts",
+          "line": 111,
+          "end": 138,
+          "symbol": {
+            "name": "initialize",
+            "line": 72,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/injection/modules/InfraModule.ts",
+          "line": 46,
+          "end": 58,
+          "symbol": {
+            "name": "register",
+            "line": 45,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/ServiceContainer.test.ts",
+        "line": 93,
+        "end": 93,
+        "owner": "test should resolve database",
+        "matcher": "toBeDefined"
+      },
+      "coverage": "间接覆盖",
+      "reason": "可取到数据库，未断言注册顺序。"
+    },
+    {
+      "id": "E-04-03",
+      "from": "模块注册",
+      "to": "按名取用",
+      "label": "按名查工厂",
+      "desc": "get 根据名字执行已登记工厂，不存在时抛错。",
+      "refs": [
+        {
+          "path": "lib/injection/ServiceContainer.ts",
+          "line": 288,
+          "end": 294,
+          "symbol": {
+            "name": "ServiceContainer",
+            "line": 23,
+            "kind": "ClassDeclaration"
+          }
+        },
+        {
+          "path": "lib/injection/ServiceContainer.ts",
+          "line": 307,
+          "end": 314,
+          "symbol": {
+            "name": "get",
+            "line": 307,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/ServiceContainer.test.ts",
+        "line": 27,
+        "end": 27,
+        "owner": "test should register and get a service",
+        "matcher": "toEqual"
+      },
+      "coverage": "间接覆盖",
+      "reason": "只验证已注册服务返回值。"
+    },
+    {
+      "id": "E-04-04",
+      "from": "按名取用",
+      "to": "实例缓存",
+      "label": "首次构造并复用",
+      "desc": "singleton 用缓存包装普通工厂。",
+      "refs": [
+        {
+          "path": "lib/injection/ServiceContainer.ts",
+          "line": 44,
+          "end": 61,
+          "symbol": {
+            "name": "singleton",
+            "line": 44,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/ServiceContainer.test.ts",
+        "line": 41,
+        "end": 41,
+        "owner": "test should create singletons lazily",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "两次获取后断言工厂只执行一次。"
+    },
+    {
+      "id": "E-04-05",
+      "from": "实例缓存",
+      "to": "模型依赖重建",
+      "label": "切换生成模型",
+      "desc": "已有管理器时委托 switchProvider，第一次启用时补建管理器。依赖清单中的对象按需重建，非生成模型的资源可以继续使用。",
+      "refs": [
+        {
+          "path": "lib/injection/ServiceContainer.ts",
+          "line": 173,
+          "end": 193,
+          "symbol": {
+            "name": "reloadAiProvider",
+            "line": 173,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/injection/modules/AiModule.ts",
+          "line": 109,
+          "end": 140,
+          "symbol": {
+            "name": "manager",
+            "line": 109,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/EmbeddingIsolation.test.ts",
+        "line": 242,
+        "end": 242,
+        "owner": "test keeps retrieval instances while real LLM enrichment is recre",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "测试切换生成模型后重新读取上下文增强器，确认对象发生更换。"
+    },
+    {
+      "id": "E-04-06",
+      "from": "实例缓存",
+      "to": "保留检索实例",
+      "label": "不变的向量配置",
+      "desc": "切换生成模型后，独立向量配置未变的夹具仍复用搜索实例。这里检查对象身份，不承诺某个关键词一定命中。",
+      "refs": [
+        {
+          "path": "lib/injection/modules/AiModule.ts",
+          "line": 113,
+          "end": 138,
+          "symbol": {
+            "name": "ensureManagerForProvider",
+            "line": 93,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/injection/modules/KnowledgeRetrievalModule.ts",
+          "line": 23,
+          "end": 38,
+          "symbol": {
+            "name": "registerKnowledgeRetrieval",
+            "line": 20,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/injection/ServiceContainer.ts",
+          "line": 173,
+          "end": 193,
+          "symbol": {
+            "name": "reloadAiProvider",
+            "line": 173,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/EmbeddingIsolation.test.ts",
+        "line": 244,
+        "end": 244,
+        "owner": "test keeps retrieval instances while real LLM enrichment is recre",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "测试比较切换前后搜索实例的身份，没有比较搜索结果。"
+    },
+    {
+      "id": "E-04-07",
+      "from": "模块注册",
+      "to": "跨进程刷新",
+      "label": "订阅库版本",
+      "desc": "服务配置数据库后可订阅 SQLite data_version 变化。检测到变化会让已存在的规则缓存失效并触发搜索索引重建。没有原始数据库时直接略过。",
+      "refs": [
+        {
+          "path": "lib/injection/ServiceContainer.ts",
+          "line": 207,
+          "end": 249,
+          "symbol": {
+            "name": "ServiceContainer",
+            "line": 23,
+            "kind": "ClassDeclaration"
+          }
+        },
+        {
+          "path": "lib/infrastructure/cache/CacheCoordinator.ts",
+          "line": 97,
+          "end": 126,
+          "symbol": {
+            "name": "CacheCoordinator",
+            "line": 28,
+            "kind": "ClassDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/CacheCoordinator.test.ts",
+        "line": 56,
+        "end": 56,
+        "owner": "it should fire all subscribers when data_version changes",
+        "matcher": "toHaveBeenCalledTimes"
+      },
+      "coverage": "间接覆盖",
+      "reason": "模拟版本增加会通知订阅者，未验证两个独立生产进程之间的实际刷新时延。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "root",
+      "question": "容器已绑定甲项目，现在收到什么请求？",
+      "options": [
+        {
+          "name": "仍是甲",
+          "facts": "新旧根相等",
+          "answer": "通过根检查。其他依赖仍可能初始化失败。",
+          "evidence": "E-04-02",
+          "trace": [
+            "E-04-02"
+          ],
+          "focus": 0,
+          "label": "允许同根初始化",
+          "coverage": "仅源码",
+          "reason": "同根时能越过冲突检查，未找到专门断言再次注入同根的测试。",
+          "test": null
+        },
+        {
+          "name": "切换为乙",
+          "facts": "两个根均有值且不同",
+          "answer": "在注入前抛错，应从项目控制器切换运行时。",
+          "evidence": "E-04-01",
+          "trace": [
+            "E-04-01"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "未知服务名",
+          "facts": "根检查成功但没有工厂",
+          "answer": "按名获取时会抛出服务不存在的错误。",
+          "evidence": "E-04-03",
+          "trace": [
+            "E-04-02",
+            "E-04-03"
+          ],
+          "focus": 1,
+          "label": "没有对应工厂",
+          "halt": "抛出未注册错误",
+          "coverage": "仅源码",
+          "reason": "ServiceContainer.get 在调用工厂前抛出 Error。现有用例只验证已注册服务，未找到未知名称的直接断言。",
+          "test": null
+        }
+      ]
+    },
+    {
+      "key": "provider",
+      "question": "切换生成模型以后，搜索是否需要重建？",
+      "options": [
+        {
+          "name": "只切生成模型",
+          "facts": "独立向量配置不变，管理器切换成功",
+          "answer": "检索实例可被复用，不能用它的身份判断模型有没有切换。",
+          "evidence": "E-04-06",
+          "trace": [
+            "E-04-06"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "读取依赖模型的服务",
+          "facts": "原增强器已缓存并登记为模型依赖",
+          "answer": "下次读取重新创建增强器。",
+          "evidence": "E-04-05",
+          "trace": [
+            "E-04-05"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "另一个连接写库",
+          "facts": "常驻服务轮询到 data_version 变化",
+          "answer": "触发已订阅的缓存处理。这和模型热切换是不同原因。",
+          "evidence": "E-04-07",
+          "trace": [
+            "E-04-07"
+          ],
+          "focus": 0
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/injection/ServiceMap.ts"
+  ],
+  "selected": [
+    "lib/injection/ServiceContainer.ts",
+    "lib/injection/ServiceMap.ts",
+    "lib/injection/modules/AiModule.ts",
+    "lib/injection/modules/AppModule.ts",
+    "lib/injection/modules/KnowledgeModule.ts",
+    "lib/injection/modules/GuardModule.ts",
+    "lib/injection/modules/VectorModule.ts",
+    "lib/injection/modules/AgentModule.ts",
+    "lib/injection/modules/SignalModule.ts",
+    "lib/injection/modules/InfraModule.ts",
+    "lib/infrastructure/cache/CacheCoordinator.ts"
+  ],
+  "reading": "前两条从项目根检查分流。按名获取、模型热切换、跨进程缓存刷新是三种独立操作。"
+}

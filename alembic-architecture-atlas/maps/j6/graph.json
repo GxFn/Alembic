@@ -1,0 +1,495 @@
+{
+  "id": "j6",
+  "viewType": "运行时序",
+  "subject": "切换到乙时，谁负责停止甲",
+  "nodes": [
+    {
+      "name": "操作入口",
+      "ref": {
+        "path": "bin/cli.ts",
+        "line": 428,
+        "end": 435,
+        "symbol": {
+          "name": "action",
+          "line": 428,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-J6-01"
+    },
+    {
+      "name": "项目控制器",
+      "ref": {
+        "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+        "line": 226,
+        "end": 240,
+        "symbol": {
+          "name": "selectProject",
+          "line": 226,
+          "kind": "MethodDeclaration"
+        }
+      },
+      "evidence": "E-J6-01"
+    },
+    {
+      "name": "控制记录",
+      "ref": {
+        "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+        "line": 675,
+        "end": 688,
+        "symbol": {
+          "name": "currentDaemonProject",
+          "line": 675,
+          "kind": "MethodDeclaration"
+        }
+      },
+      "evidence": "E-J6-06"
+    },
+    {
+      "name": "监督器",
+      "ref": {
+        "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+        "line": 398,
+        "end": 425,
+        "symbol": {
+          "name": "activateProject",
+          "line": 344,
+          "kind": "MethodDeclaration"
+        }
+      },
+      "evidence": "E-J6-03"
+    },
+    {
+      "name": "HTTP 路由",
+      "ref": {
+        "path": "lib/http/routes/projects.ts",
+        "line": 196,
+        "end": 208,
+        "symbol": {
+          "name": "router",
+          "line": 196,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-J6-07"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-J6-01",
+      "from": "操作入口",
+      "to": "项目控制器",
+      "label": "选择目标",
+      "desc": "只做 select 会登记目标并清空活动字段，没有调用进程停止函数。真正切换要走 switchProject。",
+      "refs": [
+        {
+          "path": "bin/cli.ts",
+          "line": 428,
+          "end": 435,
+          "symbol": {
+            "name": "action",
+            "line": 428,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+          "line": 226,
+          "end": 240,
+          "symbol": {
+            "name": "selectProject",
+            "line": 226,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "bin/cli.ts",
+          "line": 519,
+          "end": 530,
+          "symbol": {
+            "name": "action",
+            "line": 519,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+          "line": 254,
+          "end": 260,
+          "symbol": {
+            "name": "switchProject",
+            "line": 254,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectRuntimeControl.test.ts",
+        "line": 318,
+        "end": 318,
+        "owner": "test persists selected state globally without writing into projec",
+        "matcher": "toBeNull"
+      },
+      "coverage": "直接覆盖",
+      "reason": "普通选择夹具中，目标登记后没有活动运行项目。"
+    },
+    {
+      "id": "E-J6-06",
+      "from": "项目控制器",
+      "to": "控制记录",
+      "label": "读取当前项目",
+      "desc": "执行 switch 前独立读取状态与项目快照。若持久选择未形成有效活动项，当前 daemon 的视图可能临时显示自身项目。",
+      "refs": [
+        {
+          "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+          "line": 193,
+          "end": 206,
+          "symbol": {
+            "name": "snapshot",
+            "line": 193,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+          "line": 632,
+          "end": 653,
+          "symbol": {
+            "name": "state",
+            "line": 632,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+          "line": 675,
+          "end": 688,
+          "symbol": {
+            "name": "currentDaemonProject",
+            "line": 675,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectRuntimeControl.test.ts",
+        "line": 544,
+        "end": 549,
+        "owner": "test binds read snapshots to the current daemon project without m",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "测试把旧选择指向另一项目，断言返回视图选择了当前 daemon 所在项目。"
+    },
+    {
+      "id": "E-J6-02",
+      "from": "项目控制器",
+      "to": "监督器",
+      "label": "终端先停甲",
+      "desc": "独立切换时，若活动项目与目标不同且不需延迟停止，先停止原项目。失败就提前返回。",
+      "refs": [
+        {
+          "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+          "line": 349,
+          "end": 366,
+          "symbol": {
+            "name": "before",
+            "line": 349,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+          "line": 370,
+          "end": 391,
+          "symbol": {
+            "name": "currentActive",
+            "line": 370,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectRuntimeControl.test.ts",
+        "line": 672,
+        "end": 672,
+        "owner": "test switch stops the current active runtime, starts target, and ",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "模拟监督器收到了原项目的停止请求。"
+    },
+    {
+      "id": "E-J6-07",
+      "from": "HTTP 路由",
+      "to": "项目控制器",
+      "label": "网页延迟停甲",
+      "desc": "若改由甲的 HTTP 服务处理切换，路由显式允许延迟自停止。控制器还要确认原活动项目属于当前进程。这是走网页入口时的替代分支，不会先执行上一步。",
+      "refs": [
+        {
+          "path": "lib/http/routes/projects.ts",
+          "line": 196,
+          "end": 208,
+          "symbol": {
+            "name": "router",
+            "line": 196,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/projects.ts",
+          "line": 253,
+          "end": 258,
+          "symbol": {
+            "name": "httpControlOptionsFromBody",
+            "line": 253,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+          "line": 370,
+          "end": 380,
+          "symbol": {
+            "name": "currentActive",
+            "line": 370,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+          "line": 1187,
+          "end": 1201,
+          "symbol": {
+            "name": "isCurrentProcessDaemon",
+            "line": 1187,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectsRoute.test.ts",
+        "line": 144,
+        "end": 147,
+        "owner": "test POST project action returns a public projection with typed p",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "直接覆盖",
+      "reason": "测试确认切换路由向控制器提供延迟自停止选项。"
+    },
+    {
+      "id": "E-J6-03",
+      "from": "项目控制器",
+      "to": "监督器",
+      "label": "请求启动乙",
+      "desc": "把目标根与等待参数交给监督器，再重新检查目标是否就绪。",
+      "refs": [
+        {
+          "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+          "line": 398,
+          "end": 425,
+          "symbol": {
+            "name": "activateProject",
+            "line": 344,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectRuntimeControl.test.ts",
+        "line": 673,
+        "end": 673,
+        "owner": "test switch stops the current active runtime, starts target, and ",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "模拟监督器收到目标项目路径。"
+    },
+    {
+      "id": "E-J6-04",
+      "from": "项目控制器",
+      "to": "控制记录",
+      "label": "保存就绪结果",
+      "desc": "目标就绪时写入目标项目的活动身份。延迟自停止且目标启动失败时，会在写状态之前返回。",
+      "refs": [
+        {
+          "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+          "line": 427,
+          "end": 447,
+          "symbol": {
+            "name": "activateProject",
+            "line": 344,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectRuntimeControl.test.ts",
+        "line": 684,
+        "end": 687,
+        "owner": "test switch stops the current active runtime, starts target, and ",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "普通切换成功后，断言选中和活动字段都已指向目标项目。"
+    },
+    {
+      "id": "E-J6-05",
+      "from": "项目控制器",
+      "to": "操作入口",
+      "label": "返回交接结果",
+      "desc": "普通路径返回命令调用方，HTTP 入口则把同一类结果投影后回复浏览器。待停止项目尚未停止。",
+      "refs": [
+        {
+          "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+          "line": 449,
+          "end": 464,
+          "symbol": {
+            "name": "snapshot",
+            "line": 449,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+          "line": 1106,
+          "end": 1123,
+          "symbol": {
+            "name": "handoffFromProject",
+            "line": 1106,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/projects.ts",
+          "line": 285,
+          "end": 299,
+          "symbol": {
+            "name": "projectActionPublicData",
+            "line": 285,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectRuntimeControl.test.ts",
+        "line": 722,
+        "end": 722,
+        "owner": "test self-daemon switch returns target handoff and defers stoppin",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "间接覆盖",
+      "reason": "自停止夹具确认待停止字段，不代表原项目已实际结束。"
+    },
+    {
+      "id": "E-J6-08",
+      "from": "HTTP 路由",
+      "to": "监督器",
+      "label": "响应结束再停甲",
+      "desc": "只有操作成功且存在待停止项目时，路由才在响应 finish 之后安排停止。调用失败会记录警告。",
+      "refs": [
+        {
+          "path": "lib/http/routes/projects.ts",
+          "line": 270,
+          "end": 282,
+          "symbol": {
+            "name": "sendAction",
+            "line": 270,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/projects.ts",
+          "line": 301,
+          "end": 320,
+          "symbol": {
+            "name": "scheduleDeferredStopAfterResponse",
+            "line": 301,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectRuntimeControl.test.ts",
+        "line": 724,
+        "end": 724,
+        "owner": "test self-daemon switch returns target handoff and defers stoppin",
+        "matcher": "toEqual"
+      },
+      "coverage": "间接覆盖",
+      "reason": "控制器层只断言尚未调用 stop，路由的 finish 回调是否执行完毕未被该断言覆盖。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "switch",
+      "question": "切换目标时，甲何时停止？",
+      "options": [
+        {
+          "name": "只选乙",
+          "facts": "入口调用 selectProject",
+          "answer": "登记乙并清空活动字段，此操作不负责停止甲。",
+          "evidence": "E-J6-01",
+          "trace": [
+            "E-J6-01"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "终端切换",
+          "facts": "甲是活动项，乙属于不同项目，未启用延迟停止",
+          "answer": "通常先停甲再启动乙。",
+          "evidence": "E-J6-02",
+          "trace": [
+            "E-J6-06",
+            "E-J6-02"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "由甲自己响应",
+          "facts": "甲正在处理切换且乙已就绪，操作成功，旧项目列为待停止",
+          "answer": "先交回答复，finish 后安排停止。仍需核实停止结果。",
+          "evidence": "E-J6-08",
+          "trace": [
+            "E-J6-07",
+            "E-J6-06",
+            "E-J6-03",
+            "E-J6-04",
+            "E-J6-05",
+            "E-J6-08"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "乙启动失败",
+          "facts": "甲仍在处理请求且采用延迟自停止",
+          "answer": "先返回失败，保留甲的活动记录和选择。",
+          "evidence": "E-J6-04",
+          "trace": [
+            "E-J6-07",
+            "E-J6-06",
+            "E-J6-03",
+            "E-J6-04"
+          ],
+          "focus": 0,
+          "label": "保留原项目",
+          "halt": "保留旧记录",
+          "coverage": "直接覆盖",
+          "reason": "目标启动失败且原服务正在处理请求，断言控制记录的两个项目标识仍指向原目标。",
+          "test": {
+            "path": "test/unit/ProjectRuntimeControl.test.ts",
+            "line": 770,
+            "end": 773,
+            "owner": "test self-daemon switch keeps the current daemon active when targ",
+            "matcher": "toMatchObject"
+          }
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/daemon/runtime/ProjectRuntimeControl.ts"
+  ],
+  "selected": []
+}

@@ -1,0 +1,377 @@
+{
+  "id": "21",
+  "viewType": "验收路径",
+  "subject": "按使用目标选择足够的证据",
+  "nodes": [
+    {
+      "name": "验收目标",
+      "ref": {
+        "path": "bin/cli.ts",
+        "line": 2044,
+        "end": 2056,
+        "symbol": {
+          "name": "report",
+          "line": 2045,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-21-01"
+    },
+    {
+      "name": "正文一致",
+      "ref": {
+        "path": "lib/injection/modules/KnowledgeModule.ts",
+        "line": 35,
+        "end": 50,
+        "symbol": {
+          "name": "register",
+          "line": 27,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-21-01"
+    },
+    {
+      "name": "检索可见",
+      "ref": {
+        "path": "lib/injection/modules/KnowledgeRetrievalModule.ts",
+        "line": 23,
+        "end": 38,
+        "symbol": {
+          "name": "registerKnowledgeRetrieval",
+          "line": 20,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-21-02"
+    },
+    {
+      "name": "规则命中",
+      "ref": {
+        "path": "lib/injection/modules/GuardModule.ts",
+        "line": 76,
+        "end": 83,
+        "symbol": {
+          "name": "register",
+          "line": 25,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-21-03"
+    },
+    {
+      "name": "停用复核",
+      "ref": {
+        "path": "lib/http/routes/guardRules.ts",
+        "line": 292,
+        "end": 305,
+        "symbol": {
+          "name": "router",
+          "line": 292,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-21-04"
+    },
+    {
+      "name": "启用复核",
+      "ref": {
+        "path": "lib/http/routes/guardRules.ts",
+        "line": 275,
+        "end": 286,
+        "symbol": {
+          "name": "router",
+          "line": 275,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-21-05"
+    },
+    {
+      "name": "结果结构",
+      "ref": {
+        "path": "bin/cli.ts",
+        "line": 1335,
+        "end": 1344,
+        "symbol": {
+          "name": "opts",
+          "line": 1335,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-21-06"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-21-01",
+      "from": "验收目标",
+      "to": "正文一致",
+      "label": "同步后回读",
+      "desc": "注册的知识服务先更新正文。测试再同步，按同一编号从仓库取回 Markdown，比较新正文。",
+      "refs": [
+        {
+          "path": "lib/injection/modules/KnowledgeModule.ts",
+          "line": 35,
+          "end": 50,
+          "symbol": {
+            "name": "register",
+            "line": 27,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "bin/cli.ts",
+          "line": 2044,
+          "end": 2056,
+          "symbol": {
+            "name": "report",
+            "line": 2045,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeModuleFileFirst.test.ts",
+        "line": 68,
+        "end": 70,
+        "owner": "it registered evolution factories preserve promotion and patch ",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "临时库用例直接比较同步后的 content.markdown，未制造写库故障。"
+    },
+    {
+      "id": "E-21-02",
+      "from": "验收目标",
+      "to": "检索可见",
+      "label": "核对目标编号",
+      "desc": "选择已知关键词，核对结果中是否返回特定编号。用例中的 URLSession 对应 se-1。",
+      "refs": [
+        {
+          "path": "lib/injection/modules/KnowledgeRetrievalModule.ts",
+          "line": 23,
+          "end": 38,
+          "symbol": {
+            "name": "registerKnowledgeRetrieval",
+            "line": 20,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "bin/cli.ts",
+          "line": 1324,
+          "end": 1344,
+          "symbol": {
+            "name": "action",
+            "line": 1324,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/SearchPipeline.test.ts",
+        "line": 243,
+        "end": 243,
+        "owner": "it keyword 模式应搜索到匹配条目",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "搜索引擎集成测试检查首条元素的 id。该用例验证独立的预置记录。"
+    },
+    {
+      "id": "E-21-03",
+      "from": "验收目标",
+      "to": "规则命中",
+      "label": "固定语言与输入",
+      "desc": "在隔离库创建 TypeScript 规则，执行同步，检查 BAD 的结果中是否出现新建规则的编号。",
+      "refs": [
+        {
+          "path": "lib/injection/modules/GuardModule.ts",
+          "line": 25,
+          "end": 43,
+          "symbol": {
+            "name": "register",
+            "line": 25,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/injection/modules/GuardModule.ts",
+          "line": 76,
+          "end": 83,
+          "symbol": {
+            "name": "register",
+            "line": 25,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GuardModuleFileFirst.test.ts",
+        "line": 52,
+        "end": 56,
+        "owner": "it registered Guard and Infra factories persist rule create/dis",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "注册后的规则服务直接返回包含目标 ruleId 的违规。"
+    },
+    {
+      "id": "E-21-04",
+      "from": "规则命中",
+      "to": "停用复核",
+      "label": "相同输入",
+      "desc": "停用、同步，再用相同的代码和语言检查。只对这条规则是否出现作判断。",
+      "refs": [
+        {
+          "path": "lib/http/routes/guardRules.ts",
+          "line": 292,
+          "end": 305,
+          "symbol": {
+            "name": "router",
+            "line": 292,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/injection/modules/GuardModule.ts",
+          "line": 33,
+          "end": 41,
+          "symbol": {
+            "name": "register",
+            "line": 25,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GuardModuleFileFirst.test.ts",
+        "line": 60,
+        "end": 64,
+        "owner": "it registered Guard and Infra factories persist rule create/dis",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "断言没有该编号，未要求其他规则的结果也为空。"
+    },
+    {
+      "id": "E-21-05",
+      "from": "停用复核",
+      "to": "启用复核",
+      "label": "重新启用",
+      "desc": "启用后再次同步、检查。以前后同一个编号确认命中已经恢复。",
+      "refs": [
+        {
+          "path": "lib/http/routes/guardRules.ts",
+          "line": 275,
+          "end": 286,
+          "symbol": {
+            "name": "router",
+            "line": 275,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/injection/modules/GuardModule.ts",
+          "line": 33,
+          "end": 41,
+          "symbol": {
+            "name": "register",
+            "line": 25,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GuardModuleFileFirst.test.ts",
+        "line": 68,
+        "end": 72,
+        "owner": "it registered Guard and Infra factories persist rule create/dis",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "明确断言重新启用后出现同一个 ruleId。"
+    },
+    {
+      "id": "E-21-06",
+      "from": "检索可见",
+      "to": "结果结构",
+      "label": "识别弱断言",
+      "desc": "只检查响应结构存在，无法证明刚创建的条目被找到。空数组也可以满足 toBeDefined。",
+      "refs": [
+        {
+          "path": "bin/cli.ts",
+          "line": 1335,
+          "end": 1344,
+          "symbol": {
+            "name": "opts",
+            "line": 1335,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/e2e/FullPipeline.test.ts",
+        "line": 83,
+        "end": 83,
+        "owner": "test should write knowledge and retrieve via search",
+        "matcher": "toBeDefined"
+      },
+      "coverage": "间接覆盖",
+      "reason": "FullPipeline 的返回值断言未比较创建条目的编号，也未要求 items 非空。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "proof",
+      "question": "下列测试各自能证明什么？",
+      "options": [
+        {
+          "name": "结构存在",
+          "facts": "响应中 items 是空数组",
+          "answer": "结构断言可能通过，目标条目未命中。",
+          "evidence": "E-21-06",
+          "trace": [
+            "E-21-06"
+          ],
+          "focus": 0,
+          "label": "仅有响应结构"
+        },
+        {
+          "name": "比对编号",
+          "facts": "关键词用例检查首条编号为 se-1",
+          "answer": "可以证明这一条预置知识在该查询中被命中。",
+          "evidence": "E-21-02",
+          "trace": [
+            "E-21-02"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "停用后再启用",
+          "facts": "相同输入、相同规则编号，命中从有到无再恢复",
+          "answer": "可以证明这条夹具规则的启停与同步后表现。",
+          "evidence": "E-21-05",
+          "trace": [
+            "E-21-03",
+            "E-21-04",
+            "E-21-05"
+          ],
+          "focus": 0
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/injection/ServiceMap.ts"
+  ],
+  "selected": [
+    "lib/injection/ServiceContainer.ts",
+    "lib/injection/modules/KnowledgeModule.ts",
+    "lib/injection/modules/KnowledgeRetrievalModule.ts",
+    "lib/injection/modules/GuardModule.ts",
+    "@alembic/core/guard",
+    "@alembic/core/search"
+  ]
+}

@@ -1,0 +1,680 @@
+{
+  "id": "14",
+  "viewType": "发布决策",
+  "subject": "单条看回执，批量按条目核对",
+  "nodes": [
+    {
+      "name": "待审条目",
+      "ref": {
+        "path": "lib/http/routes/knowledge.ts",
+        "line": 223,
+        "end": 228,
+        "symbol": {
+          "name": "router",
+          "line": 223,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-14-01"
+    },
+    {
+      "name": "准备度报告",
+      "ref": {
+        "path": "lib/http/routes/knowledge.ts",
+        "line": 227,
+        "end": 228,
+        "symbol": {
+          "name": "report",
+          "line": 227,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-14-01"
+    },
+    {
+      "name": "单条发布",
+      "ref": {
+        "path": "lib/http/routes/knowledge.ts",
+        "line": 331,
+        "end": 344,
+        "symbol": {
+          "name": "router",
+          "line": 331,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-14-02"
+    },
+    {
+      "name": "有效回执",
+      "ref": {
+        "path": "lib/http/routes/knowledge.ts",
+        "line": 340,
+        "end": 358,
+        "symbol": {
+          "name": "entry",
+          "line": 340,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-14-03"
+    },
+    {
+      "name": "结果未知",
+      "ref": {
+        "path": "lib/shared/knowledge-write-receipt.ts",
+        "line": 4,
+        "end": 15,
+        "symbol": {
+          "name": "KnowledgeWriteReceiptUnavailableError",
+          "line": 4,
+          "kind": "ClassDeclaration"
+        }
+      },
+      "evidence": "E-14-04"
+    },
+    {
+      "name": "发布被拒",
+      "ref": {
+        "path": "lib/http/routes/knowledge.ts",
+        "line": 337,
+        "end": 346,
+        "symbol": {
+          "name": "recipeProductionGateway",
+          "line": 337,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-14-05"
+    },
+    {
+      "name": "未请求写入",
+      "ref": {
+        "path": "lib/http/entrypoint-safety.ts",
+        "line": 17,
+        "end": 34,
+        "symbol": {
+          "name": "rejectUnlessConfirmed",
+          "line": 17,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-14-06"
+    },
+    {
+      "name": "批量请求",
+      "ref": {
+        "path": "lib/shared/schemas/http-requests.ts",
+        "line": 28,
+        "end": 31,
+        "symbol": {
+          "name": "BatchIds",
+          "line": 28,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-14-07"
+    },
+    {
+      "name": "逐项汇总",
+      "ref": {
+        "path": "lib/http/routes/knowledge.ts",
+        "line": 491,
+        "end": 508,
+        "symbol": {
+          "name": "results",
+          "line": 491,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-14-07"
+    },
+    {
+      "name": "成功子集",
+      "ref": {
+        "path": "lib/http/routes/knowledge.ts",
+        "line": 503,
+        "end": 518,
+        "symbol": {
+          "name": "published",
+          "line": 503,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-14-09"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-14-01",
+      "from": "待审条目",
+      "to": "准备度报告",
+      "label": "读取条件",
+      "desc": "按编号调用 evaluateReadiness，报告可以同时给出 ready 和 warnings。这个查询不会代替发布请求。",
+      "refs": [
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 223,
+          "end": 228,
+          "symbol": {
+            "name": "router",
+            "line": 223,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 227,
+          "end": 228,
+          "symbol": {
+            "name": "report",
+            "line": 227,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+        "line": 164,
+        "end": 173,
+        "owner": "test passes provider, vector, generation, and rank diagnostics th",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "提供方离线和索引待建都可以出现在 ready 为真的测试报告里。"
+    },
+    {
+      "id": "E-14-02",
+      "from": "待审条目",
+      "to": "单条发布",
+      "label": "请求确认",
+      "desc": "单条入口先检查请求体或查询参数的确认标志，确认后才把编号和请求上下文交给生产网关。",
+      "refs": [
+        {
+          "path": "lib/http/entrypoint-safety.ts",
+          "line": 5,
+          "end": 26,
+          "symbol": {
+            "name": "booleanFlag",
+            "line": 5,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 331,
+          "end": 344,
+          "symbol": {
+            "name": "router",
+            "line": 331,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/injection/modules/KnowledgeEvolutionModule.ts",
+          "line": 128,
+          "end": 131,
+          "symbol": {
+            "name": "registerKnowledgeEvolution",
+            "line": 22,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/injection/modules/KnowledgeEvolutionModule.ts",
+          "line": 149,
+          "end": 152,
+          "symbol": {
+            "name": "registerKnowledgeEvolution",
+            "line": 22,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+        "line": 216,
+        "end": 220,
+        "owner": "test single knowledge publish is controller-authorized and report",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "直接覆盖",
+      "reason": "路由测试验证已确认请求确实调用生产网关，并核对编号与调用上下文。"
+    },
+    {
+      "id": "E-14-03",
+      "from": "单条发布",
+      "to": "有效回执",
+      "label": "返回条目",
+      "desc": "单条响应附带控制器确认、active 标签及两项检索维护结果。这里记录的是接口的返回合同。",
+      "refs": [
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 340,
+          "end": 358,
+          "symbol": {
+            "name": "entry",
+            "line": 340,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+        "line": 222,
+        "end": 232,
+        "owner": "test single knowledge publish is controller-authorized and report",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "替身返回条目后，路由响应包含 active 与刷新报告。未在此断言中读回文件。"
+    },
+    {
+      "id": "E-14-04",
+      "from": "单条发布",
+      "to": "结果未知",
+      "label": "回执为 null",
+      "desc": "知识路由识别专用错误并返回 502。根据 requiresReadback 先按原编号回读。",
+      "refs": [
+        {
+          "path": "lib/shared/knowledge-write-receipt.ts",
+          "line": 32,
+          "end": 49,
+          "symbol": {
+            "name": "requireKnowledgeWriteReceipt",
+            "line": 32,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/shared/knowledge-write-receipt.ts",
+          "line": 4,
+          "end": 15,
+          "symbol": {
+            "name": "KnowledgeWriteReceiptUnavailableError",
+            "line": 4,
+            "kind": "ClassDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 690,
+          "end": 706,
+          "symbol": {
+            "name": "router",
+            "line": 692,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        "line": 75,
+        "end": 88,
+        "owner": "it does not report a missing $operation receipt as a successful",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "包含发布在内的参数化路由测试断言 unknown、requiresReadback 和 retryable 为假。"
+    },
+    {
+      "id": "E-14-05",
+      "from": "单条发布",
+      "to": "发布被拒",
+      "label": "准备度阻断",
+      "desc": "生产网关抛出准备度错误时，调用在 await 处中断，不会改用旧知识服务发布。",
+      "refs": [
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 337,
+          "end": 346,
+          "symbol": {
+            "name": "recipeProductionGateway",
+            "line": 337,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 692,
+          "end": 696,
+          "symbol": {
+            "name": "router",
+            "line": 692,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+        "line": 247,
+        "end": 247,
+        "owner": "test propagates Core retrieval-readiness rejection without fallin",
+        "matcher": "toHaveBeenCalled"
+      },
+      "coverage": "直接覆盖",
+      "reason": "注入 RETRIEVAL_READINESS_BLOCKED 后，断言没有改用 knowledgeService.publish。"
+    },
+    {
+      "id": "E-14-06",
+      "from": "待审条目",
+      "to": "未请求写入",
+      "label": "缺少确认",
+      "desc": "客户端没有确认标志时，入口返回 400，发布网关不被调用。",
+      "refs": [
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 331,
+          "end": 336,
+          "symbol": {
+            "name": "router",
+            "line": 331,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/entrypoint-safety.ts",
+          "line": 17,
+          "end": 34,
+          "symbol": {
+            "name": "rejectUnlessConfirmed",
+            "line": 17,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+        "line": 204,
+        "end": 204,
+        "owner": "test rejects single knowledge publish before service call when co",
+        "matcher": "toHaveBeenCalled"
+      },
+      "coverage": "直接覆盖",
+      "reason": "没有确认的单条请求未调用发布方法。"
+    },
+    {
+      "id": "E-14-07",
+      "from": "批量请求",
+      "to": "逐项汇总",
+      "label": "分开结算",
+      "desc": "通过校验后对每个编号调用发布方法，分别保留已获回执和失败项，再对整批尝试一次刷新。",
+      "refs": [
+        {
+          "path": "lib/shared/schemas/http-requests.ts",
+          "line": 26,
+          "end": 31,
+          "symbol": {
+            "name": "MAX_BATCH_SIZE",
+            "line": 26,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/shared/schemas/http-requests.ts",
+          "line": 64,
+          "end": 64,
+          "symbol": {
+            "name": "BatchPublishBody",
+            "line": 64,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 481,
+          "end": 509,
+          "symbol": {
+            "name": "router",
+            "line": 481,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 720,
+          "end": 730,
+          "symbol": {
+            "name": "unknownWriteSummary",
+            "line": 720,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/shared/schemas/http-requests.ts",
+          "line": 28,
+          "end": 31,
+          "symbol": {
+            "name": "BatchIds",
+            "line": 28,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 491,
+          "end": 508,
+          "symbol": {
+            "name": "results",
+            "line": 491,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        "line": 110,
+        "end": 126,
+        "owner": "it preserves the confirmed subset of a partial batch %s",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "已知与未知各一条时，计数为 1 成功、1 失败，失败详情明确写入未知。"
+    },
+    {
+      "id": "E-14-08",
+      "from": "逐项汇总",
+      "to": "结果未知",
+      "label": "全部缺回执",
+      "desc": "两条都缺回执时，published 为空。控制器仍可报告 confirmed 为真，partial 为假。",
+      "refs": [
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 511,
+          "end": 528,
+          "symbol": {
+            "name": "res",
+            "line": 511,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 710,
+          "end": 729,
+          "symbol": {
+            "name": "batchWriteFailure",
+            "line": 710,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        "line": 163,
+        "end": 172,
+        "owner": "it reports an all-unknown batch without inventing a confirmed w",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "全部未知的批量夹具明确断言 published 为空、unknownCount 为二、partial 为假。"
+    },
+    {
+      "id": "E-14-09",
+      "from": "逐项汇总",
+      "to": "成功子集",
+      "label": "逐条查编号",
+      "desc": "published 保存返回的条目对象。应逐一读取其中的 id，与请求的 ids 和 failed 明细对照。确认标记不说明所有条目都已写入。",
+      "refs": [
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 503,
+          "end": 518,
+          "symbol": {
+            "name": "published",
+            "line": 503,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 477,
+          "end": 502,
+          "symbol": {
+            "name": "router",
+            "line": 481,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/shared/schemas/http-requests.ts",
+          "line": 26,
+          "end": 31,
+          "symbol": {
+            "name": "MAX_BATCH_SIZE",
+            "line": 26,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/shared/schemas/http-requests.ts",
+          "line": 64,
+          "end": 64,
+          "symbol": {
+            "name": "BatchPublishBody",
+            "line": 64,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        "line": 127,
+        "end": 129,
+        "owner": "it preserves the confirmed subset of a partial batch %s",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "测试比较 published 数组中成功条目的 id 和标题，并未把整个请求集合当成成功。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "publish",
+      "question": "看到确认标记，哪些条目已经发布？",
+      "options": [
+        {
+          "name": "只查了准备度",
+          "facts": "ready 为真，报告里有索引警告",
+          "answer": "只取得检查报告，仍要核对实际发布回执。",
+          "evidence": "E-14-01",
+          "trace": [
+            "E-14-01"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "单条成功",
+          "facts": "响应包含目标条目与 active 发布标记",
+          "answer": "该编号有发布回执。索引和向量仍要分开核对。",
+          "evidence": "E-14-03",
+          "trace": [
+            "E-14-02",
+            "E-14-03"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "回执缺失",
+          "facts": "单条发布返回 502，writeState 为 unknown",
+          "answer": "按原编号回读，不要自动重复写入。",
+          "evidence": "E-14-04",
+          "trace": [
+            "E-14-02",
+            "E-14-04"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "未确认",
+          "facts": "入口返回 OPERATION_CONFIRMATION_REQUIRED",
+          "answer": "本请求停在确认检查，未调用发布网关。",
+          "evidence": "E-14-06",
+          "trace": [
+            "E-14-06"
+          ],
+          "focus": 0
+        }
+      ]
+    },
+    {
+      "key": "batch",
+      "question": "批量发布的成功计数该怎么读？",
+      "options": [
+        {
+          "name": "一项未知",
+          "facts": "两项中一项有回执，另一项返回 null",
+          "answer": "只有 published 里的编号可以确认成功。核查另一项的 failed 详情。",
+          "evidence": "E-14-09",
+          "trace": [
+            "E-14-07",
+            "E-14-09"
+          ],
+          "focus": 0,
+          "label": "只认成功子集"
+        },
+        {
+          "name": "全部未知",
+          "facts": "成功数为零、unknownCount 为二、partial 为假",
+          "answer": "partial 为假仍可能全部未知，两项都要回读。",
+          "evidence": "E-14-08",
+          "trace": [
+            "E-14-07",
+            "E-14-08"
+          ],
+          "focus": 0,
+          "label": "零项确认成功"
+        },
+        {
+          "name": "缺少未知摘要",
+          "facts": "只有普通失败，没有缺回执错误",
+          "answer": "unknownCount 等摘要可以缺席，仍须逐项检查 failed。",
+          "evidence": "E-14-07",
+          "trace": [
+            "E-14-07"
+          ],
+          "focus": 3,
+          "label": "没有未知项",
+          "coverage": "仅源码",
+          "reason": "unknownCount 为零时返回空对象。混合成功和未知的用例不覆盖这个分支。",
+          "test": null
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/shared/knowledge-write-receipt.ts",
+    "lib/shared/schemas/http-requests.ts"
+  ],
+  "selected": [
+    "lib/http/routes/knowledge.ts",
+    "lib/http/entrypoint-safety.ts",
+    "lib/shared/schemas/http-requests.ts",
+    "lib/http/middleware/validate.ts",
+    "lib/shared/knowledge-write-receipt.ts",
+    "lib/injection/ServiceContainer.ts",
+    "lib/injection/modules/KnowledgeModule.ts",
+    "lib/injection/modules/KnowledgeEvolutionModule.ts",
+    "@alembic/core/knowledge"
+  ]
+}

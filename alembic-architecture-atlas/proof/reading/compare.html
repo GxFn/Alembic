@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alembic · 阅读改版对照</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0d1018;color:#eef0f8;margin:0;font:15px/1.7 system-ui,sans-serif}
+main{max-width:1650px;margin:0 auto;padding:clamp(18px,4vw,56px)}
+header{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}h1{font-size:clamp(24px,3vw,36px);margin:0}em{color:#baaafc;font:600 13px monospace;letter-spacing:.12em}
+p,small{color:#aeb9d1}nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+button{font:inherit;border:1px solid #34394e;background:#191e2e;color:#d1d9ea;padding:7px 14px;border-radius:8px;cursor:pointer}button[aria-pressed=true]{border-color:#9282e1;background:#302951;color:#e1daff}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:auto}
+figure{padding:0;margin:0}img{width:100%;height:auto;display:block;border:1px solid #373e52;border-radius:9px}
+figure a{color:#b9abff;font-size:14px;text-decoration:none}figcaption{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+figure:last-child figcaption{color:#67decb}
+@media(max-width:850px){section{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<header><em>ALEMBIC　/　515db00</em><h1>阅读路径改版对照</h1></header>
+<nav aria-label="选择画面"></nav>
+<p aria-live="polite"></p><section></section>
+<small>每组来自同一浏览器尺寸，以真实页面操作后取得的画面作比较。点击图像查看原始大小。</small></main>
+<script>
+const items=[
+ ['entry','命令入口','1440 × 900','从命令表选择 coldstart。左侧停在文件概览，右侧定位第 735 行并提供第 745 行处理函数。'],
+ ['return720','末步返回','1280 × 720','选择部分维度失败并查证。原先只滚到图框顶部，新的视图直接显示第 8 步与选中的条件。'],
+ ['files','文件画布','1440 × 900','打开第 02 专题文件图。图中标明折叠数量、展开方式和滚轮操作。'],
+ ['mobile','手机入口','390 × 844','第 11 专题首屏完整显示 ColdStartWorkflow.ts，并列出可逐项展开的相邻文件。'],
+ ['return','桌面回图','1440 × 900','同一末步条件。青色显示条件路径，紫色指出当前关系。']
+]
+function choose(i){
+ const [name,title,size,text]=items[i]
+ document.querySelector('p').textContent=size+'　'+text
+ document.querySelector('section').style.maxWidth=name==='mobile'?'840px':'none'
+ document.querySelector('section').innerHTML=['before','after'].map((stage,j)=>{
+   const label=j?'改后':'改前',href=stage+'/'+name+'.jpg'
+   return '<figure><figcaption><strong>'+label+'</strong><a href="'+href+'">原图 ↗</a></figcaption><a href="'+href+'"><img src="'+href+'" alt="'+title+' · '+label+'"></a></figure>'
+ }).join('')
+ document.querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',n===i))
+}
+items.forEach((item,i)=>{const b=document.createElement('button');b.textContent=item[1];b.onclick=()=>choose(i);document.querySelector('nav').append(b)})
+choose(0)
+</script></body></html>

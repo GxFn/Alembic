@@ -1,0 +1,614 @@
+{
+  "id": "10",
+  "viewType": "恢复决策",
+  "subject": "后台入口如何按种类和阶段分派",
+  "nodes": [
+    {
+      "name": "后台请求",
+      "ref": {
+        "path": "lib/recipe-pipeline/RecipePipelineFacade.ts",
+        "line": 28,
+        "end": 34,
+        "symbol": {
+          "name": "executeRecipePipelineJob",
+          "line": 28,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-10-01"
+    },
+    {
+      "name": "首扫规划",
+      "ref": {
+        "path": "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+        "line": 38,
+        "end": 46,
+        "symbol": {
+          "name": "runGeneratePlanGate",
+          "line": 38,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-10-01"
+    },
+    {
+      "name": "普通全量",
+      "ref": {
+        "path": "lib/recipe-pipeline/RecipePipelineFacade.ts",
+        "line": 55,
+        "end": 70,
+        "symbol": {
+          "name": "executeRecipePipelineJob",
+          "line": 28,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-10-02"
+    },
+    {
+      "name": "停止执行",
+      "ref": {
+        "path": "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+        "line": 149,
+        "end": 175,
+        "symbol": {
+          "name": "runPlanSelectionGate",
+          "line": 48,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-10-03"
+    },
+    {
+      "name": "严格首扫",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+        "line": 127,
+        "end": 140,
+        "symbol": {
+          "name": "analysisScope",
+          "line": 127,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-10-06"
+    },
+    {
+      "name": "专项分析",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/ModuleMiningWorkflow.ts",
+        "line": 19,
+        "end": 31,
+        "symbol": {
+          "name": "runModuleMiningWorkflow",
+          "line": 19,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-10-04"
+    },
+    {
+      "name": "多轮深挖",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/DeepMiningRoundGate.ts",
+        "line": 134,
+        "end": 164,
+        "symbol": {
+          "name": "runDeepMiningRounds",
+          "line": 29,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-10-08"
+    },
+    {
+      "name": "模块定向",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/ModuleMiningWorkflow.ts",
+        "line": 53,
+        "end": 71,
+        "symbol": {
+          "name": "reportedNewRecipes",
+          "line": 53,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-10-09"
+    },
+    {
+      "name": "普通增量",
+      "ref": {
+        "path": "lib/daemon/jobs/DaemonJobWorkflowHelpers.ts",
+        "line": 9,
+        "end": 34,
+        "symbol": {
+          "name": "buildDaemonRescanWorkflowArgs",
+          "line": 9,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-10-05"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-10-01",
+      "from": "后台请求",
+      "to": "首扫规划",
+      "label": "普通首扫",
+      "desc": "任务种类为 bootstrap 且没有严格请求时，调用普通规划。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/RecipePipelineFacade.ts",
+          "line": 28,
+          "end": 34,
+          "symbol": {
+            "name": "executeRecipePipelineJob",
+            "line": 28,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/RecipePipelineFacade.ts",
+          "line": 52,
+          "end": 55,
+          "symbol": {
+            "name": "executeRecipePipelineJob",
+            "line": 28,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+          "line": 38,
+          "end": 46,
+          "symbol": {
+            "name": "runGeneratePlanGate",
+            "line": 38,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        "line": 632,
+        "end": 638,
+        "owner": "test passes legal narrow plan projection and scale budget into co",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "直接覆盖",
+      "reason": "普通后台请求触发规划调用，断言检查明确的阶段输入。"
+    },
+    {
+      "id": "E-10-02",
+      "from": "首扫规划",
+      "to": "普通全量",
+      "label": "计划通过",
+      "desc": "通过阶段要求和可执行维度检查后，按计划预算及请求维度调用 full。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+          "line": 96,
+          "end": 120,
+          "symbol": {
+            "name": "planSelectionFacts",
+            "line": 96,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/RecipePipelineFacade.ts",
+          "line": 55,
+          "end": 70,
+          "symbol": {
+            "name": "executeRecipePipelineJob",
+            "line": 28,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        "line": 586,
+        "end": 599,
+        "owner": "test allows coldStart plans without module bindings",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "直接覆盖",
+      "reason": "替身收到具体预算、计划维度、项目事实和 full 模式。"
+    },
+    {
+      "id": "E-10-03",
+      "from": "首扫规划",
+      "to": "停止执行",
+      "label": "规划失败",
+      "desc": "规划不可用或执行维度为空会抛错。普通首扫实现尚未被调用。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+          "line": 113,
+          "end": 121,
+          "symbol": {
+            "name": "runPlanSelectionGate",
+            "line": 48,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+          "line": 149,
+          "end": 175,
+          "symbol": {
+            "name": "runPlanSelectionGate",
+            "line": 48,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        "line": 453,
+        "end": 453,
+        "owner": "test fails the daemon job before coldStart when the plan agent fa",
+        "matcher": "toHaveBeenCalled"
+      },
+      "coverage": "直接覆盖",
+      "reason": "规划模型拒绝请求后，断言生成工作流没有被调用。"
+    },
+    {
+      "id": "E-10-06",
+      "from": "后台请求",
+      "to": "严格首扫",
+      "label": "专用请求",
+      "desc": "严格请求跳过普通规划，进入 full 后提前分派到严格生产。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/RecipePipelineFacade.ts",
+          "line": 28,
+          "end": 52,
+          "symbol": {
+            "name": "executeRecipePipelineJob",
+            "line": 28,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 127,
+          "end": 140,
+          "symbol": {
+            "name": "analysisScope",
+            "line": 127,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/RecipePipelineFacadeStrict.test.ts",
+        "line": 38,
+        "end": 38,
+        "owner": "it bypasses executable legacy Plan and does not report asyncFil",
+        "matcher": "toHaveBeenCalled"
+      },
+      "coverage": "直接覆盖",
+      "reason": "使用严格请求时明确断言普通规划函数从未被调用。"
+    },
+    {
+      "id": "E-10-07",
+      "from": "后台请求",
+      "to": "停止执行",
+      "label": "严格参数错误",
+      "desc": "请求显式要求严格生产却缺少所需身份与授权字段时，不会回到普通执行。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/RecipePipelineFacade.ts",
+          "line": 28,
+          "end": 33,
+          "symbol": {
+            "name": "executeRecipePipelineJob",
+            "line": 28,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/strict/StrictProductionContracts.ts",
+          "line": 29,
+          "end": 60,
+          "symbol": {
+            "name": "parseStrictProductionRequest",
+            "line": 29,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/RecipePipelineFacadeStrict.test.ts",
+        "line": 53,
+        "end": 62,
+        "owner": "it fails closed for a malformed strict request instead of falli",
+        "matcher": "toThrow"
+      },
+      "coverage": "直接覆盖",
+      "reason": "缺少授权回执信息时明确拒绝该请求。"
+    },
+    {
+      "id": "E-10-04",
+      "from": "后台请求",
+      "to": "专项分析",
+      "label": "指定挖掘阶段",
+      "desc": "非首扫请求中，deepMining 和 moduleMining 各有专门的入口。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/RecipePipelineFacade.ts",
+          "line": 73,
+          "end": 80,
+          "symbol": {
+            "name": "generationStage",
+            "line": 73,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/DeepMiningRoundGate.ts",
+          "line": 50,
+          "end": 56,
+          "symbol": {
+            "name": "runDeepMiningRounds",
+            "line": 29,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/ModuleMiningWorkflow.ts",
+          "line": 19,
+          "end": 31,
+          "symbol": {
+            "name": "runModuleMiningWorkflow",
+            "line": 19,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        "line": 812,
+        "end": 812,
+        "owner": "test runs deepMining as one daemon job across rounds and passes p",
+        "matcher": "toHaveBeenCalledTimes"
+      },
+      "coverage": "间接覆盖",
+      "reason": "仅断言深挖夹具内的工作流次数，不能同时证明模块分派。"
+    },
+    {
+      "id": "E-10-08",
+      "from": "专项分析",
+      "to": "多轮深挖",
+      "label": "按轮次决策",
+      "desc": "每轮先做计划。轮前或轮后满足停止条件都会结束，否则进入下一轮。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/DeepMiningRoundGate.ts",
+          "line": 50,
+          "end": 75,
+          "symbol": {
+            "name": "runDeepMiningRounds",
+            "line": 29,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/DeepMiningRoundGate.ts",
+          "line": 90,
+          "end": 111,
+          "symbol": {
+            "name": "runDeepMiningRounds",
+            "line": 29,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/DeepMiningRoundGate.ts",
+          "line": 134,
+          "end": 164,
+          "symbol": {
+            "name": "runDeepMiningRounds",
+            "line": 29,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        "line": 789,
+        "end": 809,
+        "owner": "test runs deepMining as one daemon job across rounds and passes p",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "两轮分别报告 2 和 0，断言停止原因为边际收益下降。"
+    },
+    {
+      "id": "E-10-09",
+      "from": "专项分析",
+      "to": "模块定向",
+      "label": "按模块计数",
+      "desc": "按范围和上限选择模块。取报告值和持久增量条目数的较大值，仍为零则失败。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/ModuleMiningWorkflow.ts",
+          "line": 25,
+          "end": 52,
+          "symbol": {
+            "name": "modules",
+            "line": 25,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/ModuleMiningWorkflow.ts",
+          "line": 53,
+          "end": 71,
+          "symbol": {
+            "name": "reportedNewRecipes",
+            "line": 53,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        "line": 2323,
+        "end": 2360,
+        "owner": "test counts source-ref-backed persisted moduleMining recipes when",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "模拟报告数为零，持久增量为二，断言成功结果记录了两个计数。"
+    },
+    {
+      "id": "E-10-05",
+      "from": "后台请求",
+      "to": "普通增量",
+      "label": "其余重扫",
+      "desc": "未进入专项时按后台参数生成 incremental 工作流输入。仍可能关联一个活动的生成会话。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/RecipePipelineFacade.ts",
+          "line": 81,
+          "end": 88,
+          "symbol": {
+            "name": "executeRecipePipelineJob",
+            "line": 28,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/jobs/DaemonJobWorkflowHelpers.ts",
+          "line": 9,
+          "end": 34,
+          "symbol": {
+            "name": "buildDaemonRescanWorkflowArgs",
+            "line": 9,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        "line": 369,
+        "end": 372,
+        "owner": "test keeps rescan live bootstrap sessions visible through job pro",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "间接覆盖",
+      "reason": "断言普通重扫的任务仍在运行，未检查所有参数是否透传。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "plan",
+      "question": "计划结果允许继续吗？",
+      "options": [
+        {
+          "name": "普通计划可执行",
+          "facts": "选择出有效维度并通过阶段检查",
+          "answer": "将计划预算与事实传给全量工作流。",
+          "evidence": "E-10-02",
+          "trace": [
+            "E-10-01",
+            "E-10-02"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "规划失败",
+          "facts": "模型报错或投影没有可执行维度",
+          "answer": "停止生成，检查规划阶段的错误事件。",
+          "evidence": "E-10-03",
+          "trace": [
+            "E-10-01",
+            "E-10-03"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "严格请求有缺项",
+          "facts": "提供了严格请求，却没有有效授权信息",
+          "answer": "在分派前拒绝，不能假定普通规划接管。",
+          "evidence": "E-10-07",
+          "trace": [
+            "E-10-07"
+          ],
+          "focus": 0
+        }
+      ]
+    },
+    {
+      "key": "mining",
+      "question": "模块或轮次报告为零，怎样下结论？",
+      "options": [
+        {
+          "name": "模块有持久增量",
+          "facts": "模型报告 0 个，来源增量关联到 2 个新条目",
+          "answer": "门面以 2 计数。需要另查实际条目及其发布状态。",
+          "evidence": "E-10-09",
+          "trace": [
+            "E-10-04",
+            "E-10-09"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "模块没有产出",
+          "facts": "模块报告与持久增量都是 0",
+          "answer": "模块分支报错。",
+          "evidence": "E-10-09",
+          "trace": [
+            "E-10-04",
+            "E-10-09"
+          ],
+          "focus": 1,
+          "label": "无持久产出",
+          "coverage": "直接覆盖",
+          "reason": "模块结果为空时，作业记录为 failed，错误信息为 moduleMining produced zero recipes。",
+          "test": {
+            "path": "test/unit/DaemonJobRunnerPlanGate.test.ts",
+            "line": 2430,
+            "end": 2433,
+            "owner": "test still fails true zero-output moduleMining when no new source",
+            "matcher": "toMatchObject"
+          }
+        },
+        {
+          "name": "深挖收益下降",
+          "facts": "夹具先报告 2 个，下一轮 0 个，并满足停止条件",
+          "answer": "该夹具正常结束。不能把模块分支的零产出错误套到所有深挖。",
+          "evidence": "E-10-08",
+          "trace": [
+            "E-10-04",
+            "E-10-08"
+          ],
+          "focus": 0
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/daemon/jobs/DaemonJobWorkflowTypes.ts",
+    "lib/recipe-pipeline/generate/GenerateWorkflow.ts"
+  ],
+  "selected": [
+    "lib/daemon/jobs/DaemonJobRunner.ts",
+    "lib/recipe-pipeline/RecipePipelineFacade.ts",
+    "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+    "lib/recipe-pipeline/generate/GenerateWorkflow.ts",
+    "lib/recipe-pipeline/generate/ModuleMiningWorkflow.ts",
+    "lib/recipe-pipeline/generate/DeepMiningRoundGate.ts",
+    "lib/recipe-pipeline/generate/strict/StrictProductionContracts.ts",
+    "lib/daemon/jobs/DaemonJobWorkflowHelpers.ts"
+  ],
+  "fileRouting": "shared-trunks",
+  "filePlacement": "SIMPLE",
+  "right": true,
+  "compact": true
+}

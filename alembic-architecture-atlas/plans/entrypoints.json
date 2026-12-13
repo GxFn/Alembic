@@ -1,0 +1,3062 @@
+[
+  {
+    "id": "A-362c40784960",
+    "kind": "CLI",
+    "path": "alembic start [target]",
+    "line": 80,
+    "end": 124,
+    "handler": 93,
+    "handlerEnd": 124,
+    "symbol": "alembic start [target].action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "--project-root <path>",
+      "--restart",
+      "--wait <ms>",
+      "--stop-wait <ms>",
+      "--no-open",
+      "--json",
+      "--dev",
+      "-p, --port <port>",
+      "--api-only",
+      "--static-dashboard"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-2359cc9365b4",
+    "kind": "CLI",
+    "path": "alembic setup",
+    "line": 130,
+    "end": 149,
+    "handler": 137,
+    "handlerEnd": 149,
+    "symbol": "alembic setup.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "--force",
+      "--seed",
+      "--ghost",
+      "--repo <url>"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-573959b009e0",
+    "kind": "CLI",
+    "path": "alembic ai status",
+    "line": 156,
+    "end": 167,
+    "handler": 160,
+    "handlerEnd": 167,
+    "symbol": "alembic ai status.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-e0f8a20f3355",
+    "kind": "CLI",
+    "path": "alembic ai configure",
+    "line": 169,
+    "end": 205,
+    "handler": 188,
+    "handlerEnd": 205,
+    "symbol": "alembic ai configure.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "--provider <provider>",
+      "--model <model>",
+      "--key <apiKey>",
+      "--key-stdin",
+      "--google-key <apiKey>",
+      "--openai-key <apiKey>",
+      "--claude-key <apiKey>",
+      "--deepseek-key <apiKey>",
+      "--proxy <url>",
+      "--reasoning-effort <level>",
+      "--embed-provider <provider>",
+      "--embed-model <model>",
+      "--embed-base-url <url>",
+      "--embed-key <apiKey>",
+      "--embed-key-stdin",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-ecf372b4ad29",
+    "kind": "CLI",
+    "path": "alembic ai import-env",
+    "line": 207,
+    "end": 228,
+    "handler": 211,
+    "handlerEnd": 228,
+    "symbol": "alembic ai import-env.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-a2bbcb3734c6",
+    "kind": "CLI",
+    "path": "alembic daemon start",
+    "line": 236,
+    "end": 264,
+    "handler": 245,
+    "handlerEnd": 264,
+    "symbol": "alembic daemon start.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "-p, --port <port>",
+      "-H, --host <host>",
+      "--restart",
+      "--wait <ms>",
+      "--no-open",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-037dfe874274",
+    "kind": "CLI",
+    "path": "alembic daemon status",
+    "line": 267,
+    "end": 280,
+    "handler": 271,
+    "handlerEnd": 280,
+    "symbol": "alembic daemon status.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-c58bad5382b3",
+    "kind": "CLI",
+    "path": "alembic daemon stop",
+    "line": 283,
+    "end": 300,
+    "handler": 288,
+    "handlerEnd": 300,
+    "symbol": "alembic daemon stop.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "--wait <ms>",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-a4bb016d1b71",
+    "kind": "CLI",
+    "path": "alembic daemon autostart",
+    "line": 303,
+    "end": 337,
+    "handler": 309,
+    "handlerEnd": 337,
+    "symbol": "alembic daemon autostart.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "--install",
+      "--uninstall",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-893051a09908",
+    "kind": "CLI",
+    "path": "alembic projects list",
+    "line": 347,
+    "end": 360,
+    "handler": 350,
+    "handlerEnd": 360,
+    "symbol": "alembic projects list.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-4eba4ad5e0ac",
+    "kind": "CLI",
+    "path": "alembic projects status",
+    "line": 363,
+    "end": 376,
+    "handler": 366,
+    "handlerEnd": 376,
+    "symbol": "alembic projects status.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-576de0e46542",
+    "kind": "CLI",
+    "path": "alembic projects inspect [target]",
+    "line": 379,
+    "end": 396,
+    "handler": 384,
+    "handlerEnd": 396,
+    "symbol": "alembic projects inspect [target].action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "--project-root <path>",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-cfa43eefe1ed",
+    "kind": "CLI",
+    "path": "alembic projects current",
+    "line": 399,
+    "end": 420,
+    "handler": 402,
+    "handlerEnd": 420,
+    "symbol": "alembic projects current.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-1431d15dbdb9",
+    "kind": "CLI",
+    "path": "alembic projects select [target]",
+    "line": 423,
+    "end": 440,
+    "handler": 428,
+    "handlerEnd": 440,
+    "symbol": "alembic projects select [target].action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "--project-root <path>",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-77294110aea4",
+    "kind": "CLI",
+    "path": "alembic projects start [target]",
+    "line": 443,
+    "end": 464,
+    "handler": 451,
+    "handlerEnd": 464,
+    "symbol": "alembic projects start [target].action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "--project-root <path>",
+      "--restart",
+      "--wait <ms>",
+      "--stop-wait <ms>",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-07bbc8d3785c",
+    "kind": "CLI",
+    "path": "alembic projects stop [target]",
+    "line": 467,
+    "end": 484,
+    "handler": 473,
+    "handlerEnd": 484,
+    "symbol": "alembic projects stop [target].action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "--project-root <path>",
+      "--wait <ms>",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-f1da304a19df",
+    "kind": "CLI",
+    "path": "alembic projects open-dashboard [target]",
+    "line": 487,
+    "end": 508,
+    "handler": 495,
+    "handlerEnd": 508,
+    "symbol": "alembic projects open-dashboard [target].action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "--project-root <path>",
+      "--restart",
+      "--wait <ms>",
+      "--stop-wait <ms>",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-48a63b6fd7f5",
+    "kind": "CLI",
+    "path": "alembic projects switch [target]",
+    "line": 511,
+    "end": 532,
+    "handler": 519,
+    "handlerEnd": 532,
+    "symbol": "alembic projects switch [target].action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "--project-root <path>",
+      "--restart",
+      "--wait <ms>",
+      "--stop-wait <ms>",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-164e0d669c0a",
+    "kind": "CLI",
+    "path": "alembic projects clear",
+    "line": 535,
+    "end": 548,
+    "handler": 538,
+    "handlerEnd": 548,
+    "symbol": "alembic projects clear.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-c7e12667cf47",
+    "kind": "CLI",
+    "path": "alembic project-scope add <folder>",
+    "line": 558,
+    "end": 581,
+    "handler": 565,
+    "handlerEnd": 581,
+    "symbol": "alembic project-scope add <folder>.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "--control-root <path>",
+      "--project-scope-id <id>",
+      "--display-name <name>",
+      "--role <role>",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-43ace818a924",
+    "kind": "CLI",
+    "path": "alembic project-scope list",
+    "line": 584,
+    "end": 605,
+    "handler": 589,
+    "handlerEnd": 605,
+    "symbol": "alembic project-scope list.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "--project-scope-id <id>",
+      "--control-root <path>",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-017e0e75c0da",
+    "kind": "CLI",
+    "path": "alembic project-scope resolve [folder]",
+    "line": 608,
+    "end": 636,
+    "handler": 612,
+    "handlerEnd": 636,
+    "symbol": "alembic project-scope resolve [folder].action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-3183ea8ef954",
+    "kind": "CLI",
+    "path": "alembic remote <url>",
+    "line": 642,
+    "end": 710,
+    "handler": 645,
+    "handlerEnd": 710,
+    "symbol": "alembic remote <url>.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-59b655bae6b8",
+    "kind": "CLI",
+    "path": "alembic coldstart",
+    "line": 735,
+    "end": 919,
+    "handler": 745,
+    "handlerEnd": 919,
+    "symbol": "alembic coldstart.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "-m, --max-files <n>",
+      "--dims <ids...>",
+      "--skip-guard",
+      "--no-skills",
+      "--wait",
+      "--no-delivery",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-b86991b3fa5b",
+    "kind": "CLI",
+    "path": "alembic rescan",
+    "line": 925,
+    "end": 1064,
+    "handler": 934,
+    "handlerEnd": 1064,
+    "symbol": "alembic rescan.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "-m, --max-files <n>",
+      "--dims <ids...>",
+      "--reason <text>",
+      "--force",
+      "--wait",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-9023819c33c3",
+    "kind": "CLI",
+    "path": "alembic evolve-check",
+    "line": 1070,
+    "end": 1245,
+    "handler": 1076,
+    "handlerEnd": 1245,
+    "symbol": "alembic evolve-check.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "--recipes <ids>",
+      "-d, --dir <path>",
+      "--json",
+      "--dry-run"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-f4b43c18b837",
+    "kind": "CLI",
+    "path": "alembic ais [target]",
+    "line": 1251,
+    "end": 1311,
+    "handler": 1257,
+    "handlerEnd": 1311,
+    "symbol": "alembic ais [target].action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "-m, --max-files <n>",
+      "--dry-run",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-dfbb6648ca66",
+    "kind": "CLI",
+    "path": "alembic search <query>",
+    "line": 1317,
+    "end": 1361,
+    "handler": 1324,
+    "handlerEnd": 1361,
+    "symbol": "alembic search <query>.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-t, --type <type>",
+      "-m, --mode <mode>",
+      "-l, --limit <n>",
+      "-r, --rank",
+      "-o, --output <format>"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-12a05b89f104",
+    "kind": "CLI",
+    "path": "alembic guard <file>",
+    "line": 1367,
+    "end": 1423,
+    "handler": 1371,
+    "handlerEnd": 1423,
+    "symbol": "alembic guard <file>.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-s, --scope <scope>",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-0a40bdbfe655",
+    "kind": "CLI",
+    "path": "alembic guard:ci [path]",
+    "line": 1429,
+    "end": 1595,
+    "handler": 1440,
+    "handlerEnd": 1595,
+    "symbol": "alembic guard:ci [path].action",
+    "file": "bin/cli.ts",
+    "args": [
+      "--fail-on-error",
+      "--fail-on-warning",
+      "--max-warnings <n>",
+      "--max-uncertain <n>",
+      "--min-coverage <n>",
+      "--report <format>",
+      "--output <file>",
+      "--min-score <n>",
+      "--max-files <n>"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-cdc8e2beef5d",
+    "kind": "CLI",
+    "path": "alembic guard:staged",
+    "line": 1601,
+    "end": 1683,
+    "handler": 1605,
+    "handlerEnd": 1683,
+    "symbol": "alembic guard:staged.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "--fail-on-error",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-77373091af12",
+    "kind": "CLI",
+    "path": "alembic status",
+    "line": 1689,
+    "end": 1775,
+    "handler": 1692,
+    "handlerEnd": 1775,
+    "symbol": "alembic status.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-6a0d94a24441",
+    "kind": "CLI",
+    "path": "alembic health",
+    "line": 1781,
+    "end": 1887,
+    "handler": 1785,
+    "handlerEnd": 1887,
+    "symbol": "alembic health.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-8e2edb33402f",
+    "kind": "CLI",
+    "path": "alembic embed",
+    "line": 1893,
+    "end": 1999,
+    "handler": 1901,
+    "handlerEnd": 1999,
+    "symbol": "alembic embed.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "--force",
+      "--clear",
+      "--dry-run",
+      "--json",
+      "--validate"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-b2a9e1cf08ad",
+    "kind": "CLI",
+    "path": "alembic task list",
+    "line": 2007,
+    "end": 2012,
+    "handler": 2009,
+    "handlerEnd": 2012,
+    "symbol": "alembic task list.action",
+    "file": "bin/cli.ts",
+    "args": [],
+    "mount": 0
+  },
+  {
+    "id": "A-334782a753b9",
+    "kind": "CLI",
+    "path": "alembic sync",
+    "line": 2018,
+    "end": 2093,
+    "handler": 2023,
+    "handlerEnd": 2093,
+    "symbol": "alembic sync.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "--dry-run",
+      "--force"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-71918d0f0044",
+    "kind": "CLI",
+    "path": "alembic list-warnings",
+    "line": 2099,
+    "end": 2151,
+    "handler": 2105,
+    "handlerEnd": 2151,
+    "symbol": "alembic list-warnings.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "-d, --dir <path>",
+      "--status <status>",
+      "--type <type>",
+      "--json"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-f171fe791aca",
+    "kind": "CLI",
+    "path": "alembic ghost",
+    "line": 2784,
+    "end": 2943,
+    "handler": 2788,
+    "handlerEnd": 2943,
+    "symbol": "alembic ghost.action",
+    "file": "bin/cli.ts",
+    "args": [
+      "[action] status | on | off | clean | list（默认 status）",
+      "-d, --dir <path>"
+    ],
+    "mount": 0
+  },
+  {
+    "id": "A-6d3e4f11c90f",
+    "kind": "GET",
+    "path": "/api-spec",
+    "line": 248,
+    "end": 250,
+    "handler": 248,
+    "handlerEnd": 250,
+    "symbol": "this.app.get /api-spec",
+    "file": "lib/http/HttpServer.ts",
+    "args": [],
+    "mount": 0
+  },
+  {
+    "id": "A-bc1a9d701c56",
+    "kind": "GET",
+    "path": "/api/v1/health",
+    "line": 13,
+    "end": 21,
+    "handler": 13,
+    "handlerEnd": 21,
+    "symbol": "router.get /api/v1/health",
+    "file": "lib/http/routes/health.ts",
+    "args": [],
+    "mount": 253
+  },
+  {
+    "id": "A-ebf0d875f96d",
+    "kind": "GET",
+    "path": "/api/v1/health/ready",
+    "line": 28,
+    "end": 34,
+    "handler": 28,
+    "handlerEnd": 34,
+    "symbol": "router.get /api/v1/health/ready",
+    "file": "lib/http/routes/health.ts",
+    "args": [],
+    "mount": 253
+  },
+  {
+    "id": "A-406bc0008bc4",
+    "kind": "GET",
+    "path": "/api/v1/health/identity",
+    "line": 41,
+    "end": 46,
+    "handler": 41,
+    "handlerEnd": 46,
+    "symbol": "router.get /api/v1/health/identity",
+    "file": "lib/http/routes/health.ts",
+    "args": [],
+    "mount": 253
+  },
+  {
+    "id": "A-6a8977986d29",
+    "kind": "POST",
+    "path": "/api/v1/daemon/strict-quiesce",
+    "line": 54,
+    "end": 65,
+    "handler": 54,
+    "handlerEnd": 65,
+    "symbol": "router.post /api/v1/daemon/strict-quiesce",
+    "file": "lib/http/routes/daemon.ts",
+    "args": [],
+    "mount": 256
+  },
+  {
+    "id": "A-822f296780f4",
+    "kind": "GET",
+    "path": "/api/v1/daemon/health",
+    "line": 105,
+    "end": 191,
+    "handler": 105,
+    "handlerEnd": 191,
+    "symbol": "router.get /api/v1/daemon/health",
+    "file": "lib/http/routes/daemon.ts",
+    "args": [],
+    "mount": 256
+  },
+  {
+    "id": "A-6894af00040e",
+    "kind": "GET",
+    "path": "/api/v1/jobs",
+    "line": 175,
+    "end": 200,
+    "handler": 175,
+    "handlerEnd": 200,
+    "symbol": "router.get /api/v1/jobs",
+    "file": "lib/http/routes/jobs.ts",
+    "args": [],
+    "mount": 259
+  },
+  {
+    "id": "A-d40a0ee53148",
+    "kind": "GET",
+    "path": "/api/v1/jobs/:jobId/events",
+    "line": 202,
+    "end": 223,
+    "handler": 202,
+    "handlerEnd": 223,
+    "symbol": "router.get /api/v1/jobs/:jobId/events",
+    "file": "lib/http/routes/jobs.ts",
+    "args": [],
+    "mount": 259
+  },
+  {
+    "id": "A-d6bc41c407d5",
+    "kind": "GET",
+    "path": "/api/v1/jobs/:jobId/display-snapshot",
+    "line": 225,
+    "end": 243,
+    "handler": 225,
+    "handlerEnd": 243,
+    "symbol": "router.get /api/v1/jobs/:jobId/display-snapshot",
+    "file": "lib/http/routes/jobs.ts",
+    "args": [],
+    "mount": 259
+  },
+  {
+    "id": "A-78a7b6086d29",
+    "kind": "GET",
+    "path": "/api/v1/jobs/:jobId/artifacts/:artifactId",
+    "line": 245,
+    "end": 266,
+    "handler": 245,
+    "handlerEnd": 266,
+    "symbol": "router.get /api/v1/jobs/:jobId/artifacts/:artifactId",
+    "file": "lib/http/routes/jobs.ts",
+    "args": [],
+    "mount": 259
+  },
+  {
+    "id": "A-36e9fbdb7e2f",
+    "kind": "GET",
+    "path": "/api/v1/jobs/:jobId",
+    "line": 268,
+    "end": 287,
+    "handler": 268,
+    "handlerEnd": 287,
+    "symbol": "router.get /api/v1/jobs/:jobId",
+    "file": "lib/http/routes/jobs.ts",
+    "args": [],
+    "mount": 259
+  },
+  {
+    "id": "A-b14c904f2941",
+    "kind": "POST",
+    "path": "/api/v1/jobs/bootstrap",
+    "line": 289,
+    "end": 312,
+    "handler": 289,
+    "handlerEnd": 312,
+    "symbol": "router.post /api/v1/jobs/bootstrap",
+    "file": "lib/http/routes/jobs.ts",
+    "args": [
+      "validate(BootstrapJobBody)"
+    ],
+    "mount": 259
+  },
+  {
+    "id": "A-a882c38180c8",
+    "kind": "POST",
+    "path": "/api/v1/jobs/rescan",
+    "line": 314,
+    "end": 337,
+    "handler": 314,
+    "handlerEnd": 337,
+    "symbol": "router.post /api/v1/jobs/rescan",
+    "file": "lib/http/routes/jobs.ts",
+    "args": [
+      "validate(RescanJobBody)"
+    ],
+    "mount": 259
+  },
+  {
+    "id": "A-f2e37d0e066d",
+    "kind": "POST",
+    "path": "/api/v1/jobs/:jobId/cancel",
+    "line": 440,
+    "end": 458,
+    "handler": 440,
+    "handlerEnd": 458,
+    "symbol": "router.post /api/v1/jobs/:jobId/cancel",
+    "file": "lib/http/routes/jobs.ts",
+    "args": [
+      "validate(CancelJobBody)"
+    ],
+    "mount": 259
+  },
+  {
+    "id": "A-ffaa865883bd",
+    "kind": "GET",
+    "path": "/api/v1/projects",
+    "line": 85,
+    "end": 89,
+    "handler": 85,
+    "handlerEnd": 89,
+    "symbol": "router.get /api/v1/projects",
+    "file": "lib/http/routes/projects.ts",
+    "args": [],
+    "mount": 262
+  },
+  {
+    "id": "A-4fa7aba963c5",
+    "kind": "GET",
+    "path": "/api/v1/projects/status",
+    "line": 91,
+    "end": 95,
+    "handler": 91,
+    "handlerEnd": 95,
+    "symbol": "router.get /api/v1/projects/status",
+    "file": "lib/http/routes/projects.ts",
+    "args": [],
+    "mount": 262
+  },
+  {
+    "id": "A-bb182b108c5d",
+    "kind": "GET",
+    "path": "/api/v1/projects/current",
+    "line": 97,
+    "end": 109,
+    "handler": 97,
+    "handlerEnd": 109,
+    "symbol": "router.get /api/v1/projects/current",
+    "file": "lib/http/routes/projects.ts",
+    "args": [],
+    "mount": 262
+  },
+  {
+    "id": "A-337c6cc7a011",
+    "kind": "POST",
+    "path": "/api/v1/projects/select",
+    "line": 111,
+    "end": 129,
+    "handler": 114,
+    "handlerEnd": 128,
+    "symbol": "router.post /api/v1/projects/select",
+    "file": "lib/http/routes/projects.ts",
+    "args": [
+      "validate(ProjectSelectBody)"
+    ],
+    "mount": 262
+  },
+  {
+    "id": "A-27b65e06347f",
+    "kind": "DELETE",
+    "path": "/api/v1/projects/select",
+    "line": 132,
+    "end": 136,
+    "handler": 132,
+    "handlerEnd": 136,
+    "symbol": "router.delete /api/v1/projects/select",
+    "file": "lib/http/routes/projects.ts",
+    "args": [],
+    "mount": 262
+  },
+  {
+    "id": "A-ffdc4a6a4380",
+    "kind": "POST",
+    "path": "/api/v1/projects/open-dashboard",
+    "line": 138,
+    "end": 149,
+    "handler": 141,
+    "handlerEnd": 148,
+    "symbol": "router.post /api/v1/projects/open-dashboard",
+    "file": "lib/http/routes/projects.ts",
+    "args": [
+      "validate(ProjectRuntimeOptionsBody)"
+    ],
+    "mount": 262
+  },
+  {
+    "id": "A-480143138135",
+    "kind": "POST",
+    "path": "/api/v1/projects/:projectId/start",
+    "line": 151,
+    "end": 164,
+    "handler": 155,
+    "handlerEnd": 163,
+    "symbol": "router.post /api/v1/projects/:projectId/start",
+    "file": "lib/http/routes/projects.ts",
+    "args": [
+      "validateParams(ProjectIdParams)",
+      "validate(ProjectRuntimeOptionsBody)"
+    ],
+    "mount": 262
+  },
+  {
+    "id": "A-1029283d6a5a",
+    "kind": "POST",
+    "path": "/api/v1/projects/:projectId/stop",
+    "line": 166,
+    "end": 179,
+    "handler": 170,
+    "handlerEnd": 178,
+    "symbol": "router.post /api/v1/projects/:projectId/stop",
+    "file": "lib/http/routes/projects.ts",
+    "args": [
+      "validateParams(ProjectIdParams)",
+      "validate(ProjectRuntimeOptionsBody)"
+    ],
+    "mount": 262
+  },
+  {
+    "id": "A-781c82991846",
+    "kind": "POST",
+    "path": "/api/v1/projects/:projectId/open-dashboard",
+    "line": 181,
+    "end": 194,
+    "handler": 185,
+    "handlerEnd": 193,
+    "symbol": "router.post /api/v1/projects/:projectId/open-dashboard",
+    "file": "lib/http/routes/projects.ts",
+    "args": [
+      "validateParams(ProjectIdParams)",
+      "validate(ProjectRuntimeOptionsBody)"
+    ],
+    "mount": 262
+  },
+  {
+    "id": "A-0c8c8e5b82a0",
+    "kind": "POST",
+    "path": "/api/v1/projects/:projectId/switch",
+    "line": 196,
+    "end": 209,
+    "handler": 200,
+    "handlerEnd": 208,
+    "symbol": "router.post /api/v1/projects/:projectId/switch",
+    "file": "lib/http/routes/projects.ts",
+    "args": [
+      "validateParams(ProjectIdParams)",
+      "validate(ProjectRuntimeOptionsBody)"
+    ],
+    "mount": 262
+  },
+  {
+    "id": "A-ca134ba18f59",
+    "kind": "GET",
+    "path": "/api/v1/projects/:projectId",
+    "line": 211,
+    "end": 227,
+    "handler": 214,
+    "handlerEnd": 226,
+    "symbol": "router.get /api/v1/projects/:projectId",
+    "file": "lib/http/routes/projects.ts",
+    "args": [
+      "validateParams(ProjectIdParams)"
+    ],
+    "mount": 262
+  },
+  {
+    "id": "A-ed310571c42e",
+    "kind": "GET",
+    "path": "/api/v1/project-scope",
+    "line": 39,
+    "end": 78,
+    "handler": 39,
+    "handlerEnd": 78,
+    "symbol": "router.get /api/v1/project-scope",
+    "file": "lib/http/routes/project-scope.ts",
+    "args": [
+      "validateQuery(ProjectScopeLookupQuery)"
+    ],
+    "mount": 265
+  },
+  {
+    "id": "A-8e1a987d8615",
+    "kind": "GET",
+    "path": "/api/v1/project-scope/folders",
+    "line": 80,
+    "end": 105,
+    "handler": 83,
+    "handlerEnd": 104,
+    "symbol": "router.get /api/v1/project-scope/folders",
+    "file": "lib/http/routes/project-scope.ts",
+    "args": [
+      "validateQuery(ProjectScopeLookupQuery)"
+    ],
+    "mount": 265
+  },
+  {
+    "id": "A-25a98d15db0b",
+    "kind": "POST",
+    "path": "/api/v1/project-scope/folders",
+    "line": 107,
+    "end": 128,
+    "handler": 107,
+    "handlerEnd": 128,
+    "symbol": "router.post /api/v1/project-scope/folders",
+    "file": "lib/http/routes/project-scope.ts",
+    "args": [
+      "validate(ProjectScopeFolderBody)"
+    ],
+    "mount": 265
+  },
+  {
+    "id": "A-3598e7586cca",
+    "kind": "POST",
+    "path": "/api/v1/project-scope/resolve-folder",
+    "line": 130,
+    "end": 136,
+    "handler": 133,
+    "handlerEnd": 135,
+    "symbol": "router.post /api/v1/project-scope/resolve-folder",
+    "file": "lib/http/routes/project-scope.ts",
+    "args": [
+      "validate(ProjectScopeFolderBody)"
+    ],
+    "mount": 265
+  },
+  {
+    "id": "A-f679352e134b",
+    "kind": "GET",
+    "path": "/api/v1/project-scope/resolve-folder",
+    "line": 138,
+    "end": 144,
+    "handler": 141,
+    "handlerEnd": 143,
+    "symbol": "router.get /api/v1/project-scope/resolve-folder",
+    "file": "lib/http/routes/project-scope.ts",
+    "args": [
+      "validateQuery(ProjectScopeResolveQuery)"
+    ],
+    "mount": 265
+  },
+  {
+    "id": "A-71a1c4b763fb",
+    "kind": "GET",
+    "path": "/api/v1/auth/probe",
+    "line": 268,
+    "end": 275,
+    "handler": 268,
+    "handlerEnd": 275,
+    "symbol": "this.app.get /api/v1/auth/probe",
+    "file": "lib/http/HttpServer.ts",
+    "args": [],
+    "mount": 0
+  },
+  {
+    "id": "A-ed99450d1b29",
+    "kind": "POST",
+    "path": "/api/v1/guard/file",
+    "line": 39,
+    "end": 116,
+    "handler": 42,
+    "handlerEnd": 115,
+    "symbol": "router.post /api/v1/guard/file",
+    "file": "lib/http/routes/guard.ts",
+    "args": [
+      "validate(GuardFileBody)"
+    ],
+    "mount": 278
+  },
+  {
+    "id": "A-202713adee21",
+    "kind": "POST",
+    "path": "/api/v1/guard/batch",
+    "line": 126,
+    "end": 199,
+    "handler": 129,
+    "handlerEnd": 198,
+    "symbol": "router.post /api/v1/guard/batch",
+    "file": "lib/http/routes/guard.ts",
+    "args": [
+      "validate(GuardBatchBody)"
+    ],
+    "mount": 278
+  },
+  {
+    "id": "A-e200881c521f",
+    "kind": "GET",
+    "path": "/api/v1/rules",
+    "line": 50,
+    "end": 140,
+    "handler": 50,
+    "handlerEnd": 140,
+    "symbol": "router.get /api/v1/rules",
+    "file": "lib/http/routes/guardRules.ts",
+    "args": [],
+    "mount": 281
+  },
+  {
+    "id": "A-e64b490bf186",
+    "kind": "GET",
+    "path": "/api/v1/rules/stats",
+    "line": 146,
+    "end": 151,
+    "handler": 146,
+    "handlerEnd": 151,
+    "symbol": "router.get /api/v1/rules/stats",
+    "file": "lib/http/routes/guardRules.ts",
+    "args": [],
+    "mount": 281
+  },
+  {
+    "id": "A-264794ea87e0",
+    "kind": "GET",
+    "path": "/api/v1/rules/:id",
+    "line": 157,
+    "end": 168,
+    "handler": 157,
+    "handlerEnd": 168,
+    "symbol": "router.get /api/v1/rules/:id",
+    "file": "lib/http/routes/guardRules.ts",
+    "args": [],
+    "mount": 281
+  },
+  {
+    "id": "A-67cf3f6d826b",
+    "kind": "POST",
+    "path": "/api/v1/rules",
+    "line": 176,
+    "end": 199,
+    "handler": 176,
+    "handlerEnd": 199,
+    "symbol": "router.post /api/v1/rules",
+    "file": "lib/http/routes/guardRules.ts",
+    "args": [
+      "validate(CreateGuardRuleBody)"
+    ],
+    "mount": 281
+  },
+  {
+    "id": "A-0d1ef6b3d1ca",
+    "kind": "POST",
+    "path": "/api/v1/rules/batch-enable",
+    "line": 205,
+    "end": 234,
+    "handler": 205,
+    "handlerEnd": 234,
+    "symbol": "router.post /api/v1/rules/batch-enable",
+    "file": "lib/http/routes/guardRules.ts",
+    "args": [
+      "validate(BatchEnableBody)"
+    ],
+    "mount": 281
+  },
+  {
+    "id": "A-a98a860d2d03",
+    "kind": "POST",
+    "path": "/api/v1/rules/batch-disable",
+    "line": 240,
+    "end": 269,
+    "handler": 240,
+    "handlerEnd": 269,
+    "symbol": "router.post /api/v1/rules/batch-disable",
+    "file": "lib/http/routes/guardRules.ts",
+    "args": [
+      "validate(BatchDisableBody)"
+    ],
+    "mount": 281
+  },
+  {
+    "id": "A-93b92214ce42",
+    "kind": "PATCH",
+    "path": "/api/v1/rules/:id/enable",
+    "line": 275,
+    "end": 286,
+    "handler": 275,
+    "handlerEnd": 286,
+    "symbol": "router.patch /api/v1/rules/:id/enable",
+    "file": "lib/http/routes/guardRules.ts",
+    "args": [],
+    "mount": 281
+  },
+  {
+    "id": "A-ceef14670613",
+    "kind": "PATCH",
+    "path": "/api/v1/rules/:id/disable",
+    "line": 292,
+    "end": 305,
+    "handler": 292,
+    "handlerEnd": 305,
+    "symbol": "router.patch /api/v1/rules/:id/disable",
+    "file": "lib/http/routes/guardRules.ts",
+    "args": [
+      "validate(DisableRuleBody)"
+    ],
+    "mount": 281
+  },
+  {
+    "id": "A-41ec8e07a9ea",
+    "kind": "POST",
+    "path": "/api/v1/rules/check",
+    "line": 311,
+    "end": 321,
+    "handler": 311,
+    "handlerEnd": 321,
+    "symbol": "router.post /api/v1/rules/check",
+    "file": "lib/http/routes/guardRules.ts",
+    "args": [
+      "validate(CheckCodeBody)"
+    ],
+    "mount": 281
+  },
+  {
+    "id": "A-221e81c80d03",
+    "kind": "POST",
+    "path": "/api/v1/rules/import-from-recipe",
+    "line": 327,
+    "end": 353,
+    "handler": 330,
+    "handlerEnd": 352,
+    "symbol": "router.post /api/v1/rules/import-from-recipe",
+    "file": "lib/http/routes/guardRules.ts",
+    "args": [
+      "validate(ImportFromRecipeBody)"
+    ],
+    "mount": 281
+  },
+  {
+    "id": "A-6a37b1ccbcde",
+    "kind": "GET",
+    "path": "/api/v1/search",
+    "line": 129,
+    "end": 149,
+    "handler": 129,
+    "handlerEnd": 149,
+    "symbol": "router.get /api/v1/search",
+    "file": "lib/http/routes/search.ts",
+    "args": [
+      "validateQuery(SearchQuery)"
+    ],
+    "mount": 284
+  },
+  {
+    "id": "A-452d5d9c6b39",
+    "kind": "POST",
+    "path": "/api/v1/search",
+    "line": 151,
+    "end": 174,
+    "handler": 154,
+    "handlerEnd": 173,
+    "symbol": "router.post /api/v1/search",
+    "file": "lib/http/routes/search.ts",
+    "args": [
+      "validate(ResidentSearchBody)"
+    ],
+    "mount": 284
+  },
+  {
+    "id": "A-9be7fcb3af21",
+    "kind": "GET",
+    "path": "/api/v1/search/graph",
+    "line": 628,
+    "end": 647,
+    "handler": 631,
+    "handlerEnd": 646,
+    "symbol": "router.get /api/v1/search/graph",
+    "file": "lib/http/routes/search.ts",
+    "args": [
+      "validateQuery(GraphQuery)"
+    ],
+    "mount": 284
+  },
+  {
+    "id": "A-787fd27bcaa3",
+    "kind": "GET",
+    "path": "/api/v1/search/graph/impact",
+    "line": 653,
+    "end": 670,
+    "handler": 656,
+    "handlerEnd": 669,
+    "symbol": "router.get /api/v1/search/graph/impact",
+    "file": "lib/http/routes/search.ts",
+    "args": [
+      "validateQuery(GraphImpactQuery)"
+    ],
+    "mount": 284
+  },
+  {
+    "id": "A-aa20bdef4a1a",
+    "kind": "GET",
+    "path": "/api/v1/search/graph/all",
+    "line": 677,
+    "end": 743,
+    "handler": 677,
+    "handlerEnd": 743,
+    "symbol": "router.get /api/v1/search/graph/all",
+    "file": "lib/http/routes/search.ts",
+    "args": [],
+    "mount": 284
+  },
+  {
+    "id": "A-5bebdcc706cd",
+    "kind": "GET",
+    "path": "/api/v1/search/graph/stats",
+    "line": 749,
+    "end": 764,
+    "handler": 749,
+    "handlerEnd": 764,
+    "symbol": "router.get /api/v1/search/graph/stats",
+    "file": "lib/http/routes/search.ts",
+    "args": [],
+    "mount": 284
+  },
+  {
+    "id": "A-89f9b8462626",
+    "kind": "POST",
+    "path": "/api/v1/search/similarity",
+    "line": 773,
+    "end": 844,
+    "handler": 776,
+    "handlerEnd": 843,
+    "symbol": "router.post /api/v1/search/similarity",
+    "file": "lib/http/routes/search.ts",
+    "args": [
+      "validate(SimilarityBody)"
+    ],
+    "mount": 284
+  },
+  {
+    "id": "A-7e1c29ba50bb",
+    "kind": "GET",
+    "path": "/api/v1/ai/lang",
+    "line": 223,
+    "end": 226,
+    "handler": 223,
+    "handlerEnd": 226,
+    "symbol": "router.get /api/v1/ai/lang",
+    "file": "lib/http/routes/ai.ts",
+    "args": [],
+    "mount": 287
+  },
+  {
+    "id": "A-83d5e4a95965",
+    "kind": "POST",
+    "path": "/api/v1/ai/lang",
+    "line": 232,
+    "end": 238,
+    "handler": 232,
+    "handlerEnd": 238,
+    "symbol": "router.post /api/v1/ai/lang",
+    "file": "lib/http/routes/ai.ts",
+    "args": [
+      "validate(AiLangBody)"
+    ],
+    "mount": 287
+  },
+  {
+    "id": "A-3534d7d888f2",
+    "kind": "GET",
+    "path": "/api/v1/ai/providers",
+    "line": 244,
+    "end": 295,
+    "handler": 244,
+    "handlerEnd": 295,
+    "symbol": "router.get /api/v1/ai/providers",
+    "file": "lib/http/routes/ai.ts",
+    "args": [],
+    "mount": 287
+  },
+  {
+    "id": "A-90cc4c217c47",
+    "kind": "POST",
+    "path": "/api/v1/ai/probe",
+    "line": 302,
+    "end": 346,
+    "handler": 302,
+    "handlerEnd": 346,
+    "symbol": "router.post /api/v1/ai/probe",
+    "file": "lib/http/routes/ai.ts",
+    "args": [],
+    "mount": 287
+  },
+  {
+    "id": "A-78707e4d5049",
+    "kind": "GET",
+    "path": "/api/v1/ai/config",
+    "line": 352,
+    "end": 365,
+    "handler": 352,
+    "handlerEnd": 365,
+    "symbol": "router.get /api/v1/ai/config",
+    "file": "lib/http/routes/ai.ts",
+    "args": [],
+    "mount": 287
+  },
+  {
+    "id": "A-afd759f8dc1b",
+    "kind": "POST",
+    "path": "/api/v1/ai/config",
+    "line": 371,
+    "end": 408,
+    "handler": 374,
+    "handlerEnd": 407,
+    "symbol": "router.post /api/v1/ai/config",
+    "file": "lib/http/routes/ai.ts",
+    "args": [
+      "validate(AiConfigBody)"
+    ],
+    "mount": 287
+  },
+  {
+    "id": "A-296fcf642b53",
+    "kind": "POST",
+    "path": "/api/v1/ai/summarize",
+    "line": 414,
+    "end": 441,
+    "handler": 417,
+    "handlerEnd": 440,
+    "symbol": "router.post /api/v1/ai/summarize",
+    "file": "lib/http/routes/ai.ts",
+    "args": [
+      "validate(AiSummarizeBody)"
+    ],
+    "mount": 287
+  },
+  {
+    "id": "A-573ca66da78c",
+    "kind": "POST",
+    "path": "/api/v1/ai/translate",
+    "line": 447,
+    "end": 492,
+    "handler": 450,
+    "handlerEnd": 491,
+    "symbol": "router.post /api/v1/ai/translate",
+    "file": "lib/http/routes/ai.ts",
+    "args": [
+      "validate(AiTranslateBody)"
+    ],
+    "mount": 287
+  },
+  {
+    "id": "A-702664a10946",
+    "kind": "POST",
+    "path": "/api/v1/ai/chat",
+    "line": 505,
+    "end": 604,
+    "handler": 505,
+    "handlerEnd": 604,
+    "symbol": "router.post /api/v1/ai/chat",
+    "file": "lib/http/routes/ai.ts",
+    "args": [
+      "validate(AiChatBody)"
+    ],
+    "mount": 287
+  },
+  {
+    "id": "A-60ca844405f0",
+    "kind": "POST",
+    "path": "/api/v1/ai/agent/tool",
+    "line": 611,
+    "end": 639,
+    "handler": 614,
+    "handlerEnd": 638,
+    "symbol": "router.post /api/v1/ai/agent/tool",
+    "file": "lib/http/routes/ai.ts",
+    "args": [
+      "validate(AiToolBody)"
+    ],
+    "mount": 287
+  },
+  {
+    "id": "A-acd1760f7fc9",
+    "kind": "POST",
+    "path": "/api/v1/ai/agent/task",
+    "line": 658,
+    "end": 711,
+    "handler": 661,
+    "handlerEnd": 710,
+    "symbol": "router.post /api/v1/ai/agent/task",
+    "file": "lib/http/routes/ai.ts",
+    "args": [
+      "validate(AiTaskBody)"
+    ],
+    "mount": 287
+  },
+  {
+    "id": "A-c46278f4de55",
+    "kind": "GET",
+    "path": "/api/v1/ai/agent/capabilities",
+    "line": 717,
+    "end": 751,
+    "handler": 717,
+    "handlerEnd": 751,
+    "symbol": "router.get /api/v1/ai/agent/capabilities",
+    "file": "lib/http/routes/ai.ts",
+    "args": [],
+    "mount": 287
+  },
+  {
+    "id": "A-48e47003b1eb",
+    "kind": "POST",
+    "path": "/api/v1/ai/format-usage-guide",
+    "line": 766,
+    "end": 785,
+    "handler": 769,
+    "handlerEnd": 784,
+    "symbol": "router.post /api/v1/ai/format-usage-guide",
+    "file": "lib/http/routes/ai.ts",
+    "args": [
+      "validate(AiFormatUsageGuideBody)"
+    ],
+    "mount": 287
+  },
+  {
+    "id": "A-b6077e6612d5",
+    "kind": "GET",
+    "path": "/api/v1/ai/env-config",
+    "line": 849,
+    "end": 851,
+    "handler": 849,
+    "handlerEnd": 851,
+    "symbol": "router.get /api/v1/ai/env-config",
+    "file": "lib/http/routes/ai.ts",
+    "args": [],
+    "mount": 287
+  },
+  {
+    "id": "A-0037fec2b910",
+    "kind": "POST",
+    "path": "/api/v1/ai/env-config",
+    "line": 859,
+    "end": 976,
+    "handler": 862,
+    "handlerEnd": 975,
+    "symbol": "router.post /api/v1/ai/env-config",
+    "file": "lib/http/routes/ai.ts",
+    "args": [
+      "validate(AiEnvConfigBody)"
+    ],
+    "mount": 287
+  },
+  {
+    "id": "A-f9990707cf4c",
+    "kind": "POST",
+    "path": "/api/v1/ai/chat/stream",
+    "line": 1002,
+    "end": 1119,
+    "handler": 1005,
+    "handlerEnd": 1118,
+    "symbol": "router.post /api/v1/ai/chat/stream",
+    "file": "lib/http/routes/ai.ts",
+    "args": [
+      "validate(AiStreamBody)"
+    ],
+    "mount": 287
+  },
+  {
+    "id": "A-a258dbd0cc34",
+    "kind": "GET",
+    "path": "/api/v1/ai/chat/events/:sessionId",
+    "line": 1132,
+    "end": 1199,
+    "handler": 1132,
+    "handlerEnd": 1199,
+    "symbol": "router.get /api/v1/ai/chat/events/:sessionId",
+    "file": "lib/http/routes/ai.ts",
+    "args": [],
+    "mount": 287
+  },
+  {
+    "id": "A-87f2842602bc",
+    "kind": "GET",
+    "path": "/api/v1/ai/token-usage",
+    "line": 1205,
+    "end": 1228,
+    "handler": 1205,
+    "handlerEnd": 1228,
+    "symbol": "router.get /api/v1/ai/token-usage",
+    "file": "lib/http/routes/ai.ts",
+    "args": [],
+    "mount": 287
+  },
+  {
+    "id": "A-67e58224029c",
+    "kind": "POST",
+    "path": "/api/v1/extract/path",
+    "line": 54,
+    "end": 128,
+    "handler": 57,
+    "handlerEnd": 127,
+    "symbol": "router.post /api/v1/extract/path",
+    "file": "lib/http/routes/extract.ts",
+    "args": [
+      "validate(ExtractPathBody)"
+    ],
+    "mount": 290
+  },
+  {
+    "id": "A-8d5c0e9281ef",
+    "kind": "POST",
+    "path": "/api/v1/extract/text",
+    "line": 135,
+    "end": 218,
+    "handler": 138,
+    "handlerEnd": 217,
+    "symbol": "router.post /api/v1/extract/text",
+    "file": "lib/http/routes/extract.ts",
+    "args": [
+      "validate(ExtractTextBody)"
+    ],
+    "mount": 290
+  },
+  {
+    "id": "A-9f160abd31e1",
+    "kind": "POST",
+    "path": "/api/v1/commands/spm-map",
+    "line": 25,
+    "end": 34,
+    "handler": 25,
+    "handlerEnd": 34,
+    "symbol": "router.post /api/v1/commands/spm-map",
+    "file": "lib/http/routes/commands.ts",
+    "args": [],
+    "mount": 293
+  },
+  {
+    "id": "A-39f213593fcc",
+    "kind": "POST",
+    "path": "/api/v1/commands/embed",
+    "line": 40,
+    "end": 49,
+    "handler": 40,
+    "handlerEnd": 49,
+    "symbol": "router.post /api/v1/commands/embed",
+    "file": "lib/http/routes/commands.ts",
+    "args": [],
+    "mount": 293
+  },
+  {
+    "id": "A-b53338b8de1c",
+    "kind": "GET",
+    "path": "/api/v1/commands/recipe-index-generation",
+    "line": 52,
+    "end": 55,
+    "handler": 52,
+    "handlerEnd": 55,
+    "symbol": "router.get /api/v1/commands/recipe-index-generation",
+    "file": "lib/http/routes/commands.ts",
+    "args": [],
+    "mount": 293
+  },
+  {
+    "id": "A-ee6454b8ce4f",
+    "kind": "POST",
+    "path": "/api/v1/commands/recipe-index-generation/dry-run",
+    "line": 58,
+    "end": 65,
+    "handler": 58,
+    "handlerEnd": 65,
+    "symbol": "router.post /api/v1/commands/recipe-index-generation/dry-run",
+    "file": "lib/http/routes/commands.ts",
+    "args": [],
+    "mount": 293
+  },
+  {
+    "id": "A-1056e71063a0",
+    "kind": "POST",
+    "path": "/api/v1/commands/recipe-index-generation/rebuild",
+    "line": 68,
+    "end": 81,
+    "handler": 68,
+    "handlerEnd": 81,
+    "symbol": "router.post /api/v1/commands/recipe-index-generation/rebuild",
+    "file": "lib/http/routes/commands.ts",
+    "args": [],
+    "mount": 293
+  },
+  {
+    "id": "A-444feb1124e4",
+    "kind": "POST",
+    "path": "/api/v1/commands/recipe-index-generation/rollback",
+    "line": 84,
+    "end": 102,
+    "handler": 84,
+    "handlerEnd": 102,
+    "symbol": "router.post /api/v1/commands/recipe-index-generation/rollback",
+    "file": "lib/http/routes/commands.ts",
+    "args": [],
+    "mount": 293
+  },
+  {
+    "id": "A-10810d8ad822",
+    "kind": "GET",
+    "path": "/api/v1/commands/status",
+    "line": 108,
+    "end": 132,
+    "handler": 108,
+    "handlerEnd": 132,
+    "symbol": "router.get /api/v1/commands/status",
+    "file": "lib/http/routes/commands.ts",
+    "args": [],
+    "mount": 293
+  },
+  {
+    "id": "A-ece884765d77",
+    "kind": "GET",
+    "path": "/api/v1/commands/files/tree",
+    "line": 140,
+    "end": 227,
+    "handler": 140,
+    "handlerEnd": 227,
+    "symbol": "router.get /api/v1/commands/files/tree",
+    "file": "lib/http/routes/commands.ts",
+    "args": [],
+    "mount": 293
+  },
+  {
+    "id": "A-f6e525d2f982",
+    "kind": "GET",
+    "path": "/api/v1/commands/files/read",
+    "line": 233,
+    "end": 258,
+    "handler": 236,
+    "handlerEnd": 257,
+    "symbol": "router.get /api/v1/commands/files/read",
+    "file": "lib/http/routes/commands.ts",
+    "args": [
+      "validateQuery(FileReadQuery)"
+    ],
+    "mount": 293
+  },
+  {
+    "id": "A-4aacdd608ac4",
+    "kind": "POST",
+    "path": "/api/v1/commands/files/save",
+    "line": 264,
+    "end": 308,
+    "handler": 267,
+    "handlerEnd": 307,
+    "symbol": "router.post /api/v1/commands/files/save",
+    "file": "lib/http/routes/commands.ts",
+    "args": [
+      "validate(FileSaveBody)"
+    ],
+    "mount": 293
+  },
+  {
+    "id": "A-a57ec972e1b8",
+    "kind": "GET",
+    "path": "/api/v1/skills",
+    "line": 23,
+    "end": 40,
+    "handler": 23,
+    "handlerEnd": 40,
+    "symbol": "router.get /api/v1/skills",
+    "file": "lib/http/routes/skills.ts",
+    "args": [],
+    "mount": 296
+  },
+  {
+    "id": "A-deebfe3fdbcd",
+    "kind": "GET",
+    "path": "/api/v1/skills/:name",
+    "line": 47,
+    "end": 71,
+    "handler": 47,
+    "handlerEnd": 71,
+    "symbol": "router.get /api/v1/skills/:name",
+    "file": "lib/http/routes/skills.ts",
+    "args": [],
+    "mount": 296
+  },
+  {
+    "id": "A-9217e7b093b0",
+    "kind": "POST",
+    "path": "/api/v1/skills",
+    "line": 78,
+    "end": 111,
+    "handler": 78,
+    "handlerEnd": 111,
+    "symbol": "router.post /api/v1/skills",
+    "file": "lib/http/routes/skills.ts",
+    "args": [
+      "validate(CreateSkillBody)"
+    ],
+    "mount": 296
+  },
+  {
+    "id": "A-5978474b9293",
+    "kind": "PUT",
+    "path": "/api/v1/skills/:name",
+    "line": 117,
+    "end": 147,
+    "handler": 120,
+    "handlerEnd": 146,
+    "symbol": "router.put /api/v1/skills/:name",
+    "file": "lib/http/routes/skills.ts",
+    "args": [
+      "validate(UpdateSkillBody)"
+    ],
+    "mount": 296
+  },
+  {
+    "id": "A-ed207bd3ece7",
+    "kind": "DELETE",
+    "path": "/api/v1/skills/:name",
+    "line": 153,
+    "end": 178,
+    "handler": 153,
+    "handlerEnd": 178,
+    "symbol": "router.delete /api/v1/skills/:name",
+    "file": "lib/http/routes/skills.ts",
+    "args": [],
+    "mount": 296
+  },
+  {
+    "id": "A-c600a0a074ab",
+    "kind": "POST",
+    "path": "/api/v1/candidates/bootstrap-refine",
+    "line": 34,
+    "end": 57,
+    "handler": 37,
+    "handlerEnd": 56,
+    "symbol": "router.post /api/v1/candidates/bootstrap-refine",
+    "file": "lib/http/routes/candidates.ts",
+    "args": [
+      "validate(GenerateRefineBody)"
+    ],
+    "mount": 299
+  },
+  {
+    "id": "A-4aee7e820b56",
+    "kind": "POST",
+    "path": "/api/v1/candidates/refine-preview",
+    "line": 322,
+    "end": 356,
+    "handler": 322,
+    "handlerEnd": 356,
+    "symbol": "router.post /api/v1/candidates/refine-preview",
+    "file": "lib/http/routes/candidates.ts",
+    "args": [
+      "validate(RefinePreviewBody)"
+    ],
+    "mount": 299
+  },
+  {
+    "id": "A-b96baa76a85b",
+    "kind": "POST",
+    "path": "/api/v1/candidates/refine-preview-stream",
+    "line": 372,
+    "end": 505,
+    "handler": 375,
+    "handlerEnd": 504,
+    "symbol": "router.post /api/v1/candidates/refine-preview-stream",
+    "file": "lib/http/routes/candidates.ts",
+    "args": [
+      "validate(RefinePreviewBody)"
+    ],
+    "mount": 299
+  },
+  {
+    "id": "A-9e8578e3b134",
+    "kind": "GET",
+    "path": "/api/v1/candidates/refine-preview/events/:sessionId",
+    "line": 513,
+    "end": 577,
+    "handler": 513,
+    "handlerEnd": 577,
+    "symbol": "router.get /api/v1/candidates/refine-preview/events/:sessionId",
+    "file": "lib/http/routes/candidates.ts",
+    "args": [],
+    "mount": 299
+  },
+  {
+    "id": "A-874478600f9f",
+    "kind": "POST",
+    "path": "/api/v1/candidates/refine-apply",
+    "line": 587,
+    "end": 673,
+    "handler": 590,
+    "handlerEnd": 672,
+    "symbol": "router.post /api/v1/candidates/refine-apply",
+    "file": "lib/http/routes/candidates.ts",
+    "args": [
+      "validate(RefineApplyBody)"
+    ],
+    "mount": 299
+  },
+  {
+    "id": "A-80d2bd7cd92a",
+    "kind": "GET",
+    "path": "/api/v1/modules/targets",
+    "line": 38,
+    "end": 53,
+    "handler": 38,
+    "handlerEnd": 53,
+    "symbol": "router.get /api/v1/modules/targets",
+    "file": "lib/http/routes/modules.ts",
+    "args": [],
+    "mount": 302
+  },
+  {
+    "id": "A-0e616ab8ba0c",
+    "kind": "GET",
+    "path": "/api/v1/modules/dep-graph",
+    "line": 59,
+    "end": 137,
+    "handler": 59,
+    "handlerEnd": 137,
+    "symbol": "router.get /api/v1/modules/dep-graph",
+    "file": "lib/http/routes/modules.ts",
+    "args": [],
+    "mount": 302
+  },
+  {
+    "id": "A-c13e72f9f808",
+    "kind": "GET",
+    "path": "/api/v1/modules/browse-dirs",
+    "line": 143,
+    "end": 163,
+    "handler": 143,
+    "handlerEnd": 163,
+    "symbol": "router.get /api/v1/modules/browse-dirs",
+    "file": "lib/http/routes/modules.ts",
+    "args": [],
+    "mount": 302
+  },
+  {
+    "id": "A-03e2a1f7fb87",
+    "kind": "POST",
+    "path": "/api/v1/modules/scan-folder",
+    "line": 169,
+    "end": 187,
+    "handler": 172,
+    "handlerEnd": 186,
+    "symbol": "router.post /api/v1/modules/scan-folder",
+    "file": "lib/http/routes/modules.ts",
+    "args": [
+      "validate(ScanFolderBody)"
+    ],
+    "mount": 302
+  },
+  {
+    "id": "A-1092524f1e84",
+    "kind": "POST",
+    "path": "/api/v1/modules/scan-folder/stream",
+    "line": 193,
+    "end": 246,
+    "handler": 196,
+    "handlerEnd": 245,
+    "symbol": "router.post /api/v1/modules/scan-folder/stream",
+    "file": "lib/http/routes/modules.ts",
+    "args": [
+      "validate(ScanFolderBody)"
+    ],
+    "mount": 302
+  },
+  {
+    "id": "A-bf3453344bb4",
+    "kind": "POST",
+    "path": "/api/v1/modules/target-files",
+    "line": 252,
+    "end": 286,
+    "handler": 255,
+    "handlerEnd": 285,
+    "symbol": "router.post /api/v1/modules/target-files",
+    "file": "lib/http/routes/modules.ts",
+    "args": [
+      "validate(ScanTargetBody)"
+    ],
+    "mount": 302
+  },
+  {
+    "id": "A-19dafac22f69",
+    "kind": "POST",
+    "path": "/api/v1/modules/scan",
+    "line": 292,
+    "end": 326,
+    "handler": 295,
+    "handlerEnd": 325,
+    "symbol": "router.post /api/v1/modules/scan",
+    "file": "lib/http/routes/modules.ts",
+    "args": [
+      "validate(ScanTargetBody)"
+    ],
+    "mount": 302
+  },
+  {
+    "id": "A-caa5bfcb1098",
+    "kind": "POST",
+    "path": "/api/v1/modules/scan/stream",
+    "line": 334,
+    "end": 395,
+    "handler": 337,
+    "handlerEnd": 394,
+    "symbol": "router.post /api/v1/modules/scan/stream",
+    "file": "lib/http/routes/modules.ts",
+    "args": [
+      "validate(ScanTargetBody)"
+    ],
+    "mount": 302
+  },
+  {
+    "id": "A-1888492f3de2",
+    "kind": "GET",
+    "path": "/api/v1/modules/scan/events/:sessionId",
+    "line": 401,
+    "end": 465,
+    "handler": 401,
+    "handlerEnd": 465,
+    "symbol": "router.get /api/v1/modules/scan/events/:sessionId",
+    "file": "lib/http/routes/modules.ts",
+    "args": [],
+    "mount": 302
+  },
+  {
+    "id": "A-6c4da1f0d7b4",
+    "kind": "POST",
+    "path": "/api/v1/modules/scan-project",
+    "line": 471,
+    "end": 486,
+    "handler": 474,
+    "handlerEnd": 485,
+    "symbol": "router.post /api/v1/modules/scan-project",
+    "file": "lib/http/routes/modules.ts",
+    "args": [
+      "validate(ScanProjectBody)"
+    ],
+    "mount": 302
+  },
+  {
+    "id": "A-44d1733b54ed",
+    "kind": "POST",
+    "path": "/api/v1/modules/update-map",
+    "line": 492,
+    "end": 501,
+    "handler": 492,
+    "handlerEnd": 501,
+    "symbol": "router.post /api/v1/modules/update-map",
+    "file": "lib/http/routes/modules.ts",
+    "args": [],
+    "mount": 302
+  },
+  {
+    "id": "A-30fa915d34a2",
+    "kind": "GET",
+    "path": "/api/v1/modules/project-info",
+    "line": 507,
+    "end": 518,
+    "handler": 507,
+    "handlerEnd": 518,
+    "symbol": "router.get /api/v1/modules/project-info",
+    "file": "lib/http/routes/modules.ts",
+    "args": [],
+    "mount": 302
+  },
+  {
+    "id": "A-bbf603bdd392",
+    "kind": "POST",
+    "path": "/api/v1/modules/bootstrap",
+    "line": 524,
+    "end": 539,
+    "handler": 527,
+    "handlerEnd": 538,
+    "symbol": "router.post /api/v1/modules/bootstrap",
+    "file": "lib/http/routes/modules.ts",
+    "args": [
+      "validate(ModuleGenerateBody)"
+    ],
+    "mount": 302
+  },
+  {
+    "id": "A-3724312533a5",
+    "kind": "GET",
+    "path": "/api/v1/modules/bootstrap/report/latest",
+    "line": 541,
+    "end": 545,
+    "handler": 541,
+    "handlerEnd": 545,
+    "symbol": "router.get /api/v1/modules/bootstrap/report/latest",
+    "file": "lib/http/routes/modules.ts",
+    "args": [],
+    "mount": 302
+  },
+  {
+    "id": "A-b13c7871aa72",
+    "kind": "GET",
+    "path": "/api/v1/modules/bootstrap/reports",
+    "line": 547,
+    "end": 554,
+    "handler": 547,
+    "handlerEnd": 554,
+    "symbol": "router.get /api/v1/modules/bootstrap/reports",
+    "file": "lib/http/routes/modules.ts",
+    "args": [],
+    "mount": 302
+  },
+  {
+    "id": "A-69bfa1dadfec",
+    "kind": "GET",
+    "path": "/api/v1/modules/bootstrap/reports/:sessionId/diff",
+    "line": 556,
+    "end": 572,
+    "handler": 558,
+    "handlerEnd": 571,
+    "symbol": "router.get /api/v1/modules/bootstrap/reports/:sessionId/diff",
+    "file": "lib/http/routes/modules.ts",
+    "args": [],
+    "mount": 302
+  },
+  {
+    "id": "A-db50d3cf6818",
+    "kind": "GET",
+    "path": "/api/v1/modules/bootstrap/reports/:sessionId/artifacts/:artifactId",
+    "line": 574,
+    "end": 595,
+    "handler": 576,
+    "handlerEnd": 594,
+    "symbol": "router.get /api/v1/modules/bootstrap/reports/:sessionId/artifacts/:artifactId",
+    "file": "lib/http/routes/modules.ts",
+    "args": [],
+    "mount": 302
+  },
+  {
+    "id": "A-f1fca58c49d7",
+    "kind": "GET",
+    "path": "/api/v1/modules/bootstrap/reports/:sessionId",
+    "line": 597,
+    "end": 608,
+    "handler": 597,
+    "handlerEnd": 608,
+    "symbol": "router.get /api/v1/modules/bootstrap/reports/:sessionId",
+    "file": "lib/http/routes/modules.ts",
+    "args": [],
+    "mount": 302
+  },
+  {
+    "id": "A-510781f19725",
+    "kind": "GET",
+    "path": "/api/v1/modules/bootstrap/status",
+    "line": 614,
+    "end": 643,
+    "handler": 614,
+    "handlerEnd": 643,
+    "symbol": "router.get /api/v1/modules/bootstrap/status",
+    "file": "lib/http/routes/modules.ts",
+    "args": [],
+    "mount": 302
+  },
+  {
+    "id": "A-b139c945ffa8",
+    "kind": "GET",
+    "path": "/api/v1/modules/test-mode",
+    "line": 649,
+    "end": 653,
+    "handler": 649,
+    "handlerEnd": 653,
+    "symbol": "router.get /api/v1/modules/test-mode",
+    "file": "lib/http/routes/modules.ts",
+    "args": [],
+    "mount": 302
+  },
+  {
+    "id": "A-a61a573dfc59",
+    "kind": "POST",
+    "path": "/api/v1/modules/bootstrap/cancel",
+    "line": 659,
+    "end": 670,
+    "handler": 659,
+    "handlerEnd": 670,
+    "symbol": "router.post /api/v1/modules/bootstrap/cancel",
+    "file": "lib/http/routes/modules.ts",
+    "args": [],
+    "mount": 302
+  },
+  {
+    "id": "A-601e8f0b27e7",
+    "kind": "POST",
+    "path": "/api/v1/modules/rescan",
+    "line": 677,
+    "end": 692,
+    "handler": 680,
+    "handlerEnd": 691,
+    "symbol": "router.post /api/v1/modules/rescan",
+    "file": "lib/http/routes/modules.ts",
+    "args": [
+      "validate(ModuleRescanBody)"
+    ],
+    "mount": 302
+  },
+  {
+    "id": "A-e683d4abf1ff",
+    "kind": "GET",
+    "path": "/api/v1/panorama",
+    "line": 57,
+    "end": 64,
+    "handler": 60,
+    "handlerEnd": 63,
+    "symbol": "router.get /api/v1/panorama",
+    "file": "lib/http/routes/panorama.ts",
+    "args": [
+      "validateQuery(PanoramaQuery)"
+    ],
+    "mount": 305
+  },
+  {
+    "id": "A-a392d6b330fc",
+    "kind": "GET",
+    "path": "/api/v1/panorama/health",
+    "line": 66,
+    "end": 73,
+    "handler": 69,
+    "handlerEnd": 72,
+    "symbol": "router.get /api/v1/panorama/health",
+    "file": "lib/http/routes/panorama.ts",
+    "args": [
+      "validateQuery(PanoramaQuery)"
+    ],
+    "mount": 305
+  },
+  {
+    "id": "A-f5d8fb6028fb",
+    "kind": "GET",
+    "path": "/api/v1/panorama/gaps",
+    "line": 75,
+    "end": 82,
+    "handler": 78,
+    "handlerEnd": 81,
+    "symbol": "router.get /api/v1/panorama/gaps",
+    "file": "lib/http/routes/panorama.ts",
+    "args": [
+      "validateQuery(PanoramaQuery)"
+    ],
+    "mount": 305
+  },
+  {
+    "id": "A-7e0294f64e62",
+    "kind": "GET",
+    "path": "/api/v1/violations",
+    "line": 38,
+    "end": 63,
+    "handler": 38,
+    "handlerEnd": 63,
+    "symbol": "router.get /api/v1/violations",
+    "file": "lib/http/routes/violations.ts",
+    "args": [
+      "validateQuery(ViolationsQuery)"
+    ],
+    "mount": 308
+  },
+  {
+    "id": "A-d2afdb049886",
+    "kind": "GET",
+    "path": "/api/v1/violations/stats",
+    "line": 70,
+    "end": 80,
+    "handler": 70,
+    "handlerEnd": 80,
+    "symbol": "router.get /api/v1/violations/stats",
+    "file": "lib/http/routes/violations.ts",
+    "args": [],
+    "mount": 308
+  },
+  {
+    "id": "A-0501fea869a6",
+    "kind": "POST",
+    "path": "/api/v1/violations/clear",
+    "line": 86,
+    "end": 103,
+    "handler": 86,
+    "handlerEnd": 103,
+    "symbol": "router.post /api/v1/violations/clear",
+    "file": "lib/http/routes/violations.ts",
+    "args": [
+      "validate(ViolationsClearBody)"
+    ],
+    "mount": 308
+  },
+  {
+    "id": "A-4da31582a2b1",
+    "kind": "GET",
+    "path": "/api/v1/knowledge",
+    "line": 92,
+    "end": 142,
+    "handler": 92,
+    "handlerEnd": 142,
+    "symbol": "router.get /api/v1/knowledge",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [],
+    "mount": 311
+  },
+  {
+    "id": "A-d05f268085c7",
+    "kind": "GET",
+    "path": "/api/v1/knowledge/stats",
+    "line": 148,
+    "end": 153,
+    "handler": 148,
+    "handlerEnd": 153,
+    "symbol": "router.get /api/v1/knowledge/stats",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [],
+    "mount": 311
+  },
+  {
+    "id": "A-69a39805c36a",
+    "kind": "GET",
+    "path": "/api/v1/knowledge/lifecycle",
+    "line": 159,
+    "end": 188,
+    "handler": 159,
+    "handlerEnd": 188,
+    "symbol": "router.get /api/v1/knowledge/lifecycle",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [],
+    "mount": 311
+  },
+  {
+    "id": "A-d791d46e94ed",
+    "kind": "GET",
+    "path": "/api/v1/knowledge/staging-review-queue",
+    "line": 197,
+    "end": 217,
+    "handler": 197,
+    "handlerEnd": 217,
+    "symbol": "router.get /api/v1/knowledge/staging-review-queue",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [],
+    "mount": 311
+  },
+  {
+    "id": "A-fb2d2d4c8a80",
+    "kind": "GET",
+    "path": "/api/v1/knowledge/:id/retrieval-readiness",
+    "line": 223,
+    "end": 229,
+    "handler": 223,
+    "handlerEnd": 229,
+    "symbol": "router.get /api/v1/knowledge/:id/retrieval-readiness",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [],
+    "mount": 311
+  },
+  {
+    "id": "A-01ef2dfba6c7",
+    "kind": "POST",
+    "path": "/api/v1/knowledge/quality/refresh-all",
+    "line": 235,
+    "end": 254,
+    "handler": 235,
+    "handlerEnd": 254,
+    "symbol": "router.post /api/v1/knowledge/quality/refresh-all",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [],
+    "mount": 311
+  },
+  {
+    "id": "A-0f621f867f91",
+    "kind": "GET",
+    "path": "/api/v1/knowledge/:id",
+    "line": 260,
+    "end": 269,
+    "handler": 260,
+    "handlerEnd": 269,
+    "symbol": "router.get /api/v1/knowledge/:id",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [],
+    "mount": 311
+  },
+  {
+    "id": "A-c0fc59f59211",
+    "kind": "POST",
+    "path": "/api/v1/knowledge",
+    "line": 278,
+    "end": 288,
+    "handler": 278,
+    "handlerEnd": 288,
+    "symbol": "router.post /api/v1/knowledge",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [],
+    "mount": 311
+  },
+  {
+    "id": "A-290bfdaeb93c",
+    "kind": "PATCH",
+    "path": "/api/v1/knowledge/:id",
+    "line": 294,
+    "end": 306,
+    "handler": 294,
+    "handlerEnd": 306,
+    "symbol": "router.patch /api/v1/knowledge/:id",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [
+      "validate(UpdateKnowledgeBody)"
+    ],
+    "mount": 311
+  },
+  {
+    "id": "A-2ac266cc34d5",
+    "kind": "DELETE",
+    "path": "/api/v1/knowledge/:id",
+    "line": 312,
+    "end": 323,
+    "handler": 312,
+    "handlerEnd": 323,
+    "symbol": "router.delete /api/v1/knowledge/:id",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [],
+    "mount": 311
+  },
+  {
+    "id": "A-1ada68fb971d",
+    "kind": "PATCH",
+    "path": "/api/v1/knowledge/:id/publish",
+    "line": 331,
+    "end": 358,
+    "handler": 331,
+    "handlerEnd": 358,
+    "symbol": "router.patch /api/v1/knowledge/:id/publish",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [],
+    "mount": 311
+  },
+  {
+    "id": "A-61777498721a",
+    "kind": "PATCH",
+    "path": "/api/v1/knowledge/:id/deprecate",
+    "line": 364,
+    "end": 382,
+    "handler": 367,
+    "handlerEnd": 381,
+    "symbol": "router.patch /api/v1/knowledge/:id/deprecate",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [
+      "validate(DeprecateKnowledgeBody)"
+    ],
+    "mount": 311
+  },
+  {
+    "id": "A-f320709e48e4",
+    "kind": "PATCH",
+    "path": "/api/v1/knowledge/:id/reactivate",
+    "line": 388,
+    "end": 400,
+    "handler": 388,
+    "handlerEnd": 400,
+    "symbol": "router.patch /api/v1/knowledge/:id/reactivate",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [],
+    "mount": 311
+  },
+  {
+    "id": "A-facf0000cbcf",
+    "kind": "PATCH",
+    "path": "/api/v1/knowledge/:id/stage",
+    "line": 406,
+    "end": 418,
+    "handler": 406,
+    "handlerEnd": 418,
+    "symbol": "router.patch /api/v1/knowledge/:id/stage",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [],
+    "mount": 311
+  },
+  {
+    "id": "A-bbadac7f0dc3",
+    "kind": "PATCH",
+    "path": "/api/v1/knowledge/:id/evolve",
+    "line": 424,
+    "end": 436,
+    "handler": 424,
+    "handlerEnd": 436,
+    "symbol": "router.patch /api/v1/knowledge/:id/evolve",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [],
+    "mount": 311
+  },
+  {
+    "id": "A-3288317c0c57",
+    "kind": "PATCH",
+    "path": "/api/v1/knowledge/:id/decay",
+    "line": 442,
+    "end": 454,
+    "handler": 442,
+    "handlerEnd": 454,
+    "symbol": "router.patch /api/v1/knowledge/:id/decay",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [],
+    "mount": 311
+  },
+  {
+    "id": "A-b8781919e923",
+    "kind": "PATCH",
+    "path": "/api/v1/knowledge/:id/restore",
+    "line": 460,
+    "end": 472,
+    "handler": 460,
+    "handlerEnd": 472,
+    "symbol": "router.patch /api/v1/knowledge/:id/restore",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [],
+    "mount": 311
+  },
+  {
+    "id": "A-309cbd10765e",
+    "kind": "POST",
+    "path": "/api/v1/knowledge/batch-publish",
+    "line": 481,
+    "end": 529,
+    "handler": 481,
+    "handlerEnd": 529,
+    "symbol": "router.post /api/v1/knowledge/batch-publish",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [
+      "validate(BatchPublishBody)"
+    ],
+    "mount": 311
+  },
+  {
+    "id": "A-f68abacefef9",
+    "kind": "POST",
+    "path": "/api/v1/knowledge/batch-delete",
+    "line": 535,
+    "end": 563,
+    "handler": 535,
+    "handlerEnd": 563,
+    "symbol": "router.post /api/v1/knowledge/batch-delete",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [
+      "validate(BatchDeleteBody)"
+    ],
+    "mount": 311
+  },
+  {
+    "id": "A-4ad739c558d2",
+    "kind": "POST",
+    "path": "/api/v1/knowledge/batch-deprecate",
+    "line": 569,
+    "end": 613,
+    "handler": 572,
+    "handlerEnd": 612,
+    "symbol": "router.post /api/v1/knowledge/batch-deprecate",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [
+      "validate(BatchDeprecateBody)"
+    ],
+    "mount": 311
+  },
+  {
+    "id": "A-ea38ed52a80b",
+    "kind": "POST",
+    "path": "/api/v1/knowledge/:id/usage",
+    "line": 621,
+    "end": 631,
+    "handler": 621,
+    "handlerEnd": 631,
+    "symbol": "router.post /api/v1/knowledge/:id/usage",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [
+      "validate(KnowledgeUsageBody)"
+    ],
+    "mount": 311
+  },
+  {
+    "id": "A-9915dc1d4143",
+    "kind": "POST",
+    "path": "/api/v1/knowledge/:id/staging-review",
+    "line": 639,
+    "end": 673,
+    "handler": 639,
+    "handlerEnd": 673,
+    "symbol": "router.post /api/v1/knowledge/:id/staging-review",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [],
+    "mount": 311
+  },
+  {
+    "id": "A-19bf896135a5",
+    "kind": "PATCH",
+    "path": "/api/v1/knowledge/:id/quality",
+    "line": 679,
+    "end": 688,
+    "handler": 679,
+    "handlerEnd": 688,
+    "symbol": "router.patch /api/v1/knowledge/:id/quality",
+    "file": "lib/http/routes/knowledge.ts",
+    "args": [],
+    "mount": 311
+  },
+  {
+    "id": "A-9e505f4e014a",
+    "kind": "POST",
+    "path": "/api/v1/recipes/discover-relations",
+    "line": 82,
+    "end": 363,
+    "handler": 85,
+    "handlerEnd": 362,
+    "symbol": "router.post /api/v1/recipes/discover-relations",
+    "file": "lib/http/routes/recipes.ts",
+    "args": [
+      "validate(DiscoverRelationsBody)"
+    ],
+    "mount": 314
+  },
+  {
+    "id": "A-18875302a3d1",
+    "kind": "GET",
+    "path": "/api/v1/recipes/discover-relations/status",
+    "line": 369,
+    "end": 378,
+    "handler": 369,
+    "handlerEnd": 378,
+    "symbol": "router.get /api/v1/recipes/discover-relations/status",
+    "file": "lib/http/routes/recipes.ts",
+    "args": [],
+    "mount": 314
+  },
+  {
+    "id": "A-8c940fc00d36",
+    "kind": "POST",
+    "path": "/api/v1/wiki/generate",
+    "line": 156,
+    "end": 220,
+    "handler": 159,
+    "handlerEnd": 219,
+    "symbol": "router.post /api/v1/wiki/generate",
+    "file": "lib/http/routes/wiki.ts",
+    "args": [
+      "validate(EmptyWriteBody)"
+    ],
+    "mount": 317
+  },
+  {
+    "id": "A-e4911ee2e2d8",
+    "kind": "POST",
+    "path": "/api/v1/wiki/update",
+    "line": 224,
+    "end": 266,
+    "handler": 227,
+    "handlerEnd": 265,
+    "symbol": "router.post /api/v1/wiki/update",
+    "file": "lib/http/routes/wiki.ts",
+    "args": [
+      "validate(EmptyWriteBody)"
+    ],
+    "mount": 317
+  },
+  {
+    "id": "A-8658b4ede2db",
+    "kind": "POST",
+    "path": "/api/v1/wiki/abort",
+    "line": 270,
+    "end": 285,
+    "handler": 273,
+    "handlerEnd": 284,
+    "symbol": "router.post /api/v1/wiki/abort",
+    "file": "lib/http/routes/wiki.ts",
+    "args": [
+      "validate(EmptyWriteBody)"
+    ],
+    "mount": 317
+  },
+  {
+    "id": "A-ad81c927126a",
+    "kind": "GET",
+    "path": "/api/v1/wiki/status",
+    "line": 290,
+    "end": 312,
+    "handler": 290,
+    "handlerEnd": 312,
+    "symbol": "router.get /api/v1/wiki/status",
+    "file": "lib/http/routes/wiki.ts",
+    "args": [],
+    "mount": 317
+  },
+  {
+    "id": "A-a0d2bb5d5492",
+    "kind": "GET",
+    "path": "/api/v1/wiki/files",
+    "line": 317,
+    "end": 355,
+    "handler": 317,
+    "handlerEnd": 355,
+    "symbol": "router.get /api/v1/wiki/files",
+    "file": "lib/http/routes/wiki.ts",
+    "args": [],
+    "mount": 317
+  },
+  {
+    "id": "A-7d85e06d924d",
+    "kind": "GET",
+    "path": "/api/v1/wiki/file/{*path}",
+    "line": 359,
+    "end": 396,
+    "handler": 362,
+    "handlerEnd": 395,
+    "symbol": "router.get /api/v1/wiki/file/{*path}",
+    "file": "lib/http/routes/wiki.ts",
+    "args": [
+      "validateParams(WikiFileParams)"
+    ],
+    "mount": 317
+  },
+  {
+    "id": "A-7f1b2ec71098",
+    "kind": "POST",
+    "path": "/api/v1/governance/cycle",
+    "line": 25,
+    "end": 33,
+    "handler": 25,
+    "handlerEnd": 33,
+    "symbol": "router.post /api/v1/governance/cycle",
+    "file": "lib/http/routes/governance.ts",
+    "args": [],
+    "mount": 320
+  },
+  {
+    "id": "A-020f440457f0",
+    "kind": "GET",
+    "path": "/api/v1/governance/decay",
+    "line": 40,
+    "end": 61,
+    "handler": 40,
+    "handlerEnd": 61,
+    "symbol": "router.get /api/v1/governance/decay",
+    "file": "lib/http/routes/governance.ts",
+    "args": [],
+    "mount": 320
+  },
+  {
+    "id": "A-535f7a1a9d11",
+    "kind": "POST",
+    "path": "/api/v1/governance/staging-check",
+    "line": 68,
+    "end": 92,
+    "handler": 68,
+    "handlerEnd": 92,
+    "symbol": "router.post /api/v1/governance/staging-check",
+    "file": "lib/http/routes/governance.ts",
+    "args": [],
+    "mount": 320
+  },
+  {
+    "id": "A-b3f5d002aaa0",
+    "kind": "GET",
+    "path": "/api/v1/governance/staging",
+    "line": 99,
+    "end": 122,
+    "handler": 99,
+    "handlerEnd": 122,
+    "symbol": "router.get /api/v1/governance/staging",
+    "file": "lib/http/routes/governance.ts",
+    "args": [],
+    "mount": 320
+  },
+  {
+    "id": "A-5e1403a03f6c",
+    "kind": "GET",
+    "path": "/api/v1/governance/enhancements",
+    "line": 129,
+    "end": 152,
+    "handler": 129,
+    "handlerEnd": 152,
+    "symbol": "router.get /api/v1/governance/enhancements",
+    "file": "lib/http/routes/governance.ts",
+    "args": [],
+    "mount": 320
+  },
+  {
+    "id": "A-96a6672e8cb3",
+    "kind": "GET",
+    "path": "/api/v1/evolution/proposals",
+    "line": 60,
+    "end": 91,
+    "handler": 60,
+    "handlerEnd": 91,
+    "symbol": "router.get /api/v1/evolution/proposals",
+    "file": "lib/http/routes/evolution.ts",
+    "args": [
+      "validateQuery(EvolutionListQuery)"
+    ],
+    "mount": 323
+  },
+  {
+    "id": "A-7b23e74f3f27",
+    "kind": "GET",
+    "path": "/api/v1/evolution/proposals/stats",
+    "line": 95,
+    "end": 113,
+    "handler": 95,
+    "handlerEnd": 113,
+    "symbol": "router.get /api/v1/evolution/proposals/stats",
+    "file": "lib/http/routes/evolution.ts",
+    "args": [],
+    "mount": 323
+  },
+  {
+    "id": "A-39d18b67191b",
+    "kind": "POST",
+    "path": "/api/v1/evolution/proposals/:id/execute",
+    "line": 116,
+    "end": 147,
+    "handler": 119,
+    "handlerEnd": 146,
+    "symbol": "router.post /api/v1/evolution/proposals/:id/execute",
+    "file": "lib/http/routes/evolution.ts",
+    "args": [
+      "validateParams(EvolutionIdParams)"
+    ],
+    "mount": 323
+  },
+  {
+    "id": "A-db49d7e3136e",
+    "kind": "POST",
+    "path": "/api/v1/evolution/proposals/:id/observe",
+    "line": 150,
+    "end": 178,
+    "handler": 153,
+    "handlerEnd": 177,
+    "symbol": "router.post /api/v1/evolution/proposals/:id/observe",
+    "file": "lib/http/routes/evolution.ts",
+    "args": [
+      "validateParams(EvolutionIdParams)"
+    ],
+    "mount": 323
+  },
+  {
+    "id": "A-77e3e278f528",
+    "kind": "POST",
+    "path": "/api/v1/evolution/proposals/:id/reject",
+    "line": 181,
+    "end": 211,
+    "handler": 185,
+    "handlerEnd": 210,
+    "symbol": "router.post /api/v1/evolution/proposals/:id/reject",
+    "file": "lib/http/routes/evolution.ts",
+    "args": [
+      "validateParams(EvolutionIdParams)",
+      "validate(ProposalRejectBody)"
+    ],
+    "mount": 323
+  },
+  {
+    "id": "A-5162045d39fb",
+    "kind": "GET",
+    "path": "/api/v1/evolution/warnings",
+    "line": 218,
+    "end": 247,
+    "handler": 218,
+    "handlerEnd": 247,
+    "symbol": "router.get /api/v1/evolution/warnings",
+    "file": "lib/http/routes/evolution.ts",
+    "args": [
+      "validateQuery(EvolutionListQuery)"
+    ],
+    "mount": 323
+  },
+  {
+    "id": "A-f3996d8edbb1",
+    "kind": "GET",
+    "path": "/api/v1/evolution/warnings/stats",
+    "line": 251,
+    "end": 265,
+    "handler": 251,
+    "handlerEnd": 265,
+    "symbol": "router.get /api/v1/evolution/warnings/stats",
+    "file": "lib/http/routes/evolution.ts",
+    "args": [],
+    "mount": 323
+  },
+  {
+    "id": "A-7de85895634d",
+    "kind": "POST",
+    "path": "/api/v1/evolution/warnings/:id/resolve",
+    "line": 268,
+    "end": 298,
+    "handler": 272,
+    "handlerEnd": 297,
+    "symbol": "router.post /api/v1/evolution/warnings/:id/resolve",
+    "file": "lib/http/routes/evolution.ts",
+    "args": [
+      "validateParams(EvolutionIdParams)",
+      "validate(WarningResolveBody)"
+    ],
+    "mount": 323
+  },
+  {
+    "id": "A-96d519370e41",
+    "kind": "POST",
+    "path": "/api/v1/evolution/warnings/:id/dismiss",
+    "line": 301,
+    "end": 331,
+    "handler": 305,
+    "handlerEnd": 330,
+    "symbol": "router.post /api/v1/evolution/warnings/:id/dismiss",
+    "file": "lib/http/routes/evolution.ts",
+    "args": [
+      "validateParams(EvolutionIdParams)",
+      "validate(WarningDismissBody)"
+    ],
+    "mount": 323
+  },
+  {
+    "id": "A-5e40be3ad109",
+    "kind": "POST",
+    "path": "/api/v1/file-changes",
+    "line": 56,
+    "end": 170,
+    "handler": 56,
+    "handlerEnd": 170,
+    "symbol": "router.post /api/v1/file-changes",
+    "file": "lib/http/routes/file-changes.ts",
+    "args": [
+      "validate(FileChangesBody)"
+    ],
+    "mount": 326
+  },
+  {
+    "id": "A-e5b31a8201eb",
+    "kind": "GET",
+    "path": "/api/v1/signals/trace",
+    "line": 59,
+    "end": 98,
+    "handler": 62,
+    "handlerEnd": 97,
+    "symbol": "router.get /api/v1/signals/trace",
+    "file": "lib/http/routes/signals.ts",
+    "args": [
+      "validateQuery(SignalTraceQuery)"
+    ],
+    "mount": 329
+  },
+  {
+    "id": "A-c9676bc85ffc",
+    "kind": "GET",
+    "path": "/api/v1/signals/stats",
+    "line": 104,
+    "end": 133,
+    "handler": 107,
+    "handlerEnd": 132,
+    "symbol": "router.get /api/v1/signals/stats",
+    "file": "lib/http/routes/signals.ts",
+    "args": [
+      "validateQuery(SignalStatsQuery)"
+    ],
+    "mount": 329
+  },
+  {
+    "id": "A-19b9b670de88",
+    "kind": "GET",
+    "path": "/api/v1/signals/reports",
+    "line": 139,
+    "end": 177,
+    "handler": 142,
+    "handlerEnd": 176,
+    "symbol": "router.get /api/v1/signals/reports",
+    "file": "lib/http/routes/signals.ts",
+    "args": [
+      "validateQuery(SignalReportsQuery)"
+    ],
+    "mount": 329
+  },
+  {
+    "id": "A-7241f0bc106b",
+    "kind": "GET",
+    "path": "/api/v1/audit",
+    "line": 39,
+    "end": 70,
+    "handler": 39,
+    "handlerEnd": 70,
+    "symbol": "router.get /api/v1/audit",
+    "file": "lib/http/routes/audit.ts",
+    "args": [
+      "validateQuery(AuditQuery)"
+    ],
+    "mount": 332
+  },
+  {
+    "id": "A-3a15bd582a45",
+    "kind": "GET",
+    "path": "/api/v1/logs",
+    "line": 60,
+    "end": 158,
+    "handler": 60,
+    "handlerEnd": 158,
+    "symbol": "router.get /api/v1/logs",
+    "file": "lib/http/routes/logs.ts",
+    "args": [
+      "validateQuery(LogsQuery)"
+    ],
+    "mount": 335
+  }
+]

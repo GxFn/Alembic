@@ -1,0 +1,34 @@
+{
+  "name": "alembic-architecture-atlas",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=26.13.1"
+  },
+  "scripts": {
+    "dev": "npm run build && node scripts/serve.mjs",
+    "typecheck": "tsc --noEmit",
+    "check:structure": "node scripts/atlas.mjs structure",
+    "check:current": "node scripts/atlas.mjs current",
+    "check:diagrams": "node scripts/atlas.mjs diagrams",
+    "build": "node scripts/atlas.mjs build",
+    "check:browser": "node scripts/browser.mjs",
+    "check": "npm run typecheck && npm run check:style && npm run check:semantics && npm run check:structure && npm run check:current && npm run build && npm run check:browser && npm run check:diagrams",
+    "check:style": "biome lint src scripts && biome format src scripts static",
+    "refresh:ledger": "node scripts/atlas.mjs ledger",
+    "check:semantics": "node --test scripts/semantics.test.mjs"
+  },
+  "dependencies": {
+    "@types/node": "24.10.0",
+    "elkjs": "0.10.0",
+    "esbuild": "0.25.12",
+    "lucide": "0.468.0",
+    "marked": "16.4.2",
+    "playwright-core": "1.56.1",
+    "typescript": "5.9.3"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.6"
+  }
+}

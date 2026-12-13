@@ -1,0 +1,434 @@
+{
+  "id": "05",
+  "viewType": "数据流",
+  "subject": "从当前目录到知识库，中间经过哪一次范围判断？",
+  "nodes": [
+    {
+      "name": "当前目录",
+      "evidence": "E-05-01",
+      "ref": {
+        "path": "lib/project-scope/ProjectScopeRegistry.ts",
+        "line": 160,
+        "end": 188,
+        "symbol": {
+          "name": "resolveFolder",
+          "line": 160,
+          "kind": "MethodDeclaration"
+        }
+      }
+    },
+    {
+      "name": "范围解析",
+      "evidence": "E-05-01",
+      "ref": {
+        "path": "lib/project-scope/ProjectScopeRegistry.ts",
+        "line": 160,
+        "end": 188,
+        "symbol": {
+          "name": "resolveFolder",
+          "line": 160,
+          "kind": "MethodDeclaration"
+        }
+      }
+    },
+    {
+      "name": "单目录登记",
+      "evidence": "E-05-02",
+      "ref": {
+        "path": "lib/cli/SetupService.ts",
+        "line": 131,
+        "end": 161,
+        "symbol": {
+          "name": "projectScopeResolver",
+          "line": 131,
+          "kind": "VariableDeclaration"
+        }
+      }
+    },
+    {
+      "name": "数据根",
+      "evidence": "E-05-03",
+      "ref": {
+        "path": "lib/cli/SetupService.ts",
+        "line": 163,
+        "end": 181,
+        "symbol": {
+          "name": "entry",
+          "line": 163,
+          "kind": "VariableDeclaration"
+        }
+      }
+    },
+    {
+      "name": "写入范围",
+      "evidence": "E-05-04",
+      "ref": {
+        "path": "lib/Bootstrap.ts",
+        "line": 265,
+        "end": 276,
+        "symbol": {
+          "name": "initializeWorkspaceResolver",
+          "line": 265,
+          "kind": "MethodDeclaration"
+        }
+      }
+    },
+    {
+      "name": "拒绝初始化",
+      "evidence": "E-05-06",
+      "ref": {
+        "path": "lib/cli/SetupService.ts",
+        "line": 801,
+        "end": 835,
+        "symbol": {
+          "name": "assertNativeScopeBeforeMultiRepoInit",
+          "line": 801,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "索引根",
+      "evidence": "E-05-07",
+      "ref": {
+        "path": "lib/injection/modules/AgentModule.ts",
+        "line": 42,
+        "end": 48,
+        "symbol": {
+          "name": "register",
+          "line": 30,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-05-01",
+      "from": "当前目录",
+      "to": "范围解析",
+      "label": "成员或控制根",
+      "desc": "解析器先查成员目录，查不到再查控制根。控制根也能定位一个范围，但不必属于源码成员。",
+      "refs": [
+        {
+          "path": "lib/project-scope/ProjectScopeRegistry.ts",
+          "line": 160,
+          "end": 188,
+          "symbol": {
+            "name": "resolveFolder",
+            "line": 160,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/project-scope/ProjectScopeRegistry.ts",
+          "line": 277,
+          "end": 280,
+          "symbol": {
+            "name": "resolveAlembicWorkspace",
+            "line": 277,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectScopeRegistry.test.ts",
+        "line": 106,
+        "end": 106,
+        "owner": "test persists ghost-only ProjectScope folders and resolves each f",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "在已登记两个成员的夹具中，控制根能找到范围，但成员匹配标志为 false。"
+    },
+    {
+      "id": "E-05-02",
+      "from": "范围解析",
+      "to": "单目录登记",
+      "label": "未命中范围",
+      "desc": "先检查是否是缺少范围的多仓目录。单目录模式按显式值、已有记录和普通默认值的顺序选择。",
+      "refs": [
+        {
+          "path": "lib/cli/SetupService.ts",
+          "line": 131,
+          "end": 161,
+          "symbol": {
+            "name": "projectScopeResolver",
+            "line": 131,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/SetupService.test.ts",
+        "line": 84,
+        "end": 84,
+        "owner": "test ordinary setup attaches a plugin-first ghost registry entry",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "已有 Ghost 登记时，不带模式参数的 setup 构造结果仍为 Ghost。"
+    },
+    {
+      "id": "E-05-03",
+      "from": "单目录登记",
+      "to": "数据根",
+      "label": "计算运行路径",
+      "desc": "显式模式调用 setWorkspaceMode，其余情况沿用或创建项目登记。工作空间解析器提供数据库、正文、候选和运行目录。",
+      "refs": [
+        {
+          "path": "lib/cli/SetupService.ts",
+          "line": 163,
+          "end": 181,
+          "symbol": {
+            "name": "entry",
+            "line": 163,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/SetupService.test.ts",
+        "line": 171,
+        "end": 171,
+        "owner": "test explicit ghost setup switches mode through the registry cont",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "测试从已登记的普通项目显式切到 Ghost，按原项目标识定位外部数据根。"
+    },
+    {
+      "id": "E-05-04",
+      "from": "数据根",
+      "to": "写入范围",
+      "label": "允许外置路径",
+      "desc": "AppRuntime 读取已配置的项目根。工作空间属于 Ghost 时，额外允许数据根路径。",
+      "refs": [
+        {
+          "path": "lib/Bootstrap.ts",
+          "line": 265,
+          "end": 276,
+          "symbol": {
+            "name": "initializeWorkspaceResolver",
+            "line": 265,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/SetupService.test.ts",
+        "line": 96,
+        "end": 96,
+        "owner": "test ordinary setup attaches a plugin-first ghost registry entry",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "夹具只确认项目内没有创建运行配置，未直接检查路径守卫的许可集合。"
+    },
+    {
+      "id": "E-05-05",
+      "from": "范围解析",
+      "to": "数据根",
+      "label": "已登记多目录",
+      "desc": "命中已有项目范围时直接取共享的路径，构造函数在单目录模式选择之前返回。",
+      "refs": [
+        {
+          "path": "lib/project-scope/ProjectScopeRegistry.ts",
+          "line": 178,
+          "end": 188,
+          "symbol": {
+            "name": "resolveWorkspace",
+            "line": 178,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/cli/SetupService.ts",
+          "line": 131,
+          "end": 143,
+          "symbol": {
+            "name": "projectScopeResolver",
+            "line": 131,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/project-scope/ProjectScopeRegistry.ts",
+          "line": 217,
+          "end": 234,
+          "symbol": {
+            "name": "controlRoot",
+            "line": 217,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/SetupService.test.ts",
+        "line": 204,
+        "end": 204,
+        "owner": "test native ProjectScope init is idempotent and does not create p",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "用成员目录构造初始化服务，得到控制范围下相同的运行路径。"
+    },
+    {
+      "id": "E-05-06",
+      "from": "范围解析",
+      "to": "拒绝初始化",
+      "label": "多仓未登记",
+      "desc": "多仓特征成立且无原生范围时，中止 setup，不把父目录当作单项目登记。",
+      "refs": [
+        {
+          "path": "lib/cli/SetupService.ts",
+          "line": 145,
+          "end": 150,
+          "symbol": {
+            "name": "SetupService",
+            "line": 83,
+            "kind": "ClassDeclaration"
+          }
+        },
+        {
+          "path": "lib/cli/SetupService.ts",
+          "line": 801,
+          "end": 835,
+          "symbol": {
+            "name": "assertNativeScopeBeforeMultiRepoInit",
+            "line": 801,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/SetupService.test.ts",
+        "line": 215,
+        "end": 217,
+        "owner": "test fresh multi-repo checkout without native scope refuses befor",
+        "matcher": "toThrow"
+      },
+      "coverage": "直接覆盖",
+      "reason": "包含两个仓库的夹具触发缺范围异常。紧邻断言检查没有 projects.json。"
+    },
+    {
+      "id": "E-05-07",
+      "from": "范围解析",
+      "to": "索引根",
+      "label": "有控制根时优先",
+      "desc": "源码索引用控制根统一相对位置，文件成员来自范围描述。存储位置另用 dataRoot。",
+      "refs": [
+        {
+          "path": "lib/project-scope/ProjectScopeAnalysis.ts",
+          "line": 104,
+          "end": 120,
+          "symbol": {
+            "name": "resolveProjectScopeAnalysisContext",
+            "line": 104,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/project-scope/ProjectScopeAnalysis.ts",
+          "line": 130,
+          "end": 140,
+          "symbol": {
+            "name": "resolveSourceIndexOptions",
+            "line": 130,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/injection/modules/AgentModule.ts",
+          "line": 42,
+          "end": 48,
+          "symbol": {
+            "name": "register",
+            "line": 30,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectScopeRegistry.test.ts",
+        "line": 87,
+        "end": 87,
+        "owner": "test persists ghost-only ProjectScope folders and resolves each f",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "直接证明控制根不在成员清单，具体索引参数仍以生产代码为准。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "ghost",
+      "question": "省略存储模式会怎样？",
+      "options": [
+        {
+          "name": "首次单目录登记",
+          "facts": "未命中多目录范围，也没有原登记",
+          "answer": "普通模式是缺省值，先检查该项目是否允许本地写入。",
+          "evidence": "E-05-02",
+          "trace": [
+            "E-05-01",
+            "E-05-02"
+          ],
+          "focus": 0,
+          "label": "缺省普通模式",
+          "coverage": "仅源码",
+          "reason": "新建单目录时的缺省值由 existingEntry?.ghost ?? false 确定。已有项目的断言不能代替首次登记。",
+          "test": null
+        },
+        {
+          "name": "已有 Ghost",
+          "facts": "先前按 Ghost 模式登记",
+          "answer": "继承已有模式，按登记位置寻找数据。",
+          "evidence": "E-05-02",
+          "trace": [
+            "E-05-01",
+            "E-05-02"
+          ],
+          "focus": 0,
+          "label": "继承原模式"
+        },
+        {
+          "name": "命中多目录范围",
+          "facts": "构造器首先取到范围解析器",
+          "answer": "直接使用范围的数据根，不为成员逐个创建登记。",
+          "evidence": "E-05-05",
+          "trace": [
+            "E-05-01",
+            "E-05-05"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "多仓没有范围",
+          "facts": "通过了多仓特征判断，尚未登记成员",
+          "answer": "拒绝按单项目初始化。应先明确哪些目录属于该范围。",
+          "evidence": "E-05-06",
+          "trace": [
+            "E-05-01",
+            "E-05-06"
+          ],
+          "focus": 0
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "config/default.json",
+    "lib/project-scope/ProjectScopeRegistry.ts"
+  ],
+  "selected": [
+    "bin/cli.ts",
+    "lib/cli/SetupService.ts",
+    "lib/project-scope/ProjectScopeRegistry.ts",
+    "lib/Bootstrap.ts",
+    "@alembic/core/workspace",
+    "lib/project-scope/ProjectScopeAnalysis.ts"
+  ],
+  "fileRouting": "shared-trunks",
+  "reading": "先看目录是否已登记到一个范围，再读单目录的模式选择。不同成员可以指向同一个数据根。"
+}

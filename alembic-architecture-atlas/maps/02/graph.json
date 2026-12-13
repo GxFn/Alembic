@@ -1,0 +1,617 @@
+{
+  "id": "02",
+  "viewType": "运行时序",
+  "subject": "普通 CLI 首扫如何进入全量工作流？",
+  "nodes": [
+    {
+      "name": "命令行",
+      "evidence": "E-02-01",
+      "ref": {
+        "path": "bin/cli.ts",
+        "line": 745,
+        "end": 752,
+        "symbol": {
+          "name": "action",
+          "line": 745,
+          "kind": "引用"
+        }
+      }
+    },
+    {
+      "name": "启动运行时",
+      "evidence": "E-02-01",
+      "ref": {
+        "path": "lib/Bootstrap.ts",
+        "line": 79,
+        "end": 90,
+        "symbol": {
+          "name": "configurePathGuard",
+          "line": 79,
+          "kind": "MethodDeclaration"
+        }
+      }
+    },
+    {
+      "name": "服务容器",
+      "evidence": "E-02-03",
+      "ref": {
+        "path": "lib/injection/ServiceContainer.ts",
+        "line": 72,
+        "end": 91,
+        "symbol": {
+          "name": "initialize",
+          "line": 72,
+          "kind": "MethodDeclaration"
+        }
+      }
+    },
+    {
+      "name": "生成工作流",
+      "evidence": "E-02-05",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/GenerateWorkflow.ts",
+        "line": 64,
+        "end": 77,
+        "symbol": {
+          "name": "runGenerateWorkflow",
+          "line": 64,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "首扫实现",
+      "evidence": "E-02-06",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+        "line": 400,
+        "end": 400,
+        "symbol": {
+          "name": "registerGenerateWorkflowImplementation",
+          "line": 400,
+          "kind": "引用"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-02-01",
+      "from": "命令行",
+      "to": "启动运行时",
+      "label": "解析项目根",
+      "desc": "从目录选项得到 projectRoot，进入初始化函数，再为目标根配置路径守卫。",
+      "refs": [
+        {
+          "path": "bin/cli.ts",
+          "line": 745,
+          "end": 752,
+          "symbol": {
+            "name": "action",
+            "line": 745,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "bin/cli.ts",
+          "line": 2169,
+          "end": 2181,
+          "symbol": {
+            "name": "initContainer",
+            "line": 2169,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/Bootstrap.ts",
+          "line": 79,
+          "end": 90,
+          "symbol": {
+            "name": "configurePathGuard",
+            "line": 79,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/GenerateLifecycle.test.ts",
+        "line": 97,
+        "end": 99,
+        "owner": "test should configure PathGuard with project root",
+        "matcher": "toThrow"
+      },
+      "coverage": "间接覆盖",
+      "reason": "测试检查路径配置调用不抛错，未断言 CLI 解析出的根或当前目录。"
+    },
+    {
+      "id": "E-02-02",
+      "from": "启动运行时",
+      "to": "命令行",
+      "label": "交回基础组件",
+      "desc": "先等待初始化完成。这里拿到运行时实例，后续从中取数据库和网关。",
+      "refs": [
+        {
+          "path": "lib/Bootstrap.ts",
+          "line": 123,
+          "end": 148,
+          "symbol": {
+            "name": "initialize",
+            "line": 94,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "bin/cli.ts",
+          "line": 2156,
+          "end": 2161,
+          "symbol": {
+            "name": "initBootstrap",
+            "line": 2156,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/GenerateLifecycle.test.ts",
+        "line": 33,
+        "end": 33,
+        "owner": "test should initialize all components",
+        "matcher": "toBeDefined"
+      },
+      "coverage": "间接覆盖",
+      "reason": "断言初始化后的网关存在，没有从 CLI 发起请求。"
+    },
+    {
+      "id": "E-02-03",
+      "from": "命令行",
+      "to": "服务容器",
+      "label": "注入并注册",
+      "desc": "把项目根、解析器和已打开的数据库传给服务容器。若根冲突，容器在注册新服务前抛错。",
+      "refs": [
+        {
+          "path": "bin/cli.ts",
+          "line": 2182,
+          "end": 2194,
+          "symbol": {
+            "name": "initContainer",
+            "line": 2169,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/injection/ServiceContainer.ts",
+          "line": 72,
+          "end": 91,
+          "symbol": {
+            "name": "initialize",
+            "line": 72,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/ServiceContainer.test.ts",
+        "line": 93,
+        "end": 93,
+        "owner": "test should resolve database",
+        "matcher": "toBeDefined"
+      },
+      "coverage": "间接覆盖",
+      "reason": "断言数据库服务可解析，未覆盖命令行传参。"
+    },
+    {
+      "id": "E-02-04",
+      "from": "服务容器",
+      "to": "命令行",
+      "label": "初始化返回",
+      "desc": "initContainer 等容器注册完成后把实例交回，命令再按名获取日志器。该函数没有把任务交给 daemon。",
+      "refs": [
+        {
+          "path": "lib/injection/ServiceContainer.ts",
+          "line": 130,
+          "end": 158,
+          "symbol": {
+            "name": "initialize",
+            "line": 72,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "bin/cli.ts",
+          "line": 2182,
+          "end": 2195,
+          "symbol": {
+            "name": "initContainer",
+            "line": 2169,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "bin/cli.ts",
+          "line": 758,
+          "end": 765,
+          "symbol": {
+            "name": "runGenerateWorkflow",
+            "line": 758,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/ServiceContainer.test.ts",
+        "line": 93,
+        "end": 93,
+        "owner": "test should resolve database",
+        "matcher": "toBeDefined"
+      },
+      "coverage": "间接覆盖",
+      "reason": "检查数据库服务可解析，未断言日志器取得或独立进程。"
+    },
+    {
+      "id": "E-02-05",
+      "from": "命令行",
+      "to": "生成工作流",
+      "label": "传入等待开关",
+      "desc": "命令把 wait 取反赋给 skipAsyncFill，同时指定 full。没有等待参数就跳过异步填充。",
+      "refs": [
+        {
+          "path": "bin/cli.ts",
+          "line": 762,
+          "end": 774,
+          "symbol": {
+            "name": "raw",
+            "line": 762,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/GenerateWorkflow.ts",
+          "line": 64,
+          "end": 77,
+          "symbol": {
+            "name": "runGenerateWorkflow",
+            "line": 64,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateWorkflow.test.ts",
+        "line": 117,
+        "end": 117,
+        "owner": "test keeps workflow session release registration before async dis",
+        "matcher": "toContain"
+      },
+      "coverage": "间接覆盖",
+      "reason": "断言源码含跳过开关，没有执行两组 CLI 参数。"
+    },
+    {
+      "id": "E-02-06",
+      "from": "生成工作流",
+      "to": "首扫实现",
+      "label": "加载全量实现",
+      "desc": "优先复用已注册函数。首次加载触发模块末尾的注册，缺少实现时抛错。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/GenerateWorkflow.ts",
+          "line": 86,
+          "end": 106,
+          "symbol": {
+            "name": "loadGenerateWorkflowImplementation",
+            "line": 86,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 400,
+          "end": 400,
+          "symbol": {
+            "name": "registerGenerateWorkflowImplementation",
+            "line": 400,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateWorkflow.test.ts",
+        "line": 41,
+        "end": 44,
+        "owner": "test keeps legacy public workflow names as mode wrappers",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "间接覆盖",
+      "reason": "模拟注册器精确检查了 full 与函数的绑定；动态导入、缓存复用和失败仍需分别核对。"
+    },
+    {
+      "id": "E-02-07",
+      "from": "首扫实现",
+      "to": "生成工作流",
+      "label": "派发或跳过",
+      "desc": "重置和空项目判断在前。创建会话即使返回 null，派发判断仍看 skipAsyncFill。允许时用 setImmediate 安排执行；跳过时仍尝试维护向量代次。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 156,
+          "end": 169,
+          "symbol": {
+            "name": "db",
+            "line": 156,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 221,
+          "end": 228,
+          "symbol": {
+            "name": "sourceIdentities",
+            "line": 221,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 303,
+          "end": 311,
+          "symbol": {
+            "name": "runColdStartProjectIndexWorkflow",
+            "line": 122,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionDispatcher.ts",
+          "line": 24,
+          "end": 46,
+          "symbol": {
+            "name": "startAiDimensionSession",
+            "line": 24,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/TaskManagerDispatch.ts",
+          "line": 36,
+          "end": 71,
+          "symbol": {
+            "name": "startTaskManagerSession",
+            "line": 36,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 336,
+          "end": 364,
+          "symbol": {
+            "name": "runColdStartProjectIndexWorkflow",
+            "line": 122,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 388,
+          "end": 398,
+          "symbol": {
+            "name": "runColdStartProjectIndexWorkflow",
+            "line": 122,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateWorkflow.test.ts",
+        "line": 117,
+        "end": 117,
+        "owner": "test keeps workflow session release registration before async dis",
+        "matcher": "toContain"
+      },
+      "coverage": "间接覆盖",
+      "reason": "源码断言检查开关，不能证明 AI 任务真的执行。"
+    },
+    {
+      "id": "E-02-08",
+      "from": "生成工作流",
+      "to": "命令行",
+      "label": "核对结束状态",
+      "desc": "必须同时满足 --wait 和收到 bootstrapSession，终端才轮询。成功数按任务状态 completed 统计。准备不足的维度也可能以 skipped 结果进入这个计数。",
+      "refs": [
+        {
+          "path": "bin/cli.ts",
+          "line": 841,
+          "end": 865,
+          "symbol": {
+            "name": "opts",
+            "line": 842,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "bin/cli.ts",
+          "line": 873,
+          "end": 899,
+          "symbol": {
+            "name": "done",
+            "line": 875,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionPipeline.ts",
+          "line": 30,
+          "end": 39,
+          "symbol": {
+            "name": "preparation",
+            "line": 30,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionPreparation.ts",
+          "line": 238,
+          "end": 249,
+          "symbol": {
+            "name": "emitAiDimensionAiUnavailable",
+            "line": 238,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/runtime/GenerateEventEmitter.ts",
+          "line": 61,
+          "end": 81,
+          "symbol": {
+            "name": "emitDimensionComplete",
+            "line": 61,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/runtime/GenerateEventEmitter.ts",
+          "line": 188,
+          "end": 202,
+          "symbol": {
+            "name": "isNonNormalDimensionPayload",
+            "line": 188,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts",
+          "line": 473,
+          "end": 489,
+          "symbol": {
+            "name": "markTaskCompleted",
+            "line": 473,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "bin/cli.ts",
+          "line": 905,
+          "end": 916,
+          "symbol": {
+            "name": "bootstrap",
+            "line": 907,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/TaskManagerDispatch.ts",
+          "line": 36,
+          "end": 72,
+          "symbol": {
+            "name": "startTaskManagerSession",
+            "line": 36,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateEventEmitter.test.ts",
+        "line": 34,
+        "end": 41,
+        "owner": "test routes non-normal dimension completion payloads to failed ta",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "间接覆盖",
+      "reason": "负例只验证特定失败状态会被记为失败。跳过原因、任务归类与 CLI 计数来自这几处生产分支的交叉核对，尚无贯穿三者的直接断言。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "wait",
+      "question": "普通 CLI 首扫已经打印报告，能确认运行了维度分析吗？",
+      "options": [
+        {
+          "name": "未带 --wait",
+          "facts": "普通 CLI 首扫，已打印文件分析报告",
+          "answer": "跳过异步维度填充。重置发生在它之前，不能当作只读预览。",
+          "evidence": "E-02-05",
+          "trace": [
+            "E-02-01",
+            "E-02-02",
+            "E-02-03",
+            "E-02-04",
+            "E-02-05"
+          ],
+          "focus": 0,
+          "label": "跳过维度填充"
+        },
+        {
+          "name": "带 --wait",
+          "facts": "已有可执行维度并收到会话",
+          "answer": "允许派发；是否真的执行模型，还要看准备结果和每个维度的状态。",
+          "evidence": "E-02-07",
+          "trace": [
+            "E-02-01",
+            "E-02-02",
+            "E-02-03",
+            "E-02-04",
+            "E-02-05",
+            "E-02-06",
+            "E-02-07"
+          ],
+          "focus": 5,
+          "label": "允许派发"
+        },
+        {
+          "name": "部分维度失败",
+          "facts": "任务都已结束，至少一项 failed",
+          "answer": "计数已满仍可能包含失败。查看各维度的成功数和失败数。",
+          "evidence": "E-02-08",
+          "trace": [
+            "E-02-01",
+            "E-02-02",
+            "E-02-03",
+            "E-02-04",
+            "E-02-05",
+            "E-02-06",
+            "E-02-07",
+            "E-02-08"
+          ],
+          "focus": 0,
+          "label": "失败也计入结束",
+          "coverage": "间接覆盖",
+          "reason": "夹具仅验证失败任务的摘要计数。CLI 的 completed 加 failed 结束条件和 succeeded 计数由两段终端循环源码证明。",
+          "test": {
+            "path": "test/unit/GenerateTaskManager.test.ts",
+            "line": 183,
+            "end": 192,
+            "owner": "test preserves failed task payloads for progress and efficiency s",
+            "matcher": "toMatchObject"
+          }
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/recipe-pipeline/generate/GenerateWorkflow.ts",
+    "lib/injection/ServiceMap.ts"
+  ],
+  "selected": [
+    "bin/cli.ts",
+    "lib/Bootstrap.ts",
+    "lib/injection/ServiceContainer.ts",
+    "lib/recipe-pipeline/generate/GenerateWorkflow.ts",
+    "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+    "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts"
+  ],
+  "reading": "按调用先后读。第 5 步控制维度填充，第 7 步尝试派发，第 8 步核对会话与状态。",
+  "entryPaths": [
+    {
+      "entry": "A-59b655bae6b8",
+      "key": "wait",
+      "choice": 2,
+      "text": "看到完成提示，仍有维度失败"
+    },
+    {
+      "entry": "A-59b655bae6b8",
+      "key": "wait",
+      "choice": 0,
+      "text": "没有等待参数会发生什么"
+    }
+  ]
+}

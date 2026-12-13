@@ -1,0 +1,500 @@
+{
+  "id": "07",
+  "viewType": "运行时序",
+  "subject": "一次首扫请求在哪一步得到任务编号",
+  "nodes": [
+    {
+      "name": "HTTP 服务",
+      "ref": {
+        "path": "lib/http/HttpServer.ts",
+        "line": 91,
+        "end": 105,
+        "symbol": {
+          "name": "initialize",
+          "line": 91,
+          "kind": "MethodDeclaration"
+        }
+      },
+      "evidence": "E-07-01"
+    },
+    {
+      "name": "任务路由",
+      "ref": {
+        "path": "lib/http/routes/jobs.ts",
+        "line": 289,
+        "end": 299,
+        "symbol": {
+          "name": "router",
+          "line": 289,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-07-01"
+    },
+    {
+      "name": "参数校验",
+      "ref": {
+        "path": "lib/http/middleware/validate.ts",
+        "line": 28,
+        "end": 45,
+        "symbol": {
+          "name": "validate",
+          "line": 28,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-07-02"
+    },
+    {
+      "name": "任务队列",
+      "ref": {
+        "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+        "line": 62,
+        "end": 86,
+        "symbol": {
+          "name": "createDaemonJob",
+          "line": 62,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-07-03"
+    },
+    {
+      "name": "执行器",
+      "ref": {
+        "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+        "line": 124,
+        "end": 142,
+        "symbol": {
+          "name": "runDaemonJob",
+          "line": 124,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-07-07"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-07-01",
+      "from": "HTTP 服务",
+      "to": "任务路由",
+      "label": "匹配首扫",
+      "desc": "HTTP 服务先安装中间件，再挂载版本化路由。路由前缀与局部路径拼成 POST /api/v1/jobs/bootstrap。",
+      "refs": [
+        {
+          "path": "lib/http/HttpServer.ts",
+          "line": 91,
+          "end": 105,
+          "symbol": {
+            "name": "initialize",
+            "line": 91,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/HttpServer.ts",
+          "line": 243,
+          "end": 260,
+          "symbol": {
+            "name": "setupRoutes",
+            "line": 243,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 289,
+          "end": 299,
+          "symbol": {
+            "name": "router",
+            "line": 289,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/HttpServer.ts",
+          "line": 614,
+          "end": 628,
+          "symbol": {
+            "name": "mountDashboard",
+            "line": 577,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "未在临时服务器上完成首扫请求的路由匹配断言，按注册点与处理器核对。"
+    },
+    {
+      "id": "E-07-02",
+      "from": "任务路由",
+      "to": "参数校验",
+      "label": "解析请求体",
+      "desc": "对 JSON 体执行 BootstrapJobBody 校验。maxFiles 缺省取 500，0 不在允许区间内。无效输入返回 400 并停止。",
+      "refs": [
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 43,
+          "end": 50,
+          "symbol": {
+            "name": "BootstrapJobBody",
+            "line": 43,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/middleware/validate.ts",
+          "line": 28,
+          "end": 45,
+          "symbol": {
+            "name": "validate",
+            "line": 28,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 80,
+          "end": 96,
+          "symbol": {
+            "name": "RescanJobBody",
+            "line": 80,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 110,
+          "end": 129,
+          "symbol": {
+            "name": "RescanJobBody",
+            "line": 80,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/ValidateMiddleware.test.ts",
+        "line": 90,
+        "end": 90,
+        "owner": "test should reject invalid body with 400",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "通用中间件测试用的是示例字段，直接断言 400。首扫上限和默认值来自生产合同。"
+    },
+    {
+      "id": "E-07-06",
+      "from": "参数校验",
+      "to": "任务路由",
+      "label": "交回有效参数",
+      "desc": "通过校验的请求体替换为解析结果。首扫处理器先执行随请求提供的令牌检查，检查未通过时不调用入队函数。",
+      "refs": [
+        {
+          "path": "lib/http/middleware/validate.ts",
+          "line": 42,
+          "end": 45,
+          "symbol": {
+            "name": "validate",
+            "line": 28,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 289,
+          "end": 300,
+          "symbol": {
+            "name": "router",
+            "line": 289,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 1049,
+          "end": 1075,
+          "symbol": {
+            "name": "inferJobSource",
+            "line": 1049,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/ValidateMiddleware.test.ts",
+        "line": 62,
+        "end": 62,
+        "owner": "test should pass valid body and apply defaults",
+        "matcher": "toEqual"
+      },
+      "coverage": "间接覆盖",
+      "reason": "测试确认校验器把默认值写回请求体，未验证首扫处理器的令牌检查。"
+    },
+    {
+      "id": "E-07-03",
+      "from": "任务路由",
+      "to": "任务队列",
+      "label": "创建任务",
+      "desc": "处理器直接调用 enqueueDaemonJob。后台代码先用任务存储创建记录，再初始化事件记录器并尝试更新展示快照。",
+      "refs": [
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 293,
+          "end": 300,
+          "symbol": {
+            "name": "container",
+            "line": 293,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+          "line": 62,
+          "end": 86,
+          "symbol": {
+            "name": "createDaemonJob",
+            "line": 62,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+          "line": 87,
+          "end": 104,
+          "symbol": {
+            "name": "enqueueDaemonJob",
+            "line": 71,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/injection/modules/InfraModule.ts",
+          "line": 86,
+          "end": 94,
+          "symbol": {
+            "name": "register",
+            "line": 45,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonJobRunner.test.ts",
+        "line": 115,
+        "end": 115,
+        "owner": "test persists an async failure for a queued job and refreshes dis",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "间接覆盖",
+      "reason": "用例断言已入队记录发生异步错误后为 failed，未验证 HTTP 创建记录的每一步。"
+    },
+    {
+      "id": "E-07-04",
+      "from": "任务队列",
+      "to": "任务路由",
+      "label": "返回任务记录",
+      "desc": "队列通过 queueMicrotask 安排后续执行并交回 job。此时没有等待 runDaemonJob 的承诺完成。",
+      "refs": [
+        {
+          "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+          "line": 110,
+          "end": 121,
+          "symbol": {
+            "name": "enqueueDaemonJob",
+            "line": 71,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 294,
+          "end": 305,
+          "symbol": {
+            "name": "job",
+            "line": 294,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "源码可见微任务与同步返回顺序，未找到独立断言同时验证二者的相对时点。"
+    },
+    {
+      "id": "E-07-05",
+      "from": "任务路由",
+      "to": "HTTP 服务",
+      "label": "发出受理响应",
+      "desc": "HTTP 202 携带 jobId 和状态、事件、展示快照地址。收到响应后应沿编号继续查询。",
+      "refs": [
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 301,
+          "end": 312,
+          "symbol": {
+            "name": "res",
+            "line": 301,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 339,
+          "end": 365,
+          "symbol": {
+            "name": "buildJobsApiOrigin",
+            "line": 339,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/JobsRoute.test.ts",
+        "line": 29,
+        "end": 31,
+        "owner": "test uses the request Host header when it is available",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "精确断言事件地址的构造结果，没有断言整个首扫 POST 的受理码。"
+    },
+    {
+      "id": "E-07-07",
+      "from": "任务队列",
+      "to": "执行器",
+      "label": "推进后台工作",
+      "desc": "微任务启动执行器。执行器把记录标成运行中，再请求生产流程。失败时更新记录并保留错误过程证据。",
+      "refs": [
+        {
+          "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+          "line": 110,
+          "end": 121,
+          "symbol": {
+            "name": "enqueueDaemonJob",
+            "line": 71,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+          "line": 124,
+          "end": 142,
+          "symbol": {
+            "name": "runDaemonJob",
+            "line": 124,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+          "line": 167,
+          "end": 176,
+          "symbol": {
+            "name": "runDaemonJob",
+            "line": 124,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+          "line": 250,
+          "end": 263,
+          "symbol": {
+            "name": "err",
+            "line": 250,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        "line": 454,
+        "end": 457,
+        "owner": "test fails the daemon job before coldStart when the plan agent fa",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "间接覆盖",
+      "reason": "模拟规划失败后断言存储中的任务失败，未要求客户端先收到 202。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "accepted",
+      "question": "一次请求走到了哪里？",
+      "options": [
+        {
+          "name": "参数无效",
+          "facts": "首扫请求中 maxFiles 为 0",
+          "answer": "请求体校验返回 400，处理器不会创建任务。",
+          "evidence": "E-07-02",
+          "trace": [
+            "E-07-01",
+            "E-07-02"
+          ],
+          "focus": 1,
+          "label": "校验不通过"
+        },
+        {
+          "name": "收到 202",
+          "facts": "响应中已有 jobId",
+          "answer": "已受理，沿状态地址查询。单靠 202 不能证明生成成功。",
+          "evidence": "E-07-05",
+          "trace": [
+            "E-07-01",
+            "E-07-02",
+            "E-07-06",
+            "E-07-03",
+            "E-07-04",
+            "E-07-05"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "执行失败",
+          "facts": "同一编号后来返回 failed",
+          "answer": "受理和执行属于两个阶段，核对原编号的失败原因。",
+          "evidence": "E-07-07",
+          "trace": [
+            "E-07-01",
+            "E-07-02",
+            "E-07-06",
+            "E-07-03",
+            "E-07-07"
+          ],
+          "focus": 0,
+          "label": "执行时失败"
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/http/routes/jobs.ts",
+    "lib/http/middleware/validate.ts"
+  ],
+  "selected": [
+    "lib/http/HttpServer.ts",
+    "lib/http/routes/jobs.ts",
+    "lib/http/middleware/validate.ts",
+    "lib/daemon/jobs/DaemonJobRunner.ts",
+    "lib/daemon/jobs/DaemonJobServices.ts",
+    "lib/daemon/observability/JobDisplaySnapshotStore.ts",
+    "lib/injection/ServiceContainer.ts"
+  ],
+  "entryPaths": [
+    {
+      "entry": "A-b14c904f2941",
+      "key": "accepted",
+      "choice": 1,
+      "text": "收到 202 能确认什么"
+    },
+    {
+      "entry": "A-b14c904f2941",
+      "key": "accepted",
+      "choice": 0,
+      "text": "请求参数未通过检查"
+    }
+  ]
+}

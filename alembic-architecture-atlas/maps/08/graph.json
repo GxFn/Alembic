@@ -1,0 +1,570 @@
+{
+  "id": "08",
+  "viewType": "数据流",
+  "subject": "一条事件怎样变成通知、历史和快照",
+  "nodes": [
+    {
+      "name": "事件记录器",
+      "ref": {
+        "path": "lib/daemon/observability/JobProcessEventRecorder.ts",
+        "line": 77,
+        "end": 104,
+        "symbol": {
+          "name": "JobProcessEventRecorder",
+          "line": 67,
+          "kind": "ClassDeclaration"
+        }
+      },
+      "evidence": "E-08-01"
+    },
+    {
+      "name": "内存列表",
+      "ref": {
+        "path": "lib/daemon/observability/JobProcessEventRecorder.ts",
+        "line": 164,
+        "end": 173,
+        "symbol": {
+          "name": "JobProcessEventRecorder",
+          "line": 67,
+          "kind": "ClassDeclaration"
+        }
+      },
+      "evidence": "E-08-01"
+    },
+    {
+      "name": "通知房间",
+      "ref": {
+        "path": "lib/infrastructure/realtime/RealtimeService.ts",
+        "line": 138,
+        "end": 144,
+        "symbol": {
+          "name": "RealtimeService",
+          "line": 10,
+          "kind": "ClassDeclaration"
+        }
+      },
+      "evidence": "E-08-02"
+    },
+    {
+      "name": "订阅连接",
+      "ref": {
+        "path": "lib/infrastructure/realtime/RealtimeService.ts",
+        "line": 27,
+        "end": 55,
+        "symbol": {
+          "name": "setupEventHandlers",
+          "line": 27,
+          "kind": "MethodDeclaration"
+        }
+      },
+      "evidence": "E-08-03"
+    },
+    {
+      "name": "事件接口",
+      "ref": {
+        "path": "lib/http/routes/jobs.ts",
+        "line": 202,
+        "end": 222,
+        "symbol": {
+          "name": "router",
+          "line": 202,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-08-04"
+    },
+    {
+      "name": "快照文件",
+      "ref": {
+        "path": "lib/daemon/observability/JobDisplaySnapshotStore.ts",
+        "line": 85,
+        "end": 116,
+        "symbol": {
+          "name": "writeFromJob",
+          "line": 85,
+          "kind": "MethodDeclaration"
+        }
+      },
+      "evidence": "E-08-06"
+    },
+    {
+      "name": "快照接口",
+      "ref": {
+        "path": "lib/daemon/observability/JobDisplaySnapshotStore.ts",
+        "line": 209,
+        "end": 221,
+        "symbol": {
+          "name": "JobDisplaySnapshotStore",
+          "line": 51,
+          "kind": "ClassDeclaration"
+        }
+      },
+      "evidence": "E-08-05"
+    },
+    {
+      "name": "任务记录",
+      "ref": {
+        "path": "lib/daemon/observability/JobDisplaySnapshotStore.ts",
+        "line": 172,
+        "end": 188,
+        "symbol": {
+          "name": "buildIncompleteSnapshot",
+          "line": 172,
+          "kind": "MethodDeclaration"
+        }
+      },
+      "evidence": "E-08-08"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-08-01",
+      "from": "事件记录器",
+      "to": "内存列表",
+      "label": "保留近期事件",
+      "desc": "每个任务单独分配递增序号。非瞬时事件进入有上限的列表，超量时裁掉旧项，整个进程还有总量限制。",
+      "refs": [
+        {
+          "path": "lib/daemon/observability/JobProcessEventRecorder.ts",
+          "line": 14,
+          "end": 15,
+          "symbol": {
+            "name": "DEFAULT_JOB_PROCESS_EVENT_LIMIT",
+            "line": 14,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/observability/JobProcessEventRecorder.ts",
+          "line": 77,
+          "end": 104,
+          "symbol": {
+            "name": "JobProcessEventRecorder",
+            "line": 67,
+            "kind": "ClassDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/observability/JobProcessEventRecorder.ts",
+          "line": 164,
+          "end": 173,
+          "symbol": {
+            "name": "JobProcessEventRecorder",
+            "line": 67,
+            "kind": "ClassDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/observability/JobProcessEventRecorder.ts",
+          "line": 227,
+          "end": 258,
+          "symbol": {
+            "name": "JobProcessEventRecorder",
+            "line": 67,
+            "kind": "ClassDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/JobProcessEventRecorder.test.ts",
+        "line": 67,
+        "end": 70,
+        "owner": "test keeps a bounded recent event list and hides machine-only eve",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "把容量设为两项后依次记录三项，内部列表只保留后两项。该断言只针对单任务上限。"
+    },
+    {
+      "id": "E-08-02",
+      "from": "事件记录器",
+      "to": "通知房间",
+      "label": "广播可见内容",
+      "desc": "能生成开发者视图时，记录器尝试调用广播函数。容器提供的回调把事件送往 notifications 房间。",
+      "refs": [
+        {
+          "path": "lib/daemon/observability/JobProcessEventRecorder.ts",
+          "line": 103,
+          "end": 108,
+          "symbol": {
+            "name": "developerView",
+            "line": 103,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/observability/JobProcessEventRecorder.ts",
+          "line": 175,
+          "end": 205,
+          "symbol": {
+            "name": "JobProcessEventRecorder",
+            "line": 67,
+            "kind": "ClassDeclaration"
+          }
+        },
+        {
+          "path": "lib/injection/modules/InfraModule.ts",
+          "line": 96,
+          "end": 105,
+          "symbol": {
+            "name": "register",
+            "line": 45,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/infrastructure/realtime/RealtimeService.ts",
+          "line": 138,
+          "end": 144,
+          "symbol": {
+            "name": "RealtimeService",
+            "line": 10,
+            "kind": "ClassDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/JobProcessEventRecorder.test.ts",
+        "line": 39,
+        "end": 46,
+        "owner": "test records Core job process events and broadcasts developer vie",
+        "matcher": "toHaveBeenLastCalledWith"
+      },
+      "coverage": "间接覆盖",
+      "reason": "断言回调收到事件编号、任务编号和内容，未经过真实 Socket.IO 客户端。"
+    },
+    {
+      "id": "E-08-03",
+      "from": "订阅连接",
+      "to": "通知房间",
+      "label": "申请加入",
+      "desc": "连接显式发送 join-notifications，服务端将它加入房间并确认。新连接需要重新订阅。",
+      "refs": [
+        {
+          "path": "lib/infrastructure/realtime/RealtimeService.ts",
+          "line": 27,
+          "end": 55,
+          "symbol": {
+            "name": "setupEventHandlers",
+            "line": 27,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/RealtimeDeliveryContract.test.ts",
+        "line": 54,
+        "end": 54,
+        "owner": "test joining is opt-in: join-notifications joins the room and ack",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "直接覆盖",
+      "reason": "模拟连接触发加入信号，断言服务端调用 join 并指定 notifications。"
+    },
+    {
+      "id": "E-08-04",
+      "from": "内存列表",
+      "to": "事件接口",
+      "label": "按序号取最近项",
+      "desc": "先筛掉序号不大于游标的事件，再过滤可见性，截取最后 limit 项。nextSequence 表示记录器在该任务上的最新序号。",
+      "refs": [
+        {
+          "path": "lib/daemon/observability/JobProcessEventRecorder.ts",
+          "line": 126,
+          "end": 155,
+          "symbol": {
+            "name": "list",
+            "line": 126,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 202,
+          "end": 222,
+          "symbol": {
+            "name": "router",
+            "line": 202,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 378,
+          "end": 390,
+          "symbol": {
+            "name": "buildJobProcessEventsResponse",
+            "line": 378,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 1091,
+          "end": 1104,
+          "symbol": {
+            "name": "parseLimit",
+            "line": 1091,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/JobsRoute.test.ts",
+        "line": 78,
+        "end": 84,
+        "owner": "test returns bounded Core process event views for Dashboard consu",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "夹具写入两项，用 afterSequence 等于 1 查询，只得到序号 2 的开发者视图。截取末尾的行为以实现为准。"
+    },
+    {
+      "id": "E-08-06",
+      "from": "内存列表",
+      "to": "快照文件",
+      "label": "尝试刷新快照",
+      "desc": "后台执行器在任务推进时另行调用快照存储，汇总保留事件和任务状态。刷新异常由执行器捕获，不改变原任务状态。",
+      "refs": [
+        {
+          "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+          "line": 593,
+          "end": 617,
+          "symbol": {
+            "name": "refreshJobDisplaySnapshot",
+            "line": 593,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/observability/JobDisplaySnapshotStore.ts",
+          "line": 85,
+          "end": 116,
+          "symbol": {
+            "name": "writeFromJob",
+            "line": 85,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/observability/JobDisplaySnapshotStore.ts",
+          "line": 148,
+          "end": 168,
+          "symbol": {
+            "name": "snapshot",
+            "line": 141,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonJobRunner.test.ts",
+        "line": 629,
+        "end": 629,
+        "owner": "test writes durable display snapshots as bootstrap process eviden",
+        "matcher": "toContain"
+      },
+      "coverage": "直接覆盖",
+      "reason": "用例读回持久快照中的来源引用。未用该断言证明每次刷新都成功。"
+    },
+    {
+      "id": "E-08-05",
+      "from": "快照文件",
+      "to": "快照接口",
+      "label": "优先读取文件",
+      "desc": "可以读取现有快照时直接返回 persisted 和校验结果。文件根优先采用该任务记录中的 dataRoot。",
+      "refs": [
+        {
+          "path": "lib/daemon/observability/JobDisplaySnapshotStore.ts",
+          "line": 26,
+          "end": 34,
+          "symbol": {
+            "name": "JOB_DISPLAY_SNAPSHOT_ROOT",
+            "line": 26,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/observability/JobDisplaySnapshotStore.ts",
+          "line": 64,
+          "end": 83,
+          "symbol": {
+            "name": "readForJob",
+            "line": 64,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/observability/JobDisplaySnapshotStore.ts",
+          "line": 209,
+          "end": 221,
+          "symbol": {
+            "name": "JobDisplaySnapshotStore",
+            "line": 51,
+            "kind": "ClassDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 399,
+          "end": 412,
+          "symbol": {
+            "name": "buildJobDisplaySnapshotResponse",
+            "line": 399,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/JobsRoute.test.ts",
+        "line": 227,
+        "end": 229,
+        "owner": "test uses the job dataRoot when the container snapshot store fall",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "分别指定容器根和任务根后，按任务读取的校验和与返回内容一致。"
+    },
+    {
+      "id": "E-08-07",
+      "from": "内存列表",
+      "to": "快照接口",
+      "label": "缺文件时补建",
+      "desc": "找不到可读快照但内存仍有保留事件，展示接口调用 writeFromJob 创建文件，并把新快照返回。",
+      "refs": [
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 414,
+          "end": 428,
+          "symbol": {
+            "name": "events",
+            "line": 414,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/observability/JobDisplaySnapshotStore.ts",
+          "line": 90,
+          "end": 116,
+          "symbol": {
+            "name": "now",
+            "line": 90,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/JobsRoute.test.ts",
+        "line": 169,
+        "end": 169,
+        "owner": "test persists display snapshots from retained process events for ",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "调用展示响应函数后，断言返回的快照路径真实存在。"
+    },
+    {
+      "id": "E-08-08",
+      "from": "任务记录",
+      "to": "快照接口",
+      "label": "仅返回缺证说明",
+      "desc": "已有任务记录却没有可读快照和保留事件时，构造不完整的响应，不宣称已持久化。",
+      "refs": [
+        {
+          "path": "lib/daemon/observability/JobDisplaySnapshotStore.ts",
+          "line": 172,
+          "end": 188,
+          "symbol": {
+            "name": "buildIncompleteSnapshot",
+            "line": 172,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 431,
+          "end": 437,
+          "symbol": {
+            "name": "snapshot",
+            "line": 431,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/JobsRoute.test.ts",
+        "line": 250,
+        "end": 255,
+        "owner": "test returns explicit evidenceIncomplete warnings when no durable",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "用例直接检查 evidenceIncomplete 的事件缺失原因，标记与格式校验可以同时成立。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "persist",
+      "question": "快照是否足以复原结果？",
+      "options": [
+        {
+          "name": "只有推送",
+          "facts": "浏览器刚收到一条过程事件",
+          "answer": "只能确认该次通知已经到达，持久化要另外核对。",
+          "evidence": "E-08-02",
+          "trace": [
+            "E-08-02"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "没有可持久化事件",
+          "facts": "既没有可读快照，也没有保留事件",
+          "answer": "只返回不完整材料。即使格式校验通过，仍应查 evidenceIncomplete。",
+          "evidence": "E-08-08",
+          "trace": [
+            "E-08-08"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "文件缺失，事件仍在",
+          "facts": "任务记录仍在，记录器里有保留事件",
+          "answer": "展示查询会尝试生成并写回快照，核对 persisted 与校验结果。",
+          "evidence": "E-08-07",
+          "trace": [
+            "E-08-07"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "事件跨页",
+          "facts": "已知游标后有 90 条可见记录，默认只取 50 条",
+          "answer": "返回最新 50 条。游标前推前应核查是否错过较早的记录。",
+          "evidence": "E-08-04",
+          "trace": [
+            "E-08-04"
+          ],
+          "focus": 1,
+          "label": "仅取最近一段",
+          "coverage": "仅源码",
+          "reason": "游标之后还要截取最后 limit 项，未找到验证溢出页全部被补回的断言。",
+          "test": null
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/daemon/observability/JobProcessEventRecorder.ts",
+    "lib/daemon/observability/JobDisplaySnapshotStore.ts"
+  ],
+  "selected": [
+    "lib/injection/modules/InfraModule.ts",
+    "lib/infrastructure/realtime/RealtimeService.ts",
+    "lib/daemon/observability/JobProcessEventRecorder.ts",
+    "lib/daemon/observability/JobDisplaySnapshotStore.ts",
+    "lib/http/routes/jobs.ts",
+    "lib/daemon/jobs/DaemonJobServices.ts",
+    "lib/http/HttpServer.ts"
+  ]
+}

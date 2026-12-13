@@ -1,0 +1,456 @@
+{
+  "id": "09",
+  "viewType": "数据流",
+  "subject": "同一份项目事实，四个读取入口",
+  "nodes": [
+    {
+      "name": "项目范围",
+      "ref": {
+        "path": "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+        "line": 229,
+        "end": 247,
+        "symbol": {
+          "name": "captureMainCertifiedProjectFacts",
+          "line": 229,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-09-01"
+    },
+    {
+      "name": "文件清单",
+      "ref": {
+        "path": "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+        "line": 268,
+        "end": 282,
+        "symbol": {
+          "name": "enumerateInventory",
+          "line": 268,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-09-01"
+    },
+    {
+      "name": "事实产物",
+      "ref": {
+        "path": "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+        "line": 345,
+        "end": 365,
+        "symbol": {
+          "name": "artifact",
+          "line": 316,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-09-02"
+    },
+    {
+      "name": "规划视图",
+      "ref": {
+        "path": "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+        "line": 92,
+        "end": 105,
+        "symbol": {
+          "name": "planSelectionAnalysis",
+          "line": 92,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-09-03"
+    },
+    {
+      "name": "知识生成视图",
+      "ref": {
+        "path": "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+        "line": 392,
+        "end": 417,
+        "symbol": {
+          "name": "reopenMainCertifiedProjectFactsConsumer",
+          "line": 384,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-09-04"
+    },
+    {
+      "name": "来源消歧",
+      "ref": {
+        "path": "lib/project-scope/ProjectScopeAnalysis.ts",
+        "line": 269,
+        "end": 281,
+        "symbol": {
+          "name": "normalizeProjectScopeSourceRefForRuntime",
+          "line": 264,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-09-05"
+    },
+    {
+      "name": "依赖关系视图",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/execution/AiDimensionPreparation.ts",
+        "line": 116,
+        "end": 150,
+        "symbol": {
+          "name": "prepareAiDimensionPipeline",
+          "line": 74,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-09-06"
+    },
+    {
+      "name": "模块覆盖视图",
+      "ref": {
+        "path": "lib/service/module/ModuleService.ts",
+        "line": 273,
+        "end": 307,
+        "symbol": {
+          "name": "load",
+          "line": 273,
+          "kind": "MethodDeclaration"
+        }
+      },
+      "evidence": "E-09-07"
+    },
+    {
+      "name": "实时源码索引",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/execution/AiDimensionPreparation.ts",
+        "line": 167,
+        "end": 203,
+        "symbol": {
+          "name": "prepareAiDimensionPipeline",
+          "line": 74,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-09-08"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-09-01",
+      "from": "项目范围",
+      "to": "文件清单",
+      "label": "逐仓枚举",
+      "desc": "先验证范围，再按仓库与文件策略收集输入。测试清单只列出两个已知的源文件。",
+      "refs": [
+        {
+          "path": "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+          "line": 229,
+          "end": 247,
+          "symbol": {
+            "name": "captureMainCertifiedProjectFacts",
+            "line": 229,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+          "line": 268,
+          "end": 282,
+          "symbol": {
+            "name": "enumerateInventory",
+            "line": 268,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectContextCertifiedAdapters.test.ts",
+        "line": 242,
+        "end": 245,
+        "owner": "test captures SDK import targets while excluding runtime files in",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "在临时仓库执行真实采集并精确比对清单路径。"
+    },
+    {
+      "id": "E-09-02",
+      "from": "文件清单",
+      "to": "事实产物",
+      "label": "保存与回读",
+      "desc": "向共享采集器交付范围、清单和分析计划，再按产物编号与绑定摘要回读。",
+      "refs": [
+        {
+          "path": "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+          "line": 316,
+          "end": 344,
+          "symbol": {
+            "name": "artifact",
+            "line": 316,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+          "line": 345,
+          "end": 365,
+          "symbol": {
+            "name": "artifact",
+            "line": 316,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectContextCertifiedAdapters.test.ts",
+        "line": 214,
+        "end": 216,
+        "owner": "test extracts each source once per certified capture",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "实际打开存储产物，核对输入闭包与清单中记录的摘要。"
+    },
+    {
+      "id": "E-09-03",
+      "from": "事实产物",
+      "to": "规划视图",
+      "label": "规划读取",
+      "desc": "规划入口指定 plan，随后把读取结果压缩成给规划智能体的输入。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+          "line": 60,
+          "end": 80,
+          "symbol": {
+            "name": "analysisScope",
+            "line": 60,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+          "line": 92,
+          "end": 105,
+          "symbol": {
+            "name": "planSelectionAnalysis",
+            "line": 92,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        "line": 580,
+        "end": 585,
+        "owner": "test allows coldStart plans without module bindings",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "直接覆盖",
+      "reason": "替身的调用参数明确包含规划用途和对应入口，未推断模型行为。"
+    },
+    {
+      "id": "E-09-04",
+      "from": "事实产物",
+      "to": "知识生成视图",
+      "label": "生成读取",
+      "desc": "首扫有认证产物时复用其身份。缺少项目事实时自行采集，再请求生成用途的投影。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 180,
+          "end": 204,
+          "symbol": {
+            "name": "projectContextFacts",
+            "line": 180,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+          "line": 392,
+          "end": 417,
+          "symbol": {
+            "name": "reopenMainCertifiedProjectFactsConsumer",
+            "line": 384,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectContextCertifiedAdapters.test.ts",
+        "line": 395,
+        "end": 400,
+        "owner": "test records distinct canonical receipts at the four actual produ",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "逐个核对四种用途的回执，确认它们引用同一份来源和内容。"
+    },
+    {
+      "id": "E-09-05",
+      "from": "项目范围",
+      "to": "来源消歧",
+      "label": "核对同名路径",
+      "desc": "不同文件夹都能匹配时，未限定的显示路径不能直接作为唯一证据。",
+      "refs": [
+        {
+          "path": "lib/project-scope/ProjectScopeAnalysis.ts",
+          "line": 269,
+          "end": 281,
+          "symbol": {
+            "name": "normalizeProjectScopeSourceRefForRuntime",
+            "line": 264,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectScopeAnalysis.test.ts",
+        "line": 56,
+        "end": 56,
+        "owner": "test keeps colliding folder identities and blocks ambiguous strin",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "交换同名文件的顺序并改变行号格式，仍明确拒绝歧义路径。"
+    },
+    {
+      "id": "E-09-06",
+      "from": "事实产物",
+      "to": "依赖关系视图",
+      "label": "检查会话绑定",
+      "desc": "先从持久会话读取产物身份，匹配后再以 dependency-graph 用途打开，并保存新的读取回执。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionPreparation.ts",
+          "line": 116,
+          "end": 150,
+          "symbol": {
+            "name": "prepareAiDimensionPipeline",
+            "line": 74,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectContextCertifiedAdapters.test.ts",
+        "line": 652,
+        "end": 657,
+        "owner": "test persists four actual-entrypoint receipts through one session",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "重新读取生成会话后，消费者列表中含 dependency-graph 和其余三项。"
+    },
+    {
+      "id": "E-09-07",
+      "from": "事实产物",
+      "to": "模块覆盖视图",
+      "label": "构造模块目标",
+      "desc": "模块服务绑定认证事实后，按模块归属文件列表生成目标。相同绑定可命中缓存。",
+      "refs": [
+        {
+          "path": "lib/service/module/ModuleService.ts",
+          "line": 273,
+          "end": 307,
+          "symbol": {
+            "name": "load",
+            "line": 273,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectContextCertifiedAdapters.test.ts",
+        "line": 437,
+        "end": 440,
+        "owner": "test rebinds ModuleService from legacy to certified and rejects c",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "从旧读取方式切到认证产物，目标返回匹配的产物编号。"
+    },
+    {
+      "id": "E-09-08",
+      "from": "项目范围",
+      "to": "实时源码索引",
+      "label": "独立更新",
+      "desc": "源码索引有自己的代次。启动检查发现已有代次可复用时，无需再全量建图。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionPreparation.ts",
+          "line": 167,
+          "end": 203,
+          "symbol": {
+            "name": "prepareAiDimensionPipeline",
+            "line": 74,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectContextCertifiedAdapters.test.ts",
+        "line": 92,
+        "end": 92,
+        "owner": "test Main live SourceGraph uses SQLite and SDK identity, then noo",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "同一夹具再次准备时，断言新旧 generationId 相同。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "identity",
+      "question": "看到两个同名文件，怎样选择证据？",
+      "options": [
+        {
+          "name": "路径有歧义",
+          "facts": "多个文件夹都能解释同一路径",
+          "answer": "先补齐目录或仓库身份，不按遍历顺序任选一个。",
+          "evidence": "E-09-05",
+          "trace": [
+            "E-09-05"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "规划和生成对同一份材料作判断",
+          "facts": "各自回执不同，产物与内容摘要一致",
+          "answer": "可以分别追问两个消费者如何解释这批输入。",
+          "evidence": "E-09-04",
+          "trace": [
+            "E-09-01",
+            "E-09-02",
+            "E-09-03",
+            "E-09-04"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "已有实时索引",
+          "facts": "实时查询复用了上次的代次",
+          "answer": "这只说明索引可复用，规划材料还要核对产物身份。",
+          "evidence": "E-09-08",
+          "trace": [
+            "E-09-08"
+          ],
+          "focus": 0
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/project-facts/ProjectContextWorkflowFacts.ts",
+    "lib/project-scope/ProjectScopeAnalysis.ts"
+  ],
+  "selected": [
+    "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+    "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+    "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+    "lib/project-scope/ProjectScopeAnalysis.ts",
+    "@alembic/core/project-context-foundation",
+    "lib/recipe-pipeline/generate/execution/AiDimensionPreparation.ts",
+    "lib/service/module/ModuleService.ts"
+  ],
+  "fileRouting": "shared-trunks",
+  "filePlacement": "SIMPLE",
+  "fileOrder": "NODES_AND_EDGES"
+}

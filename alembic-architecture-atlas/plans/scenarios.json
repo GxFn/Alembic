@@ -1,0 +1,2407 @@
+[
+  {
+    "document": "02",
+    "case": "wait",
+    "choice": 0,
+    "name": "未带 --wait",
+    "trace": [
+      "E-02-01",
+      "E-02-02",
+      "E-02-03",
+      "E-02-04",
+      "E-02-05"
+    ],
+    "evidence": "E-02-05",
+    "stop": null,
+    "file": "bin/cli.ts",
+    "line": 762,
+    "end": 774,
+    "scope": "alembic coldstart",
+    "coverage": "间接覆盖",
+    "reason": "断言源码含跳过开关，没有执行两组 CLI 参数。",
+    "assertion": [
+      "test/unit/GenerateWorkflow.test.ts",
+      117,
+      117,
+      "toContain"
+    ]
+  },
+  {
+    "document": "02",
+    "case": "wait",
+    "choice": 1,
+    "name": "带 --wait",
+    "trace": [
+      "E-02-01",
+      "E-02-02",
+      "E-02-03",
+      "E-02-04",
+      "E-02-05",
+      "E-02-06",
+      "E-02-07"
+    ],
+    "evidence": "E-02-07",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+    "line": 336,
+    "end": 364,
+    "scope": "runColdStartProjectIndexWorkflow",
+    "coverage": "间接覆盖",
+    "reason": "源码断言检查开关，不能证明 AI 任务真的执行。",
+    "assertion": [
+      "test/unit/GenerateWorkflow.test.ts",
+      117,
+      117,
+      "toContain"
+    ]
+  },
+  {
+    "document": "02",
+    "case": "wait",
+    "choice": 2,
+    "name": "部分维度失败",
+    "trace": [
+      "E-02-01",
+      "E-02-02",
+      "E-02-03",
+      "E-02-04",
+      "E-02-05",
+      "E-02-06",
+      "E-02-07",
+      "E-02-08"
+    ],
+    "evidence": "E-02-08",
+    "stop": null,
+    "file": "bin/cli.ts",
+    "line": 841,
+    "end": 865,
+    "scope": "alembic coldstart",
+    "coverage": "间接覆盖",
+    "reason": "夹具仅验证失败任务的摘要计数。CLI 的 completed 加 failed 结束条件和 succeeded 计数由两段终端循环源码证明。",
+    "assertion": [
+      "test/unit/GenerateTaskManager.test.ts",
+      183,
+      192,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "03",
+    "case": "startup",
+    "choice": 0,
+    "name": "运行时就绪",
+    "trace": [
+      "E-03-01",
+      "E-03-02"
+    ],
+    "evidence": "E-03-02",
+    "stop": null,
+    "file": "lib/daemon/runtime/ServerStartupBoundary.ts",
+    "line": 12,
+    "end": 23,
+    "scope": "initializeServerRuntime",
+    "coverage": "直接覆盖",
+    "reason": "检查服务启动边界将 ready 对象原样返回。",
+    "assertion": [
+      "test/unit/StrictExternalSetupRecovery.test.ts",
+      125,
+      125,
+      "toBe"
+    ]
+  },
+  {
+    "document": "03",
+    "case": "startup",
+    "choice": 1,
+    "name": "准备动作已完成",
+    "trace": [
+      "E-03-01",
+      "E-03-02",
+      "E-03-06"
+    ],
+    "evidence": "E-03-06",
+    "stop": null,
+    "file": "lib/Bootstrap.ts",
+    "line": 115,
+    "end": 121,
+    "scope": "initialize",
+    "coverage": "间接覆盖",
+    "reason": "静态断言验证提前返回在加载配置之前，未运行真实外部准备。",
+    "assertion": [
+      "test/unit/StrictProductionBoundaryStatic.test.ts",
+      52,
+      54,
+      "toBeLessThan"
+    ]
+  },
+  {
+    "document": "03",
+    "case": "startup",
+    "choice": 2,
+    "name": "初始化中",
+    "trace": [
+      "E-03-01",
+      "E-03-02"
+    ],
+    "evidence": "E-03-02",
+    "stop": "尚未就绪",
+    "file": "lib/daemon/runtime/ServerStartupBoundary.ts",
+    "line": 12,
+    "end": 23,
+    "scope": "initializeServerRuntime",
+    "coverage": "直接覆盖",
+    "reason": "用替身返回 initializing 时，断言启动边界明确拒绝。上一行另对 runtime-ready 返回原对象作断言。",
+    "assertion": [
+      "test/unit/StrictExternalSetupRecovery.test.ts",
+      126,
+      131,
+      "toThrow"
+    ]
+  },
+  {
+    "document": "04",
+    "case": "root",
+    "choice": 0,
+    "name": "仍是甲",
+    "trace": [
+      "E-04-02"
+    ],
+    "evidence": "E-04-02",
+    "stop": null,
+    "file": "lib/injection/ServiceContainer.ts",
+    "line": 87,
+    "end": 110,
+    "scope": "initialize",
+    "coverage": "仅源码",
+    "reason": "同根时能越过冲突检查，未找到专门断言再次注入同根的测试。",
+    "assertion": null
+  },
+  {
+    "document": "04",
+    "case": "root",
+    "choice": 1,
+    "name": "切换为乙",
+    "trace": [
+      "E-04-01"
+    ],
+    "evidence": "E-04-01",
+    "stop": null,
+    "file": "lib/injection/ServiceContainer.ts",
+    "line": 72,
+    "end": 87,
+    "scope": "initialize",
+    "coverage": "仅源码",
+    "reason": "未找到专门覆盖双根冲突的行为断言。",
+    "assertion": null
+  },
+  {
+    "document": "04",
+    "case": "root",
+    "choice": 2,
+    "name": "未知服务名",
+    "trace": [
+      "E-04-02",
+      "E-04-03"
+    ],
+    "evidence": "E-04-03",
+    "stop": "抛出未注册错误",
+    "file": "lib/injection/ServiceContainer.ts",
+    "line": 307,
+    "end": 314,
+    "scope": "get",
+    "coverage": "仅源码",
+    "reason": "ServiceContainer.get 在调用工厂前抛出 Error。现有用例只验证已注册服务，未找到未知名称的直接断言。",
+    "assertion": null
+  },
+  {
+    "document": "04",
+    "case": "provider",
+    "choice": 0,
+    "name": "只切生成模型",
+    "trace": [
+      "E-04-06"
+    ],
+    "evidence": "E-04-06",
+    "stop": null,
+    "file": "lib/injection/modules/AiModule.ts",
+    "line": 113,
+    "end": 138,
+    "scope": "ensureManagerForProvider",
+    "coverage": "直接覆盖",
+    "reason": "测试比较切换前后搜索实例的身份，没有比较搜索结果。",
+    "assertion": [
+      "test/unit/EmbeddingIsolation.test.ts",
+      244,
+      244,
+      "toBe"
+    ]
+  },
+  {
+    "document": "04",
+    "case": "provider",
+    "choice": 1,
+    "name": "读取依赖模型的服务",
+    "trace": [
+      "E-04-05"
+    ],
+    "evidence": "E-04-05",
+    "stop": null,
+    "file": "lib/injection/ServiceContainer.ts",
+    "line": 173,
+    "end": 193,
+    "scope": "reloadAiProvider",
+    "coverage": "直接覆盖",
+    "reason": "测试切换生成模型后重新读取上下文增强器，确认对象发生更换。",
+    "assertion": [
+      "test/unit/EmbeddingIsolation.test.ts",
+      242,
+      242,
+      "toBe"
+    ]
+  },
+  {
+    "document": "04",
+    "case": "provider",
+    "choice": 2,
+    "name": "另一个连接写库",
+    "trace": [
+      "E-04-07"
+    ],
+    "evidence": "E-04-07",
+    "stop": null,
+    "file": "lib/injection/ServiceContainer.ts",
+    "line": 207,
+    "end": 249,
+    "scope": "#initCacheCoordinator",
+    "coverage": "间接覆盖",
+    "reason": "模拟版本增加会通知订阅者，未验证两个独立生产进程之间的实际刷新时延。",
+    "assertion": [
+      "test/unit/CacheCoordinator.test.ts",
+      56,
+      56,
+      "toHaveBeenCalledTimes"
+    ]
+  },
+  {
+    "document": "05",
+    "case": "ghost",
+    "choice": 0,
+    "name": "首次单目录登记",
+    "trace": [
+      "E-05-01",
+      "E-05-02"
+    ],
+    "evidence": "E-05-02",
+    "stop": null,
+    "file": "lib/cli/SetupService.ts",
+    "line": 131,
+    "end": 161,
+    "scope": "SetupService.constructor",
+    "coverage": "仅源码",
+    "reason": "新建单目录时的缺省值由 existingEntry?.ghost ?? false 确定。已有项目的断言不能代替首次登记。",
+    "assertion": null
+  },
+  {
+    "document": "05",
+    "case": "ghost",
+    "choice": 1,
+    "name": "已有 Ghost",
+    "trace": [
+      "E-05-01",
+      "E-05-02"
+    ],
+    "evidence": "E-05-02",
+    "stop": null,
+    "file": "lib/cli/SetupService.ts",
+    "line": 131,
+    "end": 161,
+    "scope": "SetupService.constructor",
+    "coverage": "直接覆盖",
+    "reason": "已有 Ghost 登记时，不带模式参数的 setup 构造结果仍为 Ghost。",
+    "assertion": [
+      "test/unit/SetupService.test.ts",
+      84,
+      84,
+      "toBe"
+    ]
+  },
+  {
+    "document": "05",
+    "case": "ghost",
+    "choice": 2,
+    "name": "命中多目录范围",
+    "trace": [
+      "E-05-01",
+      "E-05-05"
+    ],
+    "evidence": "E-05-05",
+    "stop": null,
+    "file": "lib/project-scope/ProjectScopeRegistry.ts",
+    "line": 178,
+    "end": 188,
+    "scope": "resolveWorkspace",
+    "coverage": "直接覆盖",
+    "reason": "用成员目录构造初始化服务，得到控制范围下相同的运行路径。",
+    "assertion": [
+      "test/unit/SetupService.test.ts",
+      204,
+      204,
+      "toBe"
+    ]
+  },
+  {
+    "document": "05",
+    "case": "ghost",
+    "choice": 3,
+    "name": "多仓没有范围",
+    "trace": [
+      "E-05-01",
+      "E-05-06"
+    ],
+    "evidence": "E-05-06",
+    "stop": null,
+    "file": "lib/cli/SetupService.ts",
+    "line": 145,
+    "end": 150,
+    "scope": "SetupService.constructor",
+    "coverage": "直接覆盖",
+    "reason": "包含两个仓库的夹具触发缺范围异常。紧邻断言检查没有 projects.json。",
+    "assertion": [
+      "test/unit/SetupService.test.ts",
+      215,
+      217,
+      "toThrow"
+    ]
+  },
+  {
+    "document": "06",
+    "case": "daemon",
+    "choice": 0,
+    "name": "刚重启",
+    "trace": [
+      "E-06-05",
+      "E-06-01",
+      "E-06-02"
+    ],
+    "evidence": "E-06-02",
+    "stop": null,
+    "file": "bin/daemon-server.ts",
+    "line": 94,
+    "end": 99,
+    "scope": "main",
+    "coverage": "直接覆盖",
+    "reason": "以重启原因为输入，断言存储记录的状态为 failed，错误码与说明一致。",
+    "assertion": [
+      "test/unit/DaemonJobRunner.test.ts",
+      145,
+      148,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "06",
+    "case": "daemon",
+    "choice": 1,
+    "name": "探活成功",
+    "trace": [
+      "E-06-05",
+      "E-06-01",
+      "E-06-03"
+    ],
+    "evidence": "E-06-03",
+    "stop": null,
+    "file": "bin/daemon-server.ts",
+    "line": 109,
+    "end": 123,
+    "scope": "main",
+    "coverage": "间接覆盖",
+    "reason": "路由用例检查响应状态 200，没有覆盖进程自检的超时与响应体判断。",
+    "assertion": [
+      "test/unit/DaemonHealthRoute.test.ts",
+      119,
+      119,
+      "toBe"
+    ]
+  },
+  {
+    "document": "06",
+    "case": "daemon",
+    "choice": 2,
+    "name": "只有进程号",
+    "trace": [
+      "E-06-06"
+    ],
+    "evidence": "E-06-06",
+    "stop": null,
+    "file": "lib/daemon/runtime/DaemonSupervisor.ts",
+    "line": 70,
+    "end": 111,
+    "scope": "status",
+    "coverage": "仅源码",
+    "reason": "只有进程号的情况按状态读取实现判读。旧版本进程的 stale 用例不覆盖当前缺记录分支。",
+    "assertion": null
+  },
+  {
+    "document": "06",
+    "case": "daemon",
+    "choice": 3,
+    "name": "探测超时",
+    "trace": [
+      "E-06-06",
+      "E-06-07",
+      "E-06-08"
+    ],
+    "evidence": "E-06-08",
+    "stop": null,
+    "file": "lib/daemon/runtime/DaemonSupervisor.ts",
+    "line": 558,
+    "end": 576,
+    "scope": "fetchDaemonHealthUncached",
+    "coverage": "直接覆盖",
+    "reason": "模拟探测抛出超时，直接断言监督器报告 starting。身份失配是独立分支。",
+    "assertion": [
+      "test/unit/DaemonSupervisor.test.ts",
+      466,
+      466,
+      "toBe"
+    ]
+  },
+  {
+    "document": "06",
+    "case": "daemon",
+    "choice": 4,
+    "name": "身份不合",
+    "trace": [
+      "E-06-06",
+      "E-06-07"
+    ],
+    "evidence": "E-06-07",
+    "stop": null,
+    "file": "lib/daemon/runtime/DaemonSupervisor.ts",
+    "line": 112,
+    "end": 116,
+    "scope": "status",
+    "coverage": "直接覆盖",
+    "reason": "健康检查有响应但迁移版本不符。监督器报告进程存在且身份不匹配。",
+    "assertion": [
+      "test/unit/DaemonSupervisor.test.ts",
+      450,
+      450,
+      "toBe"
+    ]
+  },
+  {
+    "document": "07",
+    "case": "accepted",
+    "choice": 0,
+    "name": "参数无效",
+    "trace": [
+      "E-07-01",
+      "E-07-02"
+    ],
+    "evidence": "E-07-02",
+    "stop": null,
+    "file": "lib/http/middleware/validate.ts",
+    "line": 28,
+    "end": 45,
+    "scope": "validate",
+    "coverage": "间接覆盖",
+    "reason": "通用中间件测试用的是示例字段，直接断言 400。首扫上限和默认值来自生产合同。",
+    "assertion": [
+      "test/integration/ValidateMiddleware.test.ts",
+      90,
+      90,
+      "toBe"
+    ]
+  },
+  {
+    "document": "07",
+    "case": "accepted",
+    "choice": 1,
+    "name": "收到 202",
+    "trace": [
+      "E-07-01",
+      "E-07-02",
+      "E-07-06",
+      "E-07-03",
+      "E-07-04",
+      "E-07-05"
+    ],
+    "evidence": "E-07-05",
+    "stop": null,
+    "file": "lib/http/routes/jobs.ts",
+    "line": 301,
+    "end": 312,
+    "scope": "router.post /bootstrap",
+    "coverage": "间接覆盖",
+    "reason": "精确断言事件地址的构造结果，没有断言整个首扫 POST 的受理码。",
+    "assertion": [
+      "test/unit/JobsRoute.test.ts",
+      29,
+      31,
+      "toBe"
+    ]
+  },
+  {
+    "document": "07",
+    "case": "accepted",
+    "choice": 2,
+    "name": "执行失败",
+    "trace": [
+      "E-07-01",
+      "E-07-02",
+      "E-07-06",
+      "E-07-03",
+      "E-07-07"
+    ],
+    "evidence": "E-07-07",
+    "stop": null,
+    "file": "lib/daemon/jobs/DaemonJobRunner.ts",
+    "line": 110,
+    "end": 121,
+    "scope": "enqueueDaemonJob",
+    "coverage": "间接覆盖",
+    "reason": "模拟规划失败后断言存储中的任务失败，未要求客户端先收到 202。",
+    "assertion": [
+      "test/unit/DaemonJobRunnerPlanGate.test.ts",
+      454,
+      457,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "08",
+    "case": "persist",
+    "choice": 0,
+    "name": "只有推送",
+    "trace": [
+      "E-08-02"
+    ],
+    "evidence": "E-08-02",
+    "stop": null,
+    "file": "lib/daemon/observability/JobProcessEventRecorder.ts",
+    "line": 103,
+    "end": 108,
+    "scope": "record",
+    "coverage": "间接覆盖",
+    "reason": "断言回调收到事件编号、任务编号和内容，未经过真实 Socket.IO 客户端。",
+    "assertion": [
+      "test/unit/JobProcessEventRecorder.test.ts",
+      39,
+      46,
+      "toHaveBeenLastCalledWith"
+    ]
+  },
+  {
+    "document": "08",
+    "case": "persist",
+    "choice": 1,
+    "name": "没有可持久化事件",
+    "trace": [
+      "E-08-08"
+    ],
+    "evidence": "E-08-08",
+    "stop": null,
+    "file": "lib/daemon/observability/JobDisplaySnapshotStore.ts",
+    "line": 172,
+    "end": 188,
+    "scope": "buildIncompleteSnapshot",
+    "coverage": "直接覆盖",
+    "reason": "用例直接检查 evidenceIncomplete 的事件缺失原因，标记与格式校验可以同时成立。",
+    "assertion": [
+      "test/unit/JobsRoute.test.ts",
+      250,
+      255,
+      "toEqual"
+    ]
+  },
+  {
+    "document": "08",
+    "case": "persist",
+    "choice": 2,
+    "name": "文件缺失，事件仍在",
+    "trace": [
+      "E-08-07"
+    ],
+    "evidence": "E-08-07",
+    "stop": null,
+    "file": "lib/http/routes/jobs.ts",
+    "line": 414,
+    "end": 428,
+    "scope": "buildJobDisplaySnapshotResponse",
+    "coverage": "直接覆盖",
+    "reason": "调用展示响应函数后，断言返回的快照路径真实存在。",
+    "assertion": [
+      "test/unit/JobsRoute.test.ts",
+      169,
+      169,
+      "toBe"
+    ]
+  },
+  {
+    "document": "08",
+    "case": "persist",
+    "choice": 3,
+    "name": "事件跨页",
+    "trace": [
+      "E-08-04"
+    ],
+    "evidence": "E-08-04",
+    "stop": null,
+    "file": "lib/http/routes/jobs.ts",
+    "line": 202,
+    "end": 222,
+    "scope": "router.get /:jobId/events",
+    "coverage": "仅源码",
+    "reason": "游标之后还要截取最后 limit 项，未找到验证溢出页全部被补回的断言。",
+    "assertion": null
+  },
+  {
+    "document": "09",
+    "case": "identity",
+    "choice": 0,
+    "name": "路径有歧义",
+    "trace": [
+      "E-09-05"
+    ],
+    "evidence": "E-09-05",
+    "stop": null,
+    "file": "lib/project-scope/ProjectScopeAnalysis.ts",
+    "line": 269,
+    "end": 281,
+    "scope": "normalizeProjectScopeSourceRefForRuntime",
+    "coverage": "直接覆盖",
+    "reason": "交换同名文件的顺序并改变行号格式，仍明确拒绝歧义路径。",
+    "assertion": [
+      "test/unit/ProjectScopeAnalysis.test.ts",
+      56,
+      56,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "09",
+    "case": "identity",
+    "choice": 1,
+    "name": "规划和生成对同一份材料作判断",
+    "trace": [
+      "E-09-01",
+      "E-09-02",
+      "E-09-03",
+      "E-09-04"
+    ],
+    "evidence": "E-09-04",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+    "line": 180,
+    "end": 204,
+    "scope": "runColdStartProjectIndexWorkflow",
+    "coverage": "直接覆盖",
+    "reason": "逐个核对四种用途的回执，确认它们引用同一份来源和内容。",
+    "assertion": [
+      "test/unit/ProjectContextCertifiedAdapters.test.ts",
+      395,
+      400,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "09",
+    "case": "identity",
+    "choice": 2,
+    "name": "已有实时索引",
+    "trace": [
+      "E-09-08"
+    ],
+    "evidence": "E-09-08",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/execution/AiDimensionPreparation.ts",
+    "line": 167,
+    "end": 203,
+    "scope": "prepareAiDimensionPipeline",
+    "coverage": "直接覆盖",
+    "reason": "同一夹具再次准备时，断言新旧 generationId 相同。",
+    "assertion": [
+      "test/unit/ProjectContextCertifiedAdapters.test.ts",
+      92,
+      92,
+      "toBe"
+    ]
+  },
+  {
+    "document": "10",
+    "case": "plan",
+    "choice": 0,
+    "name": "普通计划可执行",
+    "trace": [
+      "E-10-01",
+      "E-10-02"
+    ],
+    "evidence": "E-10-02",
+    "stop": null,
+    "file": "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+    "line": 96,
+    "end": 120,
+    "scope": "runPlanSelectionGate",
+    "coverage": "直接覆盖",
+    "reason": "替身收到具体预算、计划维度、项目事实和 full 模式。",
+    "assertion": [
+      "test/unit/DaemonJobRunnerPlanGate.test.ts",
+      586,
+      599,
+      "toHaveBeenCalledWith"
+    ]
+  },
+  {
+    "document": "10",
+    "case": "plan",
+    "choice": 1,
+    "name": "规划失败",
+    "trace": [
+      "E-10-01",
+      "E-10-03"
+    ],
+    "evidence": "E-10-03",
+    "stop": null,
+    "file": "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+    "line": 113,
+    "end": 121,
+    "scope": "runPlanSelectionGate",
+    "coverage": "直接覆盖",
+    "reason": "规划模型拒绝请求后，断言生成工作流没有被调用。",
+    "assertion": [
+      "test/unit/DaemonJobRunnerPlanGate.test.ts",
+      453,
+      453,
+      "toHaveBeenCalled"
+    ]
+  },
+  {
+    "document": "10",
+    "case": "plan",
+    "choice": 2,
+    "name": "严格请求有缺项",
+    "trace": [
+      "E-10-07"
+    ],
+    "evidence": "E-10-07",
+    "stop": null,
+    "file": "lib/recipe-pipeline/RecipePipelineFacade.ts",
+    "line": 28,
+    "end": 33,
+    "scope": "executeRecipePipelineJob",
+    "coverage": "直接覆盖",
+    "reason": "缺少授权回执信息时明确拒绝该请求。",
+    "assertion": [
+      "test/unit/RecipePipelineFacadeStrict.test.ts",
+      53,
+      62,
+      "toThrow"
+    ]
+  },
+  {
+    "document": "10",
+    "case": "mining",
+    "choice": 0,
+    "name": "模块有持久增量",
+    "trace": [
+      "E-10-04",
+      "E-10-09"
+    ],
+    "evidence": "E-10-09",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/ModuleMiningWorkflow.ts",
+    "line": 25,
+    "end": 52,
+    "scope": "runModuleMiningWorkflow",
+    "coverage": "直接覆盖",
+    "reason": "模拟报告数为零，持久增量为二，断言成功结果记录了两个计数。",
+    "assertion": [
+      "test/unit/DaemonJobRunnerPlanGate.test.ts",
+      2323,
+      2360,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "10",
+    "case": "mining",
+    "choice": 1,
+    "name": "模块没有产出",
+    "trace": [
+      "E-10-04",
+      "E-10-09"
+    ],
+    "evidence": "E-10-09",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/ModuleMiningWorkflow.ts",
+    "line": 53,
+    "end": 71,
+    "scope": "runModuleMiningWorkflow",
+    "coverage": "直接覆盖",
+    "reason": "模块结果为空时，作业记录为 failed，错误信息为 moduleMining produced zero recipes。",
+    "assertion": [
+      "test/unit/DaemonJobRunnerPlanGate.test.ts",
+      2430,
+      2433,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "10",
+    "case": "mining",
+    "choice": 2,
+    "name": "深挖收益下降",
+    "trace": [
+      "E-10-04",
+      "E-10-08"
+    ],
+    "evidence": "E-10-08",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/DeepMiningRoundGate.ts",
+    "line": 50,
+    "end": 75,
+    "scope": "runDeepMiningRounds",
+    "coverage": "直接覆盖",
+    "reason": "两轮分别报告 2 和 0，断言停止原因为边际收益下降。",
+    "assertion": [
+      "test/unit/DaemonJobRunnerPlanGate.test.ts",
+      789,
+      809,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "11",
+    "case": "reset",
+    "choice": 0,
+    "name": "清表失败",
+    "trace": [
+      "E-11-01",
+      "E-11-02"
+    ],
+    "evidence": "E-11-02",
+    "stop": null,
+    "file": "lib/service/cleanup/CleanupService.ts",
+    "line": 324,
+    "end": 354,
+    "scope": "#clearTablesForFullReset",
+    "coverage": "直接覆盖",
+    "reason": "模拟任务事件表删除失败，断言全量重置明确拒绝继续。",
+    "assertion": [
+      "test/unit/CleanupService.test.ts",
+      134,
+      134,
+      "toThrow"
+    ]
+  },
+  {
+    "document": "11",
+    "case": "reset",
+    "choice": 1,
+    "name": "分析为空",
+    "trace": [
+      "E-11-01",
+      "E-11-02",
+      "E-11-03"
+    ],
+    "evidence": "E-11-03",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+    "line": 221,
+    "end": 228,
+    "scope": "runColdStartProjectIndexWorkflow",
+    "coverage": "仅源码",
+    "reason": "没有对真实空项目先做破坏性重置再断言结果的用例，执行次序按生产代码核对。",
+    "assertion": null
+  },
+  {
+    "document": "11",
+    "case": "reset",
+    "choice": 2,
+    "name": "跳过填充",
+    "trace": [
+      "E-11-01",
+      "E-11-02",
+      "E-11-03",
+      "E-11-04",
+      "E-11-08",
+      "E-11-05"
+    ],
+    "evidence": "E-11-05",
+    "stop": "跳过维度填充",
+    "file": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+    "line": 336,
+    "end": 364,
+    "scope": "runColdStartProjectIndexWorkflow",
+    "coverage": "间接覆盖",
+    "reason": "测试仅检查源码中存在填充开关，未运行两组命令行参数。",
+    "assertion": [
+      "test/unit/GenerateWorkflow.test.ts",
+      117,
+      117,
+      "toContain"
+    ]
+  },
+  {
+    "document": "12",
+    "case": "scan",
+    "choice": 0,
+    "name": "同路径改值",
+    "trace": [
+      "E-12-06"
+    ],
+    "evidence": "E-12-06",
+    "stop": null,
+    "file": "lib/project-facts/ProjectContextWorkflowFacts.ts",
+    "line": 817,
+    "end": 867,
+    "scope": "buildProjectContextFileDiffPlan",
+    "coverage": "仅源码",
+    "reason": "没有找到同路径仅改正文后直接验证本地 modified 字段的断言，按算法核实。",
+    "assertion": null
+  },
+  {
+    "document": "12",
+    "case": "scan",
+    "choice": 1,
+    "name": "文件改名",
+    "trace": [
+      "E-12-06",
+      "E-12-02"
+    ],
+    "evidence": "E-12-02",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+    "line": 280,
+    "end": 302,
+    "scope": "runIncrementalRescanWorkflow",
+    "coverage": "仅源码",
+    "reason": "没有用例在一次完整重扫中同时验证改名、来源表和条目文件。",
+    "assertion": null
+  },
+  {
+    "document": "12",
+    "case": "scan",
+    "choice": 2,
+    "name": "快照缺失",
+    "trace": [
+      "E-12-06"
+    ],
+    "evidence": "E-12-06",
+    "stop": null,
+    "file": "lib/project-facts/ProjectContextWorkflowFacts.ts",
+    "line": 817,
+    "end": 867,
+    "scope": "buildProjectContextFileDiffPlan",
+    "coverage": "仅源码",
+    "reason": "首次无历史清单进入全量评估的分支按本地实现核对。",
+    "assertion": null
+  },
+  {
+    "document": "12",
+    "case": "rescan",
+    "choice": 0,
+    "name": "只核实",
+    "trace": [
+      "E-12-08",
+      "E-12-04"
+    ],
+    "evidence": "E-12-04",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+    "line": 511,
+    "end": 530,
+    "scope": "runIncrementalRescanWorkflow",
+    "coverage": "直接覆盖",
+    "reason": "夹具直接断言 api 只验证、ui 产出、storage 跳过三个决定。",
+    "assertion": [
+      "test/unit/KnowledgeRescanPlan.test.ts",
+      105,
+      111,
+      "toEqual"
+    ]
+  },
+  {
+    "document": "12",
+    "case": "rescan",
+    "choice": 1,
+    "name": "需要补写",
+    "trace": [
+      "E-12-08",
+      "E-12-04"
+    ],
+    "evidence": "E-12-04",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+    "line": 511,
+    "end": 530,
+    "scope": "runIncrementalRescanWorkflow",
+    "coverage": "直接覆盖",
+    "reason": "夹具直接断言 api 只验证、ui 产出、storage 跳过三个决定。",
+    "assertion": [
+      "test/unit/KnowledgeRescanPlan.test.ts",
+      105,
+      111,
+      "toEqual"
+    ]
+  },
+  {
+    "document": "12",
+    "case": "rescan",
+    "choice": 2,
+    "name": "未启用等待",
+    "trace": [
+      "E-12-03"
+    ],
+    "evidence": "E-12-03",
+    "stop": "未确认演化执行",
+    "file": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+    "line": 406,
+    "end": 440,
+    "scope": "runIncrementalRescanWorkflow",
+    "coverage": "仅源码",
+    "reason": "等待选项不决定是否有演化候选；未确认命中时不推断已调用演化模型。",
+    "assertion": null
+  },
+  {
+    "document": "13",
+    "case": "ai",
+    "choice": 0,
+    "name": "执行条件缺失",
+    "trace": [
+      "E-13-01",
+      "E-13-02"
+    ],
+    "evidence": "E-13-02",
+    "stop": "不进入执行器",
+    "file": "lib/recipe-pipeline/generate/execution/AiDimensionPreparation.ts",
+    "line": 238,
+    "end": 249,
+    "scope": "emitAiDimensionAiUnavailable",
+    "coverage": "仅源码",
+    "reason": "仅从准备分支与事件归类可以看出跳过，现有异常事件夹具没有直接断言此处的 ai-unavailable。",
+    "assertion": null
+  },
+  {
+    "document": "13",
+    "case": "ai",
+    "choice": 1,
+    "name": "缺少维度",
+    "trace": [
+      "E-13-01",
+      "E-13-02",
+      "E-13-06",
+      "E-13-03",
+      "E-13-04"
+    ],
+    "evidence": "E-13-04",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/execution/AiDimensionSessionRunner.ts",
+    "line": 298,
+    "end": 315,
+    "scope": "consumeGenerateSessionResult",
+    "coverage": "直接覆盖",
+    "reason": "子维度 ui 未返回时直接断言缺失回调收到 ui。",
+    "assertion": [
+      "test/unit/GenerateSessionConsumer.test.ts",
+      59,
+      59,
+      "toHaveBeenCalledWith"
+    ]
+  },
+  {
+    "document": "13",
+    "case": "ai",
+    "choice": 2,
+    "name": "有成功提交",
+    "trace": [
+      "E-13-01",
+      "E-13-02",
+      "E-13-06",
+      "E-13-03",
+      "E-13-07",
+      "E-13-08",
+      "E-13-05"
+    ],
+    "evidence": "E-13-05",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/execution/consumers/DimensionResultConsumer.ts",
+    "line": 467,
+    "end": 492,
+    "scope": "consumeGenerateDimensionResult",
+    "coverage": "直接覆盖",
+    "reason": "已恢复的超时夹具明确断言两个去重后的来源位置。",
+    "assertion": [
+      "test/unit/GenerateDimensionConsumer.test.ts",
+      139,
+      139,
+      "toEqual"
+    ]
+  },
+  {
+    "document": "13",
+    "case": "ai",
+    "choice": 3,
+    "name": "收到分析文字",
+    "trace": [
+      "E-13-01",
+      "E-13-02",
+      "E-13-06",
+      "E-13-03",
+      "E-13-07",
+      "E-13-08"
+    ],
+    "evidence": "E-13-08",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/execution/AgentRunProjections.ts",
+    "line": 401,
+    "end": 430,
+    "scope": "projectGenerateDimensionAgentOutput",
+    "coverage": "间接覆盖",
+    "reason": "测试区分一个成功和一个被拒的提交，不包含只有文字、没有任何工具结果的完整会话。",
+    "assertion": [
+      "test/unit/GenerateProjection.test.ts",
+      449,
+      466,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "14",
+    "case": "publish",
+    "choice": 0,
+    "name": "只查了准备度",
+    "trace": [
+      "E-14-01"
+    ],
+    "evidence": "E-14-01",
+    "stop": null,
+    "file": "lib/http/routes/knowledge.ts",
+    "line": 223,
+    "end": 228,
+    "scope": "router.get /:id/retrieval-readiness",
+    "coverage": "直接覆盖",
+    "reason": "提供方离线和索引待建都可以出现在 ready 为真的测试报告里。",
+    "assertion": [
+      "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+      164,
+      173,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "14",
+    "case": "publish",
+    "choice": 1,
+    "name": "单条成功",
+    "trace": [
+      "E-14-02",
+      "E-14-03"
+    ],
+    "evidence": "E-14-03",
+    "stop": null,
+    "file": "lib/http/routes/knowledge.ts",
+    "line": 340,
+    "end": 358,
+    "scope": "router.patch /:id/publish",
+    "coverage": "直接覆盖",
+    "reason": "替身返回条目后，路由响应包含 active 与刷新报告。未在此断言中读回文件。",
+    "assertion": [
+      "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+      222,
+      232,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "14",
+    "case": "publish",
+    "choice": 2,
+    "name": "回执缺失",
+    "trace": [
+      "E-14-02",
+      "E-14-04"
+    ],
+    "evidence": "E-14-04",
+    "stop": null,
+    "file": "lib/shared/knowledge-write-receipt.ts",
+    "line": 32,
+    "end": 49,
+    "scope": "requireKnowledgeWriteReceipt",
+    "coverage": "直接覆盖",
+    "reason": "包含发布在内的参数化路由测试断言 unknown、requiresReadback 和 retryable 为假。",
+    "assertion": [
+      "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+      75,
+      88,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "14",
+    "case": "publish",
+    "choice": 3,
+    "name": "未确认",
+    "trace": [
+      "E-14-06"
+    ],
+    "evidence": "E-14-06",
+    "stop": null,
+    "file": "lib/http/routes/knowledge.ts",
+    "line": 331,
+    "end": 336,
+    "scope": "router.patch /:id/publish",
+    "coverage": "直接覆盖",
+    "reason": "没有确认的单条请求未调用发布方法。",
+    "assertion": [
+      "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+      204,
+      204,
+      "toHaveBeenCalled"
+    ]
+  },
+  {
+    "document": "14",
+    "case": "batch",
+    "choice": 0,
+    "name": "一项未知",
+    "trace": [
+      "E-14-07",
+      "E-14-09"
+    ],
+    "evidence": "E-14-09",
+    "stop": null,
+    "file": "lib/http/routes/knowledge.ts",
+    "line": 503,
+    "end": 518,
+    "scope": "router.post /batch-publish",
+    "coverage": "直接覆盖",
+    "reason": "测试比较 published 数组中成功条目的 id 和标题，并未把整个请求集合当成成功。",
+    "assertion": [
+      "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+      127,
+      129,
+      "toEqual"
+    ]
+  },
+  {
+    "document": "14",
+    "case": "batch",
+    "choice": 1,
+    "name": "全部未知",
+    "trace": [
+      "E-14-07",
+      "E-14-08"
+    ],
+    "evidence": "E-14-08",
+    "stop": null,
+    "file": "lib/http/routes/knowledge.ts",
+    "line": 511,
+    "end": 528,
+    "scope": "router.post /batch-publish",
+    "coverage": "直接覆盖",
+    "reason": "全部未知的批量夹具明确断言 published 为空、unknownCount 为二、partial 为假。",
+    "assertion": [
+      "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+      163,
+      172,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "14",
+    "case": "batch",
+    "choice": 2,
+    "name": "缺少未知摘要",
+    "trace": [
+      "E-14-07"
+    ],
+    "evidence": "E-14-07",
+    "stop": null,
+    "file": "lib/http/routes/knowledge.ts",
+    "line": 720,
+    "end": 730,
+    "scope": "unknownWriteSummary",
+    "coverage": "仅源码",
+    "reason": "unknownCount 为零时返回空对象。混合成功和未知的用例不覆盖这个分支。",
+    "assertion": null
+  },
+  {
+    "document": "15",
+    "case": "write",
+    "choice": 0,
+    "name": "空回执",
+    "trace": [
+      "E-15-01",
+      "E-15-03"
+    ],
+    "evidence": "E-15-03",
+    "stop": null,
+    "file": "lib/shared/knowledge-write-receipt.ts",
+    "line": 32,
+    "end": 48,
+    "scope": "requireKnowledgeWriteReceipt",
+    "coverage": "直接覆盖",
+    "reason": "更新在参数化用例中，断言 unknown、requiresReadback 和 retryable 为假。",
+    "assertion": [
+      "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+      75,
+      88,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "15",
+    "case": "write",
+    "choice": 1,
+    "name": "文件写后读库异常",
+    "trace": [
+      "E-15-01",
+      "E-15-04"
+    ],
+    "evidence": "E-15-04",
+    "stop": null,
+    "file": "lib/http/routes/knowledge.ts",
+    "line": 300,
+    "end": 306,
+    "scope": "router.patch /:id",
+    "coverage": "直接覆盖",
+    "reason": "注入分歧错误后，路由测试检查传出的是同一异常对象，不涉及完整服务器序列化。",
+    "assertion": [
+      "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+      144,
+      151,
+      "toBe"
+    ]
+  },
+  {
+    "document": "15",
+    "case": "write",
+    "choice": 2,
+    "name": "有条目回执",
+    "trace": [
+      "E-15-01",
+      "E-15-02"
+    ],
+    "evidence": "E-15-02",
+    "stop": null,
+    "file": "lib/shared/knowledge-write-receipt.ts",
+    "line": 32,
+    "end": 49,
+    "scope": "requireKnowledgeWriteReceipt",
+    "coverage": "直接覆盖",
+    "reason": "路由替身返回含新标题和 pending 的条目，断言响应完整保留这些字段。",
+    "assertion": [
+      "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+      187,
+      190,
+      "toEqual"
+    ]
+  },
+  {
+    "document": "16",
+    "case": "index",
+    "choice": 0,
+    "name": "索引报错",
+    "trace": [
+      "E-16-01"
+    ],
+    "evidence": "E-16-01",
+    "stop": null,
+    "file": "lib/http/routes/knowledge.ts",
+    "line": 737,
+    "end": 762,
+    "scope": "refreshKnowledgeSearchSurface",
+    "coverage": "仅源码",
+    "reason": "成功刷新夹具不验证异常。此处依据 catch 写入 searchIndex.error 的语句。",
+    "assertion": null
+  },
+  {
+    "document": "16",
+    "case": "index",
+    "choice": 1,
+    "name": "向量排队",
+    "trace": [
+      "E-16-02"
+    ],
+    "evidence": "E-16-02",
+    "stop": null,
+    "file": "lib/http/routes/knowledge.ts",
+    "line": 763,
+    "end": 785,
+    "scope": "refreshKnowledgeSearchSurface",
+    "coverage": "直接覆盖",
+    "reason": "测试响应同时包含 active、reconciled 为真和 missingQueued 为一。",
+    "assertion": [
+      "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+      222,
+      232,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "16",
+    "case": "index",
+    "choice": 2,
+    "name": "语义降级",
+    "trace": [
+      "E-16-08",
+      "E-16-03",
+      "E-16-04"
+    ],
+    "evidence": "E-16-04",
+    "stop": null,
+    "file": "lib/http/routes/search.ts",
+    "line": 371,
+    "end": 388,
+    "scope": "buildResidentSearchMeta",
+    "coverage": "直接覆盖",
+    "reason": "模拟嵌入失败，断言实际模式为 sparse-rrf，semanticUsed 与 vectorUsed 均为假。",
+    "assertion": [
+      "test/unit/SearchRouteTelemetry.test.ts",
+      151,
+      159,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "16",
+    "case": "fallback",
+    "choice": 0,
+    "name": "兼容模式",
+    "trace": [
+      "E-16-08",
+      "E-16-03",
+      "E-16-05"
+    ],
+    "evidence": "E-16-05",
+    "stop": null,
+    "file": "lib/http/routes/search.ts",
+    "line": 197,
+    "end": 229,
+    "scope": "handleResidentSearch",
+    "coverage": "直接覆盖",
+    "reason": "让搜索引擎抛错并请求 semantic，断言兼容模式、降级原因和未使用向量。",
+    "assertion": [
+      "test/unit/SearchRouteTelemetry.test.ts",
+      281,
+      292,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "16",
+    "case": "fallback",
+    "choice": 1,
+    "name": "重复计数",
+    "trace": [
+      "E-16-08",
+      "E-16-03",
+      "E-16-05",
+      "E-16-06"
+    ],
+    "evidence": "E-16-06",
+    "stop": null,
+    "file": "lib/http/routes/search.ts",
+    "line": 248,
+    "end": 267,
+    "scope": "buildSearchCompatibilityFallback",
+    "coverage": "仅源码",
+    "reason": "降级测试使用空页，无法证明非空分组是不是去重。此处只按分组赋值与求和实现解释。",
+    "assertion": null
+  },
+  {
+    "document": "17",
+    "case": "guard",
+    "choice": 0,
+    "name": "只有正文",
+    "trace": [
+      "E-17-01"
+    ],
+    "evidence": "E-17-01",
+    "stop": "尚未创建规则",
+    "file": "lib/shared/schemas/http-requests.ts",
+    "line": 91,
+    "end": 108,
+    "scope": "CreateGuardRuleBody",
+    "coverage": "仅源码",
+    "reason": "只有说明文字时不能证明已请求创建规则，需另查匹配条件和语言。",
+    "assertion": null
+  },
+  {
+    "document": "17",
+    "case": "guard",
+    "choice": 1,
+    "name": "已停用",
+    "trace": [
+      "E-17-05"
+    ],
+    "evidence": "E-17-05",
+    "stop": null,
+    "file": "lib/http/routes/guardRules.ts",
+    "line": 275,
+    "end": 285,
+    "scope": "router.patch /:id/enable",
+    "coverage": "间接覆盖",
+    "reason": "服务夹具直接验证停用并同步后不再命中。没有通过 HTTP 确认入口。",
+    "assertion": [
+      "test/unit/GuardModuleFileFirst.test.ts",
+      60,
+      64,
+      "toBe"
+    ]
+  },
+  {
+    "document": "17",
+    "case": "guard",
+    "choice": 2,
+    "name": "已执行",
+    "trace": [
+      "E-17-06",
+      "E-17-03"
+    ],
+    "evidence": "E-17-03",
+    "stop": null,
+    "file": "lib/http/routes/guard.ts",
+    "line": 58,
+    "end": 75,
+    "scope": "router.post /file",
+    "coverage": "直接覆盖",
+    "reason": "通过真实文件检查端点确认返回违规数组。该断言没有要求某个具体规则命中。",
+    "assertion": [
+      "test/integration/TaskGuardApi.test.ts",
+      67,
+      67,
+      "toBe"
+    ]
+  },
+  {
+    "document": "17",
+    "case": "file-input",
+    "choice": 0,
+    "name": "缺少文件路径",
+    "trace": [
+      "E-17-06"
+    ],
+    "evidence": "E-17-06",
+    "stop": null,
+    "file": "lib/shared/schemas/http-requests.ts",
+    "line": 239,
+    "end": 243,
+    "scope": "GuardFileBody",
+    "coverage": "直接覆盖",
+    "reason": "携带代码但缺少文件路径时，真实端点返回 success 为假。空字符串分支依据实现。",
+    "assertion": [
+      "test/integration/TaskGuardApi.test.ts",
+      74,
+      74,
+      "toBe"
+    ]
+  },
+  {
+    "document": "17",
+    "case": "file-input",
+    "choice": 1,
+    "name": "空内容",
+    "trace": [
+      "E-17-06"
+    ],
+    "evidence": "E-17-06",
+    "stop": null,
+    "file": "lib/shared/schemas/http-requests.ts",
+    "line": 239,
+    "end": 243,
+    "scope": "GuardFileBody",
+    "coverage": "仅源码",
+    "reason": "空字符串由 !code 分支触发读取。缺少 filePath 的拒绝用例无法证明本次文件读取成功。",
+    "assertion": null
+  },
+  {
+    "document": "17",
+    "case": "file-input",
+    "choice": 2,
+    "name": "只查片段",
+    "trace": [
+      "E-17-08"
+    ],
+    "evidence": "E-17-08",
+    "stop": null,
+    "file": "lib/shared/schemas/http-requests.ts",
+    "line": 121,
+    "end": 125,
+    "scope": "CheckCodeBody",
+    "coverage": "间接覆盖",
+    "reason": "服务夹具以指定语言检查代码。HTTP 的 ruleIds 筛选没有在该断言中验证。",
+    "assertion": [
+      "test/unit/GuardModuleFileFirst.test.ts",
+      52,
+      56,
+      "toBe"
+    ]
+  },
+  {
+    "document": "18",
+    "case": "sandbox",
+    "choice": 0,
+    "name": "诊断为真",
+    "trace": [
+      "E-18-01",
+      "E-18-02"
+    ],
+    "evidence": "E-18-02",
+    "stop": null,
+    "file": "lib/sandbox/SandboxExecutor.ts",
+    "line": 45,
+    "end": 65,
+    "scope": "sandboxExec",
+    "coverage": "直接覆盖",
+    "reason": "macOS 上可用时，集成测试验证文件读取示例的 sandboxed 为真，不代表当前机器实测。",
+    "assertion": [
+      "test/integration/SandboxExecution.test.ts",
+      66,
+      66,
+      "toBe"
+    ]
+  },
+  {
+    "document": "18",
+    "case": "sandbox",
+    "choice": 1,
+    "name": "诊断为假",
+    "trace": [
+      "E-18-01",
+      "E-18-03",
+      "E-18-05"
+    ],
+    "evidence": "E-18-05",
+    "stop": null,
+    "file": "lib/sandbox/SandboxExecutor.ts",
+    "line": 251,
+    "end": 260,
+    "scope": "directExec",
+    "coverage": "直接覆盖",
+    "reason": "注入退出码为零且未隔离的执行结果，检查经工具路由返回的 fallbackUsed 为真。",
+    "assertion": [
+      "test/unit/ToolContextFactory.test.ts",
+      61,
+      61,
+      "toBe"
+    ]
+  },
+  {
+    "document": "19",
+    "case": "cancel",
+    "choice": 0,
+    "name": "用户取消",
+    "trace": [
+      "E-19-01",
+      "E-19-05",
+      "E-19-03"
+    ],
+    "evidence": "E-19-03",
+    "stop": null,
+    "file": "lib/daemon/jobs/DaemonJobRunner.ts",
+    "line": 352,
+    "end": 381,
+    "scope": "cancelDaemonJob",
+    "coverage": "直接覆盖",
+    "reason": "检查取消后的任务、会话与摘要，五项完成、九项取消、零项失败。",
+    "assertion": [
+      "test/unit/DaemonJobRunner.test.ts",
+      219,
+      234,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "19",
+    "case": "cancel",
+    "choice": 1,
+    "name": "进程重启",
+    "trace": [
+      "E-19-04"
+    ],
+    "evidence": "E-19-04",
+    "stop": null,
+    "file": "bin/daemon-server.ts",
+    "line": 94,
+    "end": 99,
+    "scope": "main",
+    "coverage": "直接覆盖",
+    "reason": "直接断言重启处理后的存储状态与 DAEMON_RESTARTED，关闭分支由生产代码核对。",
+    "assertion": [
+      "test/unit/DaemonJobRunner.test.ts",
+      145,
+      148,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "19",
+    "case": "cancel",
+    "choice": 2,
+    "name": "收到迟到事件",
+    "trace": [
+      "E-19-10"
+    ],
+    "evidence": "E-19-10",
+    "stop": null,
+    "file": "lib/http/routes/jobs.ts",
+    "line": 624,
+    "end": 660,
+    "scope": "resolveJobStatusForResponse",
+    "coverage": "直接覆盖",
+    "reason": "用例设置持久状态已取消、晚到会话显示成功，直接断言响应仍为 cancelled。该用例检查 HTTP 投影。",
+    "assertion": [
+      "test/unit/JobsRoute.test.ts",
+      524,
+      524,
+      "toBe"
+    ]
+  },
+  {
+    "document": "19",
+    "case": "cancel",
+    "choice": 3,
+    "name": "会话不匹配",
+    "trace": [
+      "E-19-01",
+      "E-19-08"
+    ],
+    "evidence": "E-19-08",
+    "stop": null,
+    "file": "lib/daemon/jobs/DaemonJobRunner.ts",
+    "line": 382,
+    "end": 406,
+    "scope": "cancelDaemonJob",
+    "coverage": "直接覆盖",
+    "reason": "未关联当前生成会话的重扫夹具对覆盖账本写入的收尾参数做了断言，不代表每次清理都能成功。",
+    "assertion": [
+      "test/unit/DaemonJobRunner.test.ts",
+      315,
+      325,
+      "toHaveBeenCalledWith"
+    ]
+  },
+  {
+    "document": "19",
+    "case": "partial",
+    "choice": 0,
+    "name": "有成功项",
+    "trace": [
+      "E-19-01",
+      "E-19-05",
+      "E-19-06"
+    ],
+    "evidence": "E-19-06",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts",
+    "line": 615,
+    "end": 625,
+    "scope": "#finishSession",
+    "coverage": "直接覆盖",
+    "reason": "分类器收到带错误完成和 14 项成功时，断言返回 completed。",
+    "assertion": [
+      "test/unit/BootstrapStatusClassification.test.ts",
+      14,
+      16,
+      "toBe"
+    ]
+  },
+  {
+    "document": "19",
+    "case": "partial",
+    "choice": 1,
+    "name": "零成功",
+    "trace": [
+      "E-19-01",
+      "E-19-05",
+      "E-19-07"
+    ],
+    "evidence": "E-19-07",
+    "stop": null,
+    "file": "lib/daemon/jobs/DaemonJobRunner.ts",
+    "line": 1038,
+    "end": 1053,
+    "scope": "classifyBootstrapSessionForJob",
+    "coverage": "直接覆盖",
+    "reason": "分类器收到 completed_with_errors 且成功数为 0 时断言 failed。缺失值由同文件另一用例覆盖。",
+    "assertion": [
+      "test/unit/BootstrapStatusClassification.test.ts",
+      20,
+      22,
+      "toBe"
+    ]
+  },
+  {
+    "document": "19",
+    "case": "partial",
+    "choice": 2,
+    "name": "完成数缺失",
+    "trace": [
+      "E-19-01",
+      "E-19-05",
+      "E-19-07"
+    ],
+    "evidence": "E-19-07",
+    "stop": null,
+    "file": "lib/daemon/jobs/bootstrapStatusClassification.ts",
+    "line": 18,
+    "end": 33,
+    "scope": "classifyBootstrapErrorStatus",
+    "coverage": "直接覆盖",
+    "reason": "分类器在 completed_with_errors 下收到空完成数，断言结果为 failed。",
+    "assertion": [
+      "test/unit/BootstrapStatusClassification.test.ts",
+      26,
+      28,
+      "toBe"
+    ]
+  },
+  {
+    "document": "21",
+    "case": "proof",
+    "choice": 0,
+    "name": "结构存在",
+    "trace": [
+      "E-21-06"
+    ],
+    "evidence": "E-21-06",
+    "stop": null,
+    "file": "bin/cli.ts",
+    "line": 1335,
+    "end": 1344,
+    "scope": "alembic search <query>",
+    "coverage": "间接覆盖",
+    "reason": "FullPipeline 的返回值断言未比较创建条目的编号，也未要求 items 非空。",
+    "assertion": [
+      "test/e2e/FullPipeline.test.ts",
+      83,
+      83,
+      "toBeDefined"
+    ]
+  },
+  {
+    "document": "21",
+    "case": "proof",
+    "choice": 1,
+    "name": "比对编号",
+    "trace": [
+      "E-21-02"
+    ],
+    "evidence": "E-21-02",
+    "stop": null,
+    "file": "lib/injection/modules/KnowledgeRetrievalModule.ts",
+    "line": 23,
+    "end": 38,
+    "scope": "registerKnowledgeRetrieval",
+    "coverage": "直接覆盖",
+    "reason": "搜索引擎集成测试检查首条元素的 id。该用例验证独立的预置记录。",
+    "assertion": [
+      "test/integration/SearchPipeline.test.ts",
+      243,
+      243,
+      "toBe"
+    ]
+  },
+  {
+    "document": "21",
+    "case": "proof",
+    "choice": 2,
+    "name": "停用后再启用",
+    "trace": [
+      "E-21-03",
+      "E-21-04",
+      "E-21-05"
+    ],
+    "evidence": "E-21-05",
+    "stop": null,
+    "file": "lib/http/routes/guardRules.ts",
+    "line": 275,
+    "end": 286,
+    "scope": "router.patch /:id/enable",
+    "coverage": "直接覆盖",
+    "reason": "明确断言重新启用后出现同一个 ruleId。",
+    "assertion": [
+      "test/unit/GuardModuleFileFirst.test.ts",
+      68,
+      72,
+      "toBe"
+    ]
+  },
+  {
+    "document": "22",
+    "case": "cas",
+    "choice": 0,
+    "name": "私有激活",
+    "trace": [
+      "E-22-01",
+      "E-22-02"
+    ],
+    "evidence": "E-22-02",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/strict/StrictPrivateCorpusRuntime.ts",
+    "line": 778,
+    "end": 806,
+    "scope": "persistStrictContentReadyProposal",
+    "coverage": "仅源码",
+    "reason": "此处核对私有条目的 active 检查。公开提交尚未发生，不能用整库终态断言替代。",
+    "assertion": null
+  },
+  {
+    "document": "22",
+    "case": "cas",
+    "choice": 1,
+    "name": "回执丢失",
+    "trace": [
+      "E-22-01",
+      "E-22-02",
+      "E-22-03"
+    ],
+    "evidence": "E-22-03",
+    "stop": "未进入公开准备",
+    "file": "lib/recipe-pipeline/generate/strict/StrictPrivateCorpusRuntime.ts",
+    "line": 794,
+    "end": 804,
+    "scope": "persistStrictContentReadyProposal",
+    "coverage": "直接覆盖",
+    "reason": "夹具使私有发布已写入却不返回回执，直接断言日志未进入 PUBLIC_CAS_PREPARED。",
+    "assertion": [
+      "test/integration/StrictRecipePipelineFacade.integration.test.ts",
+      112,
+      112,
+      "toContain"
+    ]
+  },
+  {
+    "document": "22",
+    "case": "cas",
+    "choice": 2,
+    "name": "指针已经一致",
+    "trace": [
+      "E-22-06"
+    ],
+    "evidence": "E-22-06",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/strict/PublicRouteCas.ts",
+    "line": 55,
+    "end": 62,
+    "scope": "commitPreparedPublicRoute",
+    "coverage": "直接覆盖",
+    "reason": "再次提交同一份准备内容，返回 recovered 与原摘要。",
+    "assertion": [
+      "test/unit/StrictResetAndPublicCas.test.ts",
+      251,
+      257,
+      "toEqual"
+    ]
+  },
+  {
+    "document": "22",
+    "case": "cas",
+    "choice": 3,
+    "name": "指针不匹配",
+    "trace": [
+      "E-22-07"
+    ],
+    "evidence": "E-22-07",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/strict/PublicRouteCas.ts",
+    "line": 55,
+    "end": 64,
+    "scope": "commitPreparedPublicRoute",
+    "coverage": "直接覆盖",
+    "reason": "新目标使用过期预期值，调用以 CAS_CONFLICT 失败。",
+    "assertion": [
+      "test/unit/StrictResetAndPublicCas.test.ts",
+      259,
+      268,
+      "toThrow"
+    ]
+  },
+  {
+    "document": "22",
+    "case": "cas",
+    "choice": 4,
+    "name": "已有最终记录",
+    "trace": [
+      "E-22-08"
+    ],
+    "evidence": "E-22-08",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+    "line": 250,
+    "end": 264,
+    "scope": "runStrictColdStartProductionInternal",
+    "coverage": "间接覆盖",
+    "reason": "同一操作重放返回 FINALIZED，该断言未覆盖每一种路由冲突。",
+    "assertion": [
+      "test/integration/StrictRecipePipelineFacade.integration.test.ts",
+      937,
+      937,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "j1",
+    "case": "setup-summary",
+    "choice": 0,
+    "name": "向量服务未注册",
+    "trace": [
+      "E-J1-01",
+      "E-J1-05"
+    ],
+    "evidence": "E-J1-05",
+    "stop": null,
+    "file": "lib/cli/SetupService.ts",
+    "line": 209,
+    "end": 223,
+    "scope": "run",
+    "coverage": "仅源码",
+    "reason": "未找到同时核对汇总计数和向量跳过原因的用例。",
+    "assertion": null
+  },
+  {
+    "document": "j1",
+    "case": "setup-summary",
+    "choice": 1,
+    "name": "没有活跃代次",
+    "trace": [
+      "E-J1-06",
+      "E-J1-07",
+      "E-J1-08"
+    ],
+    "evidence": "E-J1-08",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/runtime/UiStartupTasks.ts",
+    "line": 116,
+    "end": 142,
+    "scope": "runUiStartupTasks",
+    "coverage": "直接覆盖",
+    "reason": "夹具维护结果为 planned，活跃代次为空。并未生成真实向量。",
+    "assertion": [
+      "test/unit/UiStartupRecipeGeneration.test.ts",
+      14,
+      17,
+      "toEqual"
+    ]
+  },
+  {
+    "document": "j1",
+    "case": "setup-summary",
+    "choice": 2,
+    "name": "已有仓库数据",
+    "trace": [
+      "E-J1-01",
+      "E-J1-02"
+    ],
+    "evidence": "E-J1-02",
+    "stop": null,
+    "file": "lib/cli/SetupService.ts",
+    "line": 580,
+    "end": 623,
+    "scope": "stepDatabase",
+    "coverage": "间接覆盖",
+    "reason": "仅检查数据库实例可用。setup 的同步参数与 finally 由源码核对。",
+    "assertion": [
+      "test/integration/GenerateLifecycle.test.ts",
+      55,
+      55,
+      "toBeDefined"
+    ]
+  },
+  {
+    "document": "j2",
+    "case": "report",
+    "choice": 0,
+    "name": "缺少等待参数",
+    "trace": [
+      "E-J2-02",
+      "E-J2-03",
+      "E-J2-05"
+    ],
+    "evidence": "E-J2-05",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+    "line": 903,
+    "end": 918,
+    "scope": "runIncrementalRescanWorkflow",
+    "coverage": "仅源码",
+    "reason": "这是入口、分派与返回逻辑组合的静态推论，未在真实项目复现。",
+    "assertion": null
+  },
+  {
+    "document": "j2",
+    "case": "report",
+    "choice": 1,
+    "name": "有等待参数",
+    "trace": [
+      "E-J2-02",
+      "E-J2-04"
+    ],
+    "evidence": "E-J2-04",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+    "line": 772,
+    "end": 779,
+    "scope": "runIncrementalRescanWorkflow",
+    "coverage": "间接覆盖",
+    "reason": "断言计划中的执行维度，未观察真实 CLI 等待。",
+    "assertion": [
+      "test/unit/KnowledgeRescanPlan.test.ts",
+      102,
+      102,
+      "toEqual"
+    ]
+  },
+  {
+    "document": "j2",
+    "case": "report",
+    "choice": 2,
+    "name": "执行集合为空",
+    "trace": [
+      "E-J2-02",
+      "E-J2-05"
+    ],
+    "evidence": "E-J2-05",
+    "stop": null,
+    "file": "lib/project-facts/ProjectContextPresenters.ts",
+    "line": 89,
+    "end": 100,
+    "scope": "presentProjectContextRescanResponse",
+    "coverage": "仅源码",
+    "reason": "执行集合为空时，展示函数的 asyncFill 条件不成立。",
+    "assertion": null
+  },
+  {
+    "document": "j5",
+    "case": "timeout",
+    "choice": 0,
+    "name": "生产阶段",
+    "trace": [
+      "E-J5-01"
+    ],
+    "evidence": "E-J5-01",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/execution/AgentRunProjections.ts",
+    "line": 101,
+    "end": 120,
+    "scope": "isRecoverableProducerTimeoutIssue",
+    "coverage": "直接覆盖",
+    "reason": "生产总结超时且已有一次成功提交的夹具通过恢复判定。",
+    "assertion": [
+      "test/unit/GenerateProjection.test.ts",
+      543,
+      550,
+      "toBe"
+    ]
+  },
+  {
+    "document": "j5",
+    "case": "timeout",
+    "choice": 1,
+    "name": "分析阶段",
+    "trace": [
+      "E-J5-01",
+      "E-J5-05"
+    ],
+    "evidence": "E-J5-05",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/execution/AgentRunProjections.ts",
+    "line": 111,
+    "end": 120,
+    "scope": "isRecoverableProducerTimeoutIssue",
+    "coverage": "直接覆盖",
+    "reason": "对只标记分析阶段超时的输入，断言恢复判定为假。",
+    "assertion": [
+      "test/unit/GenerateProjection.test.ts",
+      551,
+      572,
+      "toBe"
+    ]
+  },
+  {
+    "document": "j5",
+    "case": "timeout",
+    "choice": 2,
+    "name": "没有成功提交",
+    "trace": [
+      "E-J5-01"
+    ],
+    "evidence": "E-J5-01",
+    "stop": "不满足超时例外",
+    "file": "lib/recipe-pipeline/generate/execution/AgentRunProjections.ts",
+    "line": 101,
+    "end": 120,
+    "scope": "isRecoverableProducerTimeoutIssue",
+    "coverage": "仅源码",
+    "reason": "收集器要求成功数量大于零。正例中有一次成功，不能把正例用于零成功分支。",
+    "assertion": null
+  },
+  {
+    "document": "j6",
+    "case": "switch",
+    "choice": 0,
+    "name": "只选乙",
+    "trace": [
+      "E-J6-01"
+    ],
+    "evidence": "E-J6-01",
+    "stop": null,
+    "file": "bin/cli.ts",
+    "line": 428,
+    "end": 435,
+    "scope": "alembic projects select [target]",
+    "coverage": "直接覆盖",
+    "reason": "普通选择夹具中，目标登记后没有活动运行项目。",
+    "assertion": [
+      "test/unit/ProjectRuntimeControl.test.ts",
+      318,
+      318,
+      "toBeNull"
+    ]
+  },
+  {
+    "document": "j6",
+    "case": "switch",
+    "choice": 1,
+    "name": "终端切换",
+    "trace": [
+      "E-J6-06",
+      "E-J6-02"
+    ],
+    "evidence": "E-J6-02",
+    "stop": null,
+    "file": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+    "line": 349,
+    "end": 366,
+    "scope": "activateProject",
+    "coverage": "直接覆盖",
+    "reason": "模拟监督器收到了原项目的停止请求。",
+    "assertion": [
+      "test/unit/ProjectRuntimeControl.test.ts",
+      672,
+      672,
+      "toEqual"
+    ]
+  },
+  {
+    "document": "j6",
+    "case": "switch",
+    "choice": 2,
+    "name": "由甲自己响应",
+    "trace": [
+      "E-J6-07",
+      "E-J6-06",
+      "E-J6-03",
+      "E-J6-04",
+      "E-J6-05",
+      "E-J6-08"
+    ],
+    "evidence": "E-J6-08",
+    "stop": null,
+    "file": "lib/http/routes/projects.ts",
+    "line": 270,
+    "end": 282,
+    "scope": "sendAction",
+    "coverage": "间接覆盖",
+    "reason": "控制器层只断言尚未调用 stop，路由的 finish 回调是否执行完毕未被该断言覆盖。",
+    "assertion": [
+      "test/unit/ProjectRuntimeControl.test.ts",
+      724,
+      724,
+      "toEqual"
+    ]
+  },
+  {
+    "document": "j6",
+    "case": "switch",
+    "choice": 3,
+    "name": "乙启动失败",
+    "trace": [
+      "E-J6-07",
+      "E-J6-06",
+      "E-J6-03",
+      "E-J6-04"
+    ],
+    "evidence": "E-J6-04",
+    "stop": "保留旧记录",
+    "file": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+    "line": 427,
+    "end": 447,
+    "scope": "activateProject",
+    "coverage": "直接覆盖",
+    "reason": "目标启动失败且原服务正在处理请求，断言控制记录的两个项目标识仍指向原目标。",
+    "assertion": [
+      "test/unit/ProjectRuntimeControl.test.ts",
+      770,
+      773,
+      "toMatchObject"
+    ]
+  },
+  {
+    "document": "objects",
+    "case": "source-record",
+    "choice": 0,
+    "name": "提交来源为空",
+    "trace": [
+      "E-OBJECTS-08"
+    ],
+    "evidence": "E-OBJECTS-08",
+    "stop": "不写覆盖记录",
+    "file": "lib/recipe-pipeline/generate/incremental/RescanCoverageLedgerWriter.ts",
+    "line": 45,
+    "end": 86,
+    "scope": "writeKnowledgeRescanCoverageLedgerForDimension",
+    "coverage": "直接覆盖",
+    "reason": "候选数为一且分析阶段有文件，但 acceptedSourceRefs 为空数组，断言按 no-source-refs 跳过。",
+    "assertion": [
+      "test/unit/KnowledgeRescanCoverageLedgerWrite.test.ts",
+      198,
+      207,
+      "toEqual"
+    ]
+  },
+  {
+    "document": "objects",
+    "case": "source-record",
+    "choice": 1,
+    "name": "提交材料有来源",
+    "trace": [
+      "E-OBJECTS-04"
+    ],
+    "evidence": "E-OBJECTS-04",
+    "stop": null,
+    "file": "lib/recipe-pipeline/generate/execution/consumers/CandidateAccounting.ts",
+    "line": 49,
+    "end": 68,
+    "scope": "applyGenerateDimensionCandidateAccounting",
+    "coverage": "直接覆盖",
+    "reason": "测试明确对比两条被接受的来源，维度分析文本本身不构成这一断言。",
+    "assertion": [
+      "test/unit/GenerateDimensionConsumer.test.ts",
+      139,
+      139,
+      "toEqual"
+    ]
+  },
+  {
+    "document": "objects",
+    "case": "source-record",
+    "choice": 2,
+    "name": "详情缺少来源",
+    "trace": [
+      "E-OBJECTS-05"
+    ],
+    "evidence": "E-OBJECTS-05",
+    "stop": null,
+    "file": "lib/http/routes/knowledge.ts",
+    "line": 42,
+    "end": 83,
+    "scope": "attachSourceRefStatus",
+    "coverage": "仅源码",
+    "reason": "提取成功提交来源的断言不能证明详情路由能重新读出完全相同的集合。",
+    "assertion": null
+  }
+]

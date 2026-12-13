@@ -1,0 +1,544 @@
+{
+  "id": "22",
+  "viewType": "生命周期",
+  "subject": "私有内容、公开切换和故障恢复",
+  "nodes": [
+    {
+      "name": "严格请求",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+        "line": 186,
+        "end": 210,
+        "symbol": {
+          "name": "runStrictColdStartProductionInternal",
+          "line": 183,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-22-01"
+    },
+    {
+      "name": "授权与绑定",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+        "line": 154,
+        "end": 179,
+        "symbol": {
+          "name": "error",
+          "line": 154,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-22-01"
+    },
+    {
+      "name": "私有内容",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/strict/StrictPrivateCorpusRuntime.ts",
+        "line": 778,
+        "end": 806,
+        "symbol": {
+          "name": "persisted",
+          "line": 778,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-22-02"
+    },
+    {
+      "name": "公开准备",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+        "line": 892,
+        "end": 912,
+        "symbol": {
+          "name": "publicServingBundle",
+          "line": 888,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-22-03"
+    },
+    {
+      "name": "路由已提交",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/strict/PublicRouteCas.ts",
+        "line": 60,
+        "end": 89,
+        "symbol": {
+          "name": "commitPreparedPublicRoute",
+          "line": 38,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-22-04"
+    },
+    {
+      "name": "拒绝覆盖",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/strict/PublicRouteCas.ts",
+        "line": 55,
+        "end": 64,
+        "symbol": {
+          "name": "commitPreparedPublicRoute",
+          "line": 38,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-22-07"
+    },
+    {
+      "name": "最终报告",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+        "line": 921,
+        "end": 941,
+        "symbol": {
+          "name": "finalizeAndPublish",
+          "line": 860,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-22-05"
+    },
+    {
+      "name": "重放核验",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+        "line": 1314,
+        "end": 1332,
+        "symbol": {
+          "name": "assertStrictPublicRouteResumeCompatibility",
+          "line": 1314,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-22-08"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-22-01",
+      "from": "严格请求",
+      "to": "授权与绑定",
+      "label": "核对项目身份",
+      "desc": "先校验外部准备会话、运行制品和项目绑定。身份不符会在当前生产路径继续重置之前抛错。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+          "line": 186,
+          "end": 210,
+          "symbol": {
+            "name": "runStrictColdStartProductionInternal",
+            "line": 183,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+          "line": 218,
+          "end": 240,
+          "symbol": {
+            "name": "runtimeConfigReceipt",
+            "line": 211,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+          "line": 154,
+          "end": 179,
+          "symbol": {
+            "name": "error",
+            "line": 154,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/StrictRecipePipelineFacade.integration.test.ts",
+        "line": 1544,
+        "end": 1546,
+        "owner": "it rejects a wrong project binding before marker installation o",
+        "matcher": "toThrow"
+      },
+      "coverage": "直接覆盖",
+      "reason": "错误项目身份的真实门面夹具断言返回身份不符错误。"
+    },
+    {
+      "id": "E-22-02",
+      "from": "授权与绑定",
+      "to": "私有内容",
+      "label": "分析与提交",
+      "desc": "首次生产在专用计划和分析后写入已审阅材料，再协调来源，为需要激活的条目取得发布回执。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+          "line": 277,
+          "end": 294,
+          "symbol": {
+            "name": "runStrictColdStartProductionInternal",
+            "line": 183,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/strict/StrictPrivateCorpusRuntime.ts",
+          "line": 778,
+          "end": 806,
+          "symbol": {
+            "name": "persisted",
+            "line": 778,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/StrictRecipePipelineFacade.integration.test.ts",
+        "line": 87,
+        "end": 96,
+        "owner": "it stops before content-ready when a real publish write loses i",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "间接覆盖",
+      "reason": "确认发布回执缺失时流程拒绝继续，不用这条反例断言所有私有内容已完成。"
+    },
+    {
+      "id": "E-22-03",
+      "from": "私有内容",
+      "to": "公开准备",
+      "label": "验证内容和覆盖",
+      "desc": "只有内容与服务材料达到要求，才记录准备状态。私有发布丢失回执会在此之前停止。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/strict/StrictProductionJournal.ts",
+          "line": 24,
+          "end": 39,
+          "symbol": {
+            "name": "STRICT_PRODUCTION_STATES_V1",
+            "line": 6,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+          "line": 892,
+          "end": 912,
+          "symbol": {
+            "name": "publicServingBundle",
+            "line": 888,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/strict/StrictPrivateCorpusRuntime.ts",
+          "line": 794,
+          "end": 804,
+          "symbol": {
+            "name": "active",
+            "line": 794,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/shared/knowledge-write-receipt.ts",
+          "line": 32,
+          "end": 48,
+          "symbol": {
+            "name": "requireKnowledgeWriteReceipt",
+            "line": 32,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/StrictRecipePipelineFacade.integration.test.ts",
+        "line": 112,
+        "end": 112,
+        "owner": "it stops before content-ready when a real publish write loses i",
+        "matcher": "toContain"
+      },
+      "coverage": "直接覆盖",
+      "reason": "真实写入丢失回执的夹具明确确认未进入公开准备状态。"
+    },
+    {
+      "id": "E-22-04",
+      "from": "公开准备",
+      "to": "路由已提交",
+      "label": "比较并替换",
+      "desc": "锁内核对当前路由与预期摘要。首次提交需要原子替换和字节、摘要回读，成功才记录已提交。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+          "line": 908,
+          "end": 924,
+          "symbol": {
+            "name": "finalizeAndPublish",
+            "line": 860,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/strict/PublicRouteCas.ts",
+          "line": 37,
+          "end": 55,
+          "symbol": {
+            "name": "commitPreparedPublicRoute",
+            "line": 38,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/strict/PublicRouteCas.ts",
+          "line": 60,
+          "end": 89,
+          "symbol": {
+            "name": "commitPreparedPublicRoute",
+            "line": 38,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/StrictResetAndPublicCas.test.ts",
+        "line": 250,
+        "end": 250,
+        "owner": "it performs lock-inside-compare CAS and rejects stale or compet",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "在临时目录实际提交后重新读取文件，直接核对目标摘要。"
+    },
+    {
+      "id": "E-22-06",
+      "from": "公开准备",
+      "to": "路由已提交",
+      "label": "识别已写入值",
+      "desc": "若已读到完全相同的准备字节和摘要，则返回 recovered，避免重复替换。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/strict/PublicRouteCas.ts",
+          "line": 55,
+          "end": 62,
+          "symbol": {
+            "name": "commitPreparedPublicRoute",
+            "line": 38,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+          "line": 913,
+          "end": 924,
+          "symbol": {
+            "name": "route",
+            "line": 913,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/StrictResetAndPublicCas.test.ts",
+        "line": 251,
+        "end": 257,
+        "owner": "it performs lock-inside-compare CAS and rejects stale or compet",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "再次提交同一份准备内容，返回 recovered 与原摘要。"
+    },
+    {
+      "id": "E-22-07",
+      "from": "公开准备",
+      "to": "拒绝覆盖",
+      "label": "预期旧值不符",
+      "desc": "尚未见到准备值，且原有路由摘要不符合预期时，明确报冲突。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/strict/PublicRouteCas.ts",
+          "line": 55,
+          "end": 64,
+          "symbol": {
+            "name": "commitPreparedPublicRoute",
+            "line": 38,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/StrictResetAndPublicCas.test.ts",
+        "line": 259,
+        "end": 268,
+        "owner": "it performs lock-inside-compare CAS and rejects stale or compet",
+        "matcher": "toThrow"
+      },
+      "coverage": "直接覆盖",
+      "reason": "新目标使用过期预期值，调用以 CAS_CONFLICT 失败。"
+    },
+    {
+      "id": "E-22-05",
+      "from": "路由已提交",
+      "to": "最终报告",
+      "label": "写入并封账",
+      "desc": "先记录提交结果，再写运行报告和 FINALIZED。日志的先后次序是诊断中断点的依据。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+          "line": 921,
+          "end": 941,
+          "symbol": {
+            "name": "finalizeAndPublish",
+            "line": 860,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/StrictRecipePipelineFacade.integration.test.ts",
+        "line": 211,
+        "end": 220,
+        "owner": "it runs the real Facade/Generate/ColdStart chain through one pu",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "集成测试逐项断言日志尾部包含准备、已提交和最终状态。"
+    },
+    {
+      "id": "E-22-08",
+      "from": "最终报告",
+      "to": "重放核验",
+      "label": "再次打开检查",
+      "desc": "最终状态重新进入时仍验证检查点、制品和当前路由。未完成时则依据日志阶段决定允许观察到的路由。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+          "line": 250,
+          "end": 264,
+          "symbol": {
+            "name": "checkpoint",
+            "line": 250,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+          "line": 384,
+          "end": 393,
+          "symbol": {
+            "name": "currentRoute",
+            "line": 384,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+          "line": 1314,
+          "end": 1332,
+          "symbol": {
+            "name": "assertStrictPublicRouteResumeCompatibility",
+            "line": 1314,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/StrictRecipePipelineFacade.integration.test.ts",
+        "line": 937,
+        "end": 937,
+        "owner": "it runs the real Facade/Generate/ColdStart chain through one pu",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "间接覆盖",
+      "reason": "同一操作重放返回 FINALIZED，该断言未覆盖每一种路由冲突。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "cas",
+      "question": "日志停在不同位置时，能得出什么结论？",
+      "options": [
+        {
+          "name": "私有激活",
+          "facts": "私有范围内条目 active，公开切换尚未准备",
+          "answer": "仍不能确认对外可读。",
+          "evidence": "E-22-02",
+          "trace": [
+            "E-22-01",
+            "E-22-02"
+          ],
+          "focus": 1,
+          "label": "私有条目激活",
+          "coverage": "仅源码",
+          "reason": "此处核对私有条目的 active 检查。公开提交尚未发生，不能用整库终态断言替代。",
+          "test": null
+        },
+        {
+          "name": "回执丢失",
+          "facts": "私有写入已完成，缺少发布确认",
+          "answer": "该夹具停在公开准备之前，先核对回执。",
+          "evidence": "E-22-03",
+          "trace": [
+            "E-22-01",
+            "E-22-02",
+            "E-22-03"
+          ],
+          "focus": 2,
+          "label": "缺回执，中止",
+          "halt": "未进入公开准备",
+          "coverage": "直接覆盖",
+          "reason": "夹具使私有发布已写入却不返回回执，直接断言日志未进入 PUBLIC_CAS_PREPARED。",
+          "test": {
+            "path": "test/integration/StrictRecipePipelineFacade.integration.test.ts",
+            "line": 112,
+            "end": 112,
+            "owner": "it stops before content-ready when a real publish write loses i",
+            "matcher": "toContain"
+          }
+        },
+        {
+          "name": "指针已经一致",
+          "facts": "路由字节、摘要与本次准备值都相同",
+          "answer": "写入器可识别已提交内容并返回 recovered。",
+          "evidence": "E-22-06",
+          "trace": [
+            "E-22-06"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "指针不匹配",
+          "facts": "当前值既非准备值，也不符合旧摘要",
+          "answer": "报告冲突，不能继续覆盖另一版本。",
+          "evidence": "E-22-07",
+          "trace": [
+            "E-22-07"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "已有最终记录",
+          "facts": "同一操作已经 FINALIZED",
+          "answer": "重放仍会验证制品与当前公开路由。",
+          "evidence": "E-22-08",
+          "trace": [
+            "E-22-08"
+          ],
+          "focus": 0
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/recipe-pipeline/generate/strict/StrictProductionContracts.ts",
+    "lib/recipe-pipeline/generate/strict/StrictProductionJournal.ts"
+  ],
+  "selected": [
+    "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+    "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+    "lib/recipe-pipeline/generate/strict/StrictProductionJournal.ts",
+    "lib/recipe-pipeline/generate/strict/StrictPrivateCorpusRuntime.ts",
+    "lib/recipe-pipeline/generate/strict/PublicRouteCas.ts",
+    "lib/recipe-pipeline/generate/strict/StrictAuthorization.ts",
+    "lib/recipe-pipeline/generate/strict/StrictProductionContracts.ts"
+  ]
+}

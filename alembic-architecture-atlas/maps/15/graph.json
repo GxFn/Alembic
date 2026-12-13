@@ -1,0 +1,443 @@
+{
+  "id": "15",
+  "viewType": "恢复决策",
+  "subject": "更新请求收到哪一种结果？",
+  "nodes": [
+    {
+      "name": "更新请求",
+      "ref": {
+        "path": "lib/shared/schemas/http-requests.ts",
+        "line": 42,
+        "end": 58,
+        "symbol": {
+          "name": "UpdateKnowledgeBody",
+          "line": 42,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-15-01"
+    },
+    {
+      "name": "知识服务",
+      "ref": {
+        "path": "lib/http/routes/knowledge.ts",
+        "line": 300,
+        "end": 304,
+        "symbol": {
+          "name": "entry",
+          "line": 300,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-15-01"
+    },
+    {
+      "name": "条目回执",
+      "ref": {
+        "path": "lib/shared/knowledge-write-receipt.ts",
+        "line": 32,
+        "end": 49,
+        "symbol": {
+          "name": "requireKnowledgeWriteReceipt",
+          "line": 32,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-15-02"
+    },
+    {
+      "name": "结果未知",
+      "ref": {
+        "path": "lib/http/routes/knowledge.ts",
+        "line": 692,
+        "end": 706,
+        "symbol": {
+          "name": "router",
+          "line": 692,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-15-03"
+    },
+    {
+      "name": "服务异常",
+      "ref": {
+        "path": "lib/http/middleware/errorHandler.ts",
+        "line": 16,
+        "end": 41,
+        "symbol": {
+          "name": "errorHandler",
+          "line": 16,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-15-04"
+    },
+    {
+      "name": "核对文件与读库",
+      "ref": {
+        "path": "lib/http/routes/knowledge.ts",
+        "line": 260,
+        "end": 269,
+        "symbol": {
+          "name": "router",
+          "line": 260,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-15-06"
+    },
+    {
+      "name": "同步报告",
+      "ref": {
+        "path": "bin/cli.ts",
+        "line": 2051,
+        "end": 2064,
+        "symbol": {
+          "name": "cli",
+          "line": 2051,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-15-05"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-15-01",
+      "from": "更新请求",
+      "to": "知识服务",
+      "label": "传入变更",
+      "desc": "校验标题、正文等允许字段，至少要有一项。按编号调用 update，注入的服务持有知识仓库和文件写入器。",
+      "refs": [
+        {
+          "path": "lib/shared/schemas/http-requests.ts",
+          "line": 42,
+          "end": 58,
+          "symbol": {
+            "name": "UpdateKnowledgeBody",
+            "line": 42,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 294,
+          "end": 305,
+          "symbol": {
+            "name": "router",
+            "line": 294,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/injection/modules/KnowledgeModule.ts",
+          "line": 35,
+          "end": 50,
+          "symbol": {
+            "name": "register",
+            "line": 27,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 300,
+          "end": 304,
+          "symbol": {
+            "name": "entry",
+            "line": 300,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeModuleFileFirst.test.ts",
+        "line": 65,
+        "end": 65,
+        "owner": "it registered evolution factories preserve promotion and patch ",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "注册服务返回更新后的 Markdown。测试从服务入口开始，未检查路由透传全部参数。"
+    },
+    {
+      "id": "E-15-02",
+      "from": "知识服务",
+      "to": "条目回执",
+      "label": "返回对象",
+      "desc": "路由清理返回对象并序列化。更改正文与发布是不同操作，更新后仍可处于待审状态。",
+      "refs": [
+        {
+          "path": "lib/shared/knowledge-write-receipt.ts",
+          "line": 32,
+          "end": 49,
+          "symbol": {
+            "name": "requireKnowledgeWriteReceipt",
+            "line": 32,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 300,
+          "end": 306,
+          "symbol": {
+            "name": "entry",
+            "line": 300,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        "line": 187,
+        "end": 190,
+        "owner": "it keeps a confirmed non-null update DTO unchanged",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "路由替身返回含新标题和 pending 的条目，断言响应完整保留这些字段。"
+    },
+    {
+      "id": "E-15-03",
+      "from": "知识服务",
+      "to": "结果未知",
+      "label": "返回 null",
+      "desc": "只有明确的 null 触发专用 502。查看失败的操作、编号、写入状态与回读要求。",
+      "refs": [
+        {
+          "path": "lib/shared/knowledge-write-receipt.ts",
+          "line": 32,
+          "end": 48,
+          "symbol": {
+            "name": "requireKnowledgeWriteReceipt",
+            "line": 32,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/shared/knowledge-write-receipt.ts",
+          "line": 3,
+          "end": 29,
+          "symbol": {
+            "name": "KnowledgeWriteReceiptUnavailableError",
+            "line": 4,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 692,
+          "end": 706,
+          "symbol": {
+            "name": "router",
+            "line": 692,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        "line": 75,
+        "end": 88,
+        "owner": "it does not report a missing $operation receipt as a successful",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "更新在参数化用例中，断言 unknown、requiresReadback 和 retryable 为假。"
+    },
+    {
+      "id": "E-15-04",
+      "from": "知识服务",
+      "to": "服务异常",
+      "label": "直接抛错",
+      "desc": "例如文件已写、数据库回读失败。await 直接抛错，缺回执检查不会把它改写成 502。",
+      "refs": [
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 300,
+          "end": 306,
+          "symbol": {
+            "name": "entry",
+            "line": 300,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 690,
+          "end": 701,
+          "symbol": {
+            "name": "router",
+            "line": 692,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/middleware/errorHandler.ts",
+          "line": 16,
+          "end": 41,
+          "symbol": {
+            "name": "errorHandler",
+            "line": 16,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        "line": 144,
+        "end": 151,
+        "owner": "it preserves a Core error and its details without relabeling it",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "注入分歧错误后，路由测试检查传出的是同一异常对象，不涉及完整服务器序列化。"
+    },
+    {
+      "id": "E-15-05",
+      "from": "核对文件与读库",
+      "to": "同步报告",
+      "label": "另行同步",
+      "desc": "用目录构造同步器，打开数据库后传入 dryRun、force。同步后仍需按编号回读正文。",
+      "refs": [
+        {
+          "path": "bin/cli.ts",
+          "line": 2018,
+          "end": 2049,
+          "symbol": {
+            "name": "command",
+            "line": 2018,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "bin/cli.ts",
+          "line": 2051,
+          "end": 2064,
+          "symbol": {
+            "name": "cli",
+            "line": 2051,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/Bootstrap.ts",
+          "line": 203,
+          "end": 218,
+          "symbol": {
+            "name": "initializeDatabase",
+            "line": 203,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeModuleFileFirst.test.ts",
+        "line": 68,
+        "end": 70,
+        "owner": "it registered evolution factories preserve promotion and patch ",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "夹具在 update 后调用 syncAll 并回读正文。没有模拟数据库实际故障，也没有通过 CLI 修复。"
+    },
+    {
+      "id": "E-15-06",
+      "from": "结果未知",
+      "to": "核对文件与读库",
+      "label": "按编号回读",
+      "desc": "详情路由从知识服务读取条目，另行附加来源标注。与原文件逐项比对，不假定已回滚或已经发布。",
+      "refs": [
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 260,
+          "end": 269,
+          "symbol": {
+            "name": "router",
+            "line": 260,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 67,
+          "end": 83,
+          "symbol": {
+            "name": "entry",
+            "line": 67,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        "line": 90,
+        "end": 90,
+        "owner": "it does not report a missing $operation receipt as a successful",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "替身已执行一次写入后返回 null。断言只覆盖调用计数，后续人工比对是排查建议。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "write",
+      "question": "更新失败后，能直接再写一次吗？",
+      "options": [
+        {
+          "name": "空回执",
+          "facts": "收到 KNOWLEDGE_WRITE_RECEIPT_UNAVAILABLE",
+          "answer": "请求的结果未知，按原编号回读。",
+          "evidence": "E-15-03",
+          "trace": [
+            "E-15-01",
+            "E-15-03"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "文件写后读库异常",
+          "facts": "服务抛出分歧异常",
+          "answer": "保留当前文件和错误信息。先核对项目、目标数据库和条目，再决定同步。",
+          "evidence": "E-15-04",
+          "trace": [
+            "E-15-01",
+            "E-15-04"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "有条目回执",
+          "facts": "新标题可见但状态仍是 pending",
+          "answer": "更新成功不代表发布。若目标是发布，独立核实审核与发布回执。",
+          "evidence": "E-15-02",
+          "trace": [
+            "E-15-01",
+            "E-15-02"
+          ],
+          "focus": 0
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "config/default.json",
+    "lib/shared/knowledge-write-receipt.ts",
+    "lib/shared/schemas/http-requests.ts"
+  ],
+  "selected": [
+    "lib/http/routes/knowledge.ts",
+    "lib/http/middleware/validate.ts",
+    "lib/shared/schemas/http-requests.ts",
+    "lib/shared/knowledge-write-receipt.ts",
+    "lib/injection/modules/KnowledgeModule.ts",
+    "lib/injection/ServiceContainer.ts",
+    "lib/Bootstrap.ts",
+    "bin/cli.ts",
+    "@alembic/core/knowledge"
+  ],
+  "fileRouting": "shared-trunks"
+}

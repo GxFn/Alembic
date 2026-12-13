@@ -1,0 +1,582 @@
+{
+  "id": "06",
+  "viewType": "运行时序",
+  "subject": "一次普通启动如何获得 ready 状态",
+  "nodes": [
+    {
+      "name": "监督器",
+      "ref": {
+        "path": "lib/daemon/runtime/DaemonSupervisor.ts",
+        "line": 578,
+        "end": 590,
+        "symbol": {
+          "name": "isMatchingHealth",
+          "line": 578,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-06-07"
+    },
+    {
+      "name": "后台进程",
+      "ref": {
+        "path": "bin/daemon-server.ts",
+        "line": 71,
+        "end": 92,
+        "symbol": {
+          "name": "main",
+          "line": 54,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-06-01"
+    },
+    {
+      "name": "启动边界",
+      "ref": {
+        "path": "lib/daemon/runtime/ServerStartupBoundary.ts",
+        "line": 12,
+        "end": 23,
+        "symbol": {
+          "name": "initializeServerRuntime",
+          "line": 12,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-06-01"
+    },
+    {
+      "name": "任务存储",
+      "ref": {
+        "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+        "line": 572,
+        "end": 586,
+        "symbol": {
+          "name": "markInterruptedDaemonJobs",
+          "line": 572,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-06-02"
+    },
+    {
+      "name": "本地 HTTP",
+      "ref": {
+        "path": "bin/daemon-server.ts",
+        "line": 279,
+        "end": 284,
+        "symbol": {
+          "name": "startEvolutionMaintenanceSweep",
+          "line": 275,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-06-03"
+    },
+    {
+      "name": "运行状态",
+      "ref": {
+        "path": "bin/daemon-server.ts",
+        "line": 380,
+        "end": 391,
+        "symbol": {
+          "name": "mountDashboardIfAvailable",
+          "line": 380,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-06-04"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-06-05",
+      "from": "监督器",
+      "to": "后台进程",
+      "label": "按项目启动",
+      "desc": "启动新实例前，普通路径会复查现有状态。若需新建，监督器按目标项目目录启动独立进程，并等待它就绪或退出。",
+      "refs": [
+        {
+          "path": "lib/daemon/runtime/DaemonSupervisor.ts",
+          "line": 144,
+          "end": 159,
+          "symbol": {
+            "name": "start",
+            "line": 144,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/runtime/DaemonSupervisor.ts",
+          "line": 176,
+          "end": 190,
+          "symbol": {
+            "name": "child",
+            "line": 176,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/runtime/DaemonSupervisor.ts",
+          "line": 203,
+          "end": 216,
+          "symbol": {
+            "name": "startChild",
+            "line": 158,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "bin/daemon-server.ts",
+          "line": 54,
+          "end": 63,
+          "symbol": {
+            "name": "main",
+            "line": 54,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "没有用严格启动的专门测试推断普通子进程启动已验证。"
+    },
+    {
+      "id": "E-06-01",
+      "from": "后台进程",
+      "to": "启动边界",
+      "label": "绑定项目",
+      "desc": "运行时完成启动动作后可能直接退出。只有 runtime-ready 分支把基础组件交给服务容器。",
+      "refs": [
+        {
+          "path": "bin/daemon-server.ts",
+          "line": 71,
+          "end": 92,
+          "symbol": {
+            "name": "main",
+            "line": 54,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/runtime/ServerStartupBoundary.ts",
+          "line": 12,
+          "end": 23,
+          "symbol": {
+            "name": "initializeServerRuntime",
+            "line": 12,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/ServiceContainer.test.ts",
+        "line": 93,
+        "end": 93,
+        "owner": "test should resolve database",
+        "matcher": "toBeDefined"
+      },
+      "coverage": "间接覆盖",
+      "reason": "断言容器可提供数据库，未覆盖服务端各启动状态。"
+    },
+    {
+      "id": "E-06-02",
+      "from": "后台进程",
+      "to": "任务存储",
+      "label": "处理遗留任务",
+      "desc": "此前仍在活动的任务以 DAEMON_RESTARTED 标记失败。这个步骤发生在新 HTTP 服务可用之前。",
+      "refs": [
+        {
+          "path": "bin/daemon-server.ts",
+          "line": 94,
+          "end": 99,
+          "symbol": {
+            "name": "main",
+            "line": 54,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+          "line": 572,
+          "end": 586,
+          "symbol": {
+            "name": "markInterruptedDaemonJobs",
+            "line": 572,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonJobRunner.test.ts",
+        "line": 145,
+        "end": 148,
+        "owner": "test fails active daemon jobs and logs the recovery action",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "以重启原因为输入，断言存储记录的状态为 failed，错误码与说明一致。"
+    },
+    {
+      "id": "E-06-03",
+      "from": "后台进程",
+      "to": "本地 HTTP",
+      "label": "自检健康响应",
+      "desc": "挂载可用的前端资源后，请求本进程健康端点。仅在 HTTP 成功且正文 success 为真时继续。",
+      "refs": [
+        {
+          "path": "bin/daemon-server.ts",
+          "line": 109,
+          "end": 123,
+          "symbol": {
+            "name": "httpServer",
+            "line": 109,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "bin/daemon-server.ts",
+          "line": 253,
+          "end": 258,
+          "symbol": {
+            "name": "startDaemonFileChangeCollector",
+            "line": 248,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "bin/daemon-server.ts",
+          "line": 279,
+          "end": 284,
+          "symbol": {
+            "name": "startEvolutionMaintenanceSweep",
+            "line": 275,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "bin/daemon-server.ts",
+          "line": 404,
+          "end": 423,
+          "symbol": {
+            "name": "verifyHttpServerReady",
+            "line": 404,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/daemon.ts",
+          "line": 167,
+          "end": 190,
+          "symbol": {
+            "name": "healthData",
+            "line": 167,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonHealthRoute.test.ts",
+        "line": 119,
+        "end": 119,
+        "owner": "test GET /daemon/health returns the canonical residentService blo",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "路由用例检查响应状态 200，没有覆盖进程自检的超时与响应体判断。"
+    },
+    {
+      "id": "E-06-04",
+      "from": "后台进程",
+      "to": "运行状态",
+      "label": "公布就绪地址",
+      "desc": "退出钩子登记后，写出进程号、实际监听端口及项目和数据库身份。没有前端时，dashboardUrl 改指接口说明。",
+      "refs": [
+        {
+          "path": "bin/daemon-server.ts",
+          "line": 201,
+          "end": 223,
+          "symbol": {
+            "name": "main",
+            "line": 54,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "bin/daemon-server.ts",
+          "line": 320,
+          "end": 340,
+          "symbol": {
+            "name": "writeReadyDaemonState",
+            "line": 308,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "bin/daemon-server.ts",
+          "line": 380,
+          "end": 391,
+          "symbol": {
+            "name": "mountDashboardIfAvailable",
+            "line": 380,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonSupervisor.test.ts",
+        "line": 177,
+        "end": 177,
+        "owner": "test resolves daemon files under the ghost runtime directory",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "只验证 Ghost 模式下状态文件位置，未断言后台进程组装的全部字段。"
+    },
+    {
+      "id": "E-06-06",
+      "from": "监督器",
+      "to": "运行状态",
+      "label": "读取进程记录",
+      "desc": "再次探测时先看状态文件、进程存活和构建新旧。缺记录时报告 stopped，进程消失或版本落后均可判 stale。",
+      "refs": [
+        {
+          "path": "lib/daemon/runtime/DaemonSupervisor.ts",
+          "line": 70,
+          "end": 111,
+          "symbol": {
+            "name": "status",
+            "line": 70,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonSupervisor.test.ts",
+        "line": 516,
+        "end": 516,
+        "owner": "test reports stale when an alive daemon predates the current buil",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "模拟旧构建的存活进程，检查被判为过期的具体原因。"
+    },
+    {
+      "id": "E-06-07",
+      "from": "监督器",
+      "to": "本地 HTTP",
+      "label": "比对服务身份",
+      "desc": "读取健康响应，逐项比较项目、数据根、数据库、迁移版本、产品版本和模式。只收到 200 还不足以判定就绪。",
+      "refs": [
+        {
+          "path": "lib/daemon/runtime/DaemonSupervisor.ts",
+          "line": 112,
+          "end": 116,
+          "symbol": {
+            "name": "health",
+            "line": 112,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/runtime/DaemonSupervisor.ts",
+          "line": 578,
+          "end": 590,
+          "symbol": {
+            "name": "isMatchingHealth",
+            "line": 578,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/daemon.ts",
+          "line": 115,
+          "end": 128,
+          "symbol": {
+            "name": "schemaMigrationVersion",
+            "line": 115,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonSupervisor.test.ts",
+        "line": 437,
+        "end": 437,
+        "owner": "test accepts only daemon health responses that match project and ",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "监督器对身份匹配的模拟健康响应给出 ready。"
+    },
+    {
+      "id": "E-06-08",
+      "from": "本地 HTTP",
+      "to": "监督器",
+      "label": "区分探测结果",
+      "desc": "进程存活且构建未过期时，拿不到健康结果归为 starting。收到响应后身份不符则为 stale。",
+      "refs": [
+        {
+          "path": "lib/daemon/runtime/DaemonSupervisor.ts",
+          "line": 558,
+          "end": 576,
+          "symbol": {
+            "name": "fetchDaemonHealthUncached",
+            "line": 558,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/runtime/DaemonSupervisor.ts",
+          "line": 121,
+          "end": 141,
+          "symbol": {
+            "name": "status",
+            "line": 70,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonSupervisor.test.ts",
+        "line": 466,
+        "end": 466,
+        "owner": "test 假 stale 修复：health 超时/不可达 → starting 而非 stale（身份未证伪）",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "模拟探测抛出超时，直接断言监督器报告 starting。身份失配是独立分支。"
+    },
+    {
+      "id": "E-06-09",
+      "from": "后台进程",
+      "to": "运行状态",
+      "label": "有序退出清理",
+      "desc": "有序退出按钩子逆序处理任务、巡检、收集器、定时器、HTTP 与数据库，再清理运行记录。入口注册表独立保留。",
+      "refs": [
+        {
+          "path": "bin/daemon-server.ts",
+          "line": 170,
+          "end": 210,
+          "symbol": {
+            "name": "main",
+            "line": 54,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "bin/daemon-server.ts",
+          "line": 341,
+          "end": 357,
+          "symbol": {
+            "name": "writeReadyDaemonState",
+            "line": 308,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/ShutdownCoordinator.test.ts",
+        "line": 116,
+        "end": 116,
+        "owner": "test should execute hooks in LIFO order",
+        "matcher": "toEqual"
+      },
+      "coverage": "间接覆盖",
+      "reason": "独立测试核实协调器后注册先执行，未实际启动并关闭 daemon。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "daemon",
+      "question": "看到服务可用后，还能推断什么？",
+      "options": [
+        {
+          "name": "刚重启",
+          "facts": "旧工作在上次退出时仍被登记为活动",
+          "answer": "核对原编号的重启失败记录，不能据新服务健康推断它会接着跑。",
+          "evidence": "E-06-02",
+          "trace": [
+            "E-06-05",
+            "E-06-01",
+            "E-06-02"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "探活成功",
+          "facts": "本进程自检返回成功",
+          "answer": "还要由监督器核对项目身份，任务结果另查。",
+          "evidence": "E-06-03",
+          "trace": [
+            "E-06-05",
+            "E-06-01",
+            "E-06-03"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "只有进程号",
+          "facts": "没有有效运行记录和匹配的健康信息",
+          "answer": "存活进程号无法证明当前项目已就绪。",
+          "evidence": "E-06-06",
+          "trace": [
+            "E-06-06"
+          ],
+          "focus": 0,
+          "label": "运行记录缺失",
+          "coverage": "仅源码",
+          "reason": "只有进程号的情况按状态读取实现判读。旧版本进程的 stale 用例不覆盖当前缺记录分支。",
+          "test": null
+        },
+        {
+          "name": "探测超时",
+          "facts": "进程存活，构建未过期，健康结果为空",
+          "answer": "监督器报告 starting。先复查探测结果。",
+          "evidence": "E-06-08",
+          "trace": [
+            "E-06-06",
+            "E-06-07",
+            "E-06-08"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "身份不合",
+          "facts": "健康端点有响应，迁移版本与登记值不一致",
+          "answer": "监督器报告 stale。先核对数据根与版本。",
+          "evidence": "E-06-07",
+          "trace": [
+            "E-06-06",
+            "E-06-07"
+          ],
+          "focus": 0,
+          "label": "身份不匹配",
+          "coverage": "直接覆盖",
+          "reason": "健康检查有响应但迁移版本不符。监督器报告进程存在且身份不匹配。",
+          "test": {
+            "path": "test/unit/DaemonSupervisor.test.ts",
+            "line": 450,
+            "end": 450,
+            "owner": "test accepts only daemon health responses that match project and ",
+            "matcher": "toBe"
+          }
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/daemon/runtime/DaemonSupervisor.ts"
+  ],
+  "selected": [
+    "bin/daemon-server.ts",
+    "lib/daemon/runtime/ServerStartupBoundary.ts",
+    "lib/Bootstrap.ts",
+    "lib/injection/ServiceContainer.ts",
+    "lib/daemon/jobs/DaemonJobRunner.ts",
+    "lib/http/HttpServer.ts",
+    "lib/daemon/runtime/DaemonSupervisor.ts",
+    "lib/project-scope/ProjectScopeRegistry.ts",
+    "lib/http/routes/daemon.ts"
+  ]
+}

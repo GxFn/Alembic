@@ -1,0 +1,496 @@
+{
+  "id": "story",
+  "viewType": "教学时序",
+  "subject": "一条超时约定，从发现到重评的十个检查点",
+  "nodes": [
+    {
+      "name": "本地宿主",
+      "evidence": "E-STORY-03",
+      "ref": {
+        "path": "lib/recipe-pipeline/RecipePipelineFacade.ts",
+        "line": 54,
+        "end": 70,
+        "symbol": {
+          "name": "planGate",
+          "line": 54,
+          "kind": "VariableDeclaration"
+        }
+      }
+    },
+    {
+      "name": "项目事实",
+      "evidence": "E-STORY-02",
+      "ref": {
+        "path": "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+        "line": 268,
+        "end": 282,
+        "symbol": {
+          "name": "enumerateInventory",
+          "line": 268,
+          "kind": "VariableDeclaration"
+        }
+      }
+    },
+    {
+      "name": "分析服务",
+      "evidence": "E-STORY-04",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/execution/AiDimensionSessionRunner.ts",
+        "line": 332,
+        "end": 369,
+        "symbol": {
+          "name": "runAiDimensionSession",
+          "line": 58,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "知识服务",
+      "evidence": "E-STORY-05",
+      "ref": {
+        "path": "lib/injection/modules/KnowledgeEvolutionModule.ts",
+        "line": 128,
+        "end": 155,
+        "symbol": {
+          "name": "registerKnowledgeEvolution",
+          "line": 22,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "审核与使用者",
+      "evidence": "E-STORY-07",
+      "ref": {
+        "path": "lib/http/routes/knowledge.ts",
+        "line": 331,
+        "end": 358,
+        "symbol": {
+          "name": "router",
+          "line": 331,
+          "kind": "引用"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-STORY-01",
+      "from": "本地宿主",
+      "to": "项目事实",
+      "label": "确定范围",
+      "desc": "由项目解析器提供范围、当前目录和数据根。核对客户端模块是否确实属于成员集合。",
+      "refs": [
+        {
+          "path": "lib/project-scope/ProjectScopeRegistry.ts",
+          "line": 160,
+          "end": 188,
+          "symbol": {
+            "name": "resolveFolder",
+            "line": 160,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/project-scope/ProjectScopeAnalysis.ts",
+          "line": 104,
+          "end": 121,
+          "symbol": {
+            "name": "resolveProjectScopeAnalysisContext",
+            "line": 104,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectScopeRegistry.test.ts",
+        "line": 82,
+        "end": 82,
+        "owner": "test persists ghost-only ProjectScope folders and resolves each f",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "夹具断言实际成员列表只包含两个指定仓库。"
+    },
+    {
+      "id": "E-STORY-02",
+      "from": "项目事实",
+      "to": "本地宿主",
+      "label": "回读清单",
+      "desc": "采集器依范围策略枚举代码并回读产物。要能找到目标网络封装和可核对的相对路径。",
+      "refs": [
+        {
+          "path": "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+          "line": 268,
+          "end": 282,
+          "symbol": {
+            "name": "enumerateInventory",
+            "line": 268,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+          "line": 337,
+          "end": 365,
+          "symbol": {
+            "name": "artifact",
+            "line": 316,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+          "line": 60,
+          "end": 80,
+          "symbol": {
+            "name": "analysisScope",
+            "line": 60,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ProjectContextCertifiedAdapters.test.ts",
+        "line": 242,
+        "end": 245,
+        "owner": "test captures SDK import targets while excluding runtime files in",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "检查已知夹具的相对路径清单，未断言教学文件存在。"
+    },
+    {
+      "id": "E-STORY-03",
+      "from": "本地宿主",
+      "to": "分析服务",
+      "label": "请求计划",
+      "desc": "普通后台首扫把精简项目材料交给规划智能体，再核对其返回的执行维度、阶段约束和预算。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+          "line": 96,
+          "end": 120,
+          "symbol": {
+            "name": "planSelectionFacts",
+            "line": 96,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/RecipePipelineFacade.ts",
+          "line": 54,
+          "end": 70,
+          "symbol": {
+            "name": "planGate",
+            "line": 54,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        "line": 586,
+        "end": 599,
+        "owner": "test allows coldStart plans without module bindings",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "直接覆盖",
+      "reason": "核实规划输出被传入 full，夹具选择的是架构维度。"
+    },
+    {
+      "id": "E-STORY-04",
+      "from": "本地宿主",
+      "to": "分析服务",
+      "label": "运行维度",
+      "desc": "使用所选维度生成会话输入。仅拿到父结果时还要检查子维度是否缺失。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionPipeline.ts",
+          "line": 26,
+          "end": 59,
+          "symbol": {
+            "name": "runAiDimensionPipelineForResult",
+            "line": 26,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionSessionRunner.ts",
+          "line": 332,
+          "end": 369,
+          "symbol": {
+            "name": "runAiDimensionSession",
+            "line": 58,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateSessionConsumer.test.ts",
+        "line": 59,
+        "end": 59,
+        "owner": "test projects parent result and reports missing dimensions throug",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "间接覆盖",
+      "reason": "用缺失维度测试说明单次调用完成的局限。"
+    },
+    {
+      "id": "E-STORY-05",
+      "from": "分析服务",
+      "to": "知识服务",
+      "label": "尝试提交",
+      "desc": "工具上下文提供生产网关。提交需要正文、理由和来源。核对返回的条目编号与状态，保留被拒绝的原因。",
+      "refs": [
+        {
+          "path": "lib/tools/ToolContextFactory.ts",
+          "line": 143,
+          "end": 161,
+          "symbol": {
+            "name": "service",
+            "line": 143,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/injection/modules/KnowledgeEvolutionModule.ts",
+          "line": 128,
+          "end": 155,
+          "symbol": {
+            "name": "registerKnowledgeEvolution",
+            "line": 22,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/V2ToolSystem.test.ts",
+        "line": 276,
+        "end": 276,
+        "owner": "test knowledge.submit accepts candidates with reasoning.sources",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "真实工具路由配合 createOrStage 替身，直接断言返回 created 和编号。该夹具不证明实库写入。"
+    },
+    {
+      "id": "E-STORY-06",
+      "from": "分析服务",
+      "to": "本地宿主",
+      "label": "核实来源",
+      "desc": "结果消费者收集成功提交中的 sourceRefs、referencedFiles 和 reasoning.sources 并去重。逐项核实文件中是否有该约定。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/execution/consumers/CandidateAccounting.ts",
+          "line": 49,
+          "end": 68,
+          "symbol": {
+            "name": "applyGenerateDimensionCandidateAccounting",
+            "line": 36,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/consumers/CandidateAccounting.ts",
+          "line": 142,
+          "end": 177,
+          "symbol": {
+            "name": "collectAcceptedSubmitCallSourceRefs",
+            "line": 142,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/consumers/DimensionResultConsumer.ts",
+          "line": 477,
+          "end": 494,
+          "symbol": {
+            "name": "candidateAccounting",
+            "line": 477,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateDimensionConsumer.test.ts",
+        "line": 139,
+        "end": 139,
+        "owner": "test separates run issue recovery from candidate accounting",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "断言接受集合包含指定来源。详细文件位置来自夹具，超时条件为教学设定。"
+    },
+    {
+      "id": "E-STORY-07",
+      "from": "审核与使用者",
+      "to": "知识服务",
+      "label": "确认发布",
+      "desc": "先复查范围和例外。单条发布返回目标条目与刷新报告后，按编号回读该条目。",
+      "refs": [
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 331,
+          "end": 358,
+          "symbol": {
+            "name": "router",
+            "line": 331,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/knowledge.ts",
+          "line": 260,
+          "end": 269,
+          "symbol": {
+            "name": "router",
+            "line": 260,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+        "line": 222,
+        "end": 232,
+        "owner": "test single knowledge publish is controller-authorized and report",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "人工发布路由的夹具明确检查 active 与刷新报告。未实际发布教学规范。"
+    },
+    {
+      "id": "E-STORY-08",
+      "from": "审核与使用者",
+      "to": "知识服务",
+      "label": "独立查询",
+      "desc": "用关键词与同义表述分别检索，核对相同编号，并观察本次实际使用哪种模式。",
+      "refs": [
+        {
+          "path": "lib/http/routes/search.ts",
+          "line": 197,
+          "end": 218,
+          "symbol": {
+            "name": "handleResidentSearch",
+            "line": 176,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/search.ts",
+          "line": 372,
+          "end": 394,
+          "symbol": {
+            "name": "actualMode",
+            "line": 372,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/SearchPipeline.test.ts",
+        "line": 243,
+        "end": 243,
+        "owner": "it keyword 模式应搜索到匹配条目",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "独立关键词夹具断言 URLSession 查询命中 se-1。"
+    },
+    {
+      "id": "E-STORY-09",
+      "from": "审核与使用者",
+      "to": "本地宿主",
+      "label": "检查规则",
+      "desc": "已配置可执行规则时，用适用语言和受控输入检查返回的 ruleId。发布一条建议不能单独证明检查生效。",
+      "refs": [
+        {
+          "path": "lib/http/routes/guardRules.ts",
+          "line": 176,
+          "end": 199,
+          "symbol": {
+            "name": "router",
+            "line": 176,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/guard.ts",
+          "line": 39,
+          "end": 76,
+          "symbol": {
+            "name": "router",
+            "line": 39,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GuardModuleFileFirst.test.ts",
+        "line": 52,
+        "end": 56,
+        "owner": "it registered Guard and Infra factories persist rule create/dis",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "BAD 规则命中有直接断言，超时匹配器属于教学设想。"
+    },
+    {
+      "id": "E-STORY-10",
+      "from": "本地宿主",
+      "to": "项目事实",
+      "label": "核实变更",
+      "desc": "重扫时区分文件名差异与内容变化。同路径更改不会进入这份文件列表的 modified。另查来源协调、证据审计与重扫计划。",
+      "refs": [
+        {
+          "path": "lib/project-facts/ProjectContextWorkflowFacts.ts",
+          "line": 836,
+          "end": 863,
+          "symbol": {
+            "name": "current",
+            "line": 836,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 344,
+          "end": 375,
+          "symbol": {
+            "name": "runIncrementalRescanWorkflow",
+            "line": 210,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+          "line": 475,
+          "end": 511,
+          "symbol": {
+            "name": "rawAuditSummary",
+            "line": 475,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeRescanPlan.test.ts",
+        "line": 101,
+        "end": 101,
+        "owner": "test builds a domain plan with coverage, decay, manual request, a",
+        "matcher": "toEqual"
+      },
+      "coverage": "间接覆盖",
+      "reason": "测试验证缺口维度，无法证明同一文件的内容变化实际触发模型重评。"
+    }
+  ],
+  "cases": [],
+  "contracts": [
+    "lib/recipe-pipeline/generate/GenerateWorkflow.ts",
+    "lib/injection/ServiceMap.ts"
+  ],
+  "selected": [],
+  "reading": "这是教学顺序。前六步解释普通后台生产，审核、查询、规则检查与后续重扫是独立操作。实测片段来自不同夹具。"
+}

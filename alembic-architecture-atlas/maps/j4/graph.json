@@ -1,0 +1,398 @@
+{
+  "id": "j4",
+  "viewType": "运行时序",
+  "subject": "用一个任务编号找回首扫进度",
+  "nodes": [
+    {
+      "name": "网页端",
+      "ref": {
+        "path": "lib/http/HttpServer.ts",
+        "line": 255,
+        "end": 260,
+        "symbol": {
+          "name": "setupRoutes",
+          "line": 243,
+          "kind": "MethodDeclaration"
+        }
+      },
+      "evidence": "E-J4-01"
+    },
+    {
+      "name": "HTTP 路由",
+      "ref": {
+        "path": "lib/http/routes/jobs.ts",
+        "line": 289,
+        "end": 300,
+        "symbol": {
+          "name": "router",
+          "line": 289,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-J4-01"
+    },
+    {
+      "name": "作业队列",
+      "ref": {
+        "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+        "line": 62,
+        "end": 76,
+        "symbol": {
+          "name": "createDaemonJob",
+          "line": 62,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-J4-02"
+    },
+    {
+      "name": "快照存储",
+      "ref": {
+        "path": "lib/daemon/observability/JobDisplaySnapshotStore.ts",
+        "line": 85,
+        "end": 116,
+        "symbol": {
+          "name": "writeFromJob",
+          "line": 85,
+          "kind": "MethodDeclaration"
+        }
+      },
+      "evidence": "E-J4-05"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-J4-01",
+      "from": "网页端",
+      "to": "HTTP 路由",
+      "label": "提交分析",
+      "desc": "从服务端观察，首扫进入版本化路由，先做请求体与入口检查。",
+      "refs": [
+        {
+          "path": "lib/http/HttpServer.ts",
+          "line": 255,
+          "end": 260,
+          "symbol": {
+            "name": "setupRoutes",
+            "line": 243,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 289,
+          "end": 300,
+          "symbol": {
+            "name": "router",
+            "line": 289,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/middleware/validate.ts",
+          "line": 28,
+          "end": 45,
+          "symbol": {
+            "name": "validate",
+            "line": 28,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/ValidateMiddleware.test.ts",
+        "line": 90,
+        "end": 90,
+        "owner": "test should reject invalid body with 400",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "用例验证通用中间件的无效输入响应，没有实际从前端发请求。"
+    },
+    {
+      "id": "E-J4-02",
+      "from": "HTTP 路由",
+      "to": "作业队列",
+      "label": "建立编号",
+      "desc": "队列创建记录并安排后续工作。",
+      "refs": [
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 293,
+          "end": 300,
+          "symbol": {
+            "name": "container",
+            "line": 293,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+          "line": 62,
+          "end": 76,
+          "symbol": {
+            "name": "createDaemonJob",
+            "line": 62,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/jobs/DaemonJobRunner.ts",
+          "line": 110,
+          "end": 121,
+          "symbol": {
+            "name": "enqueueDaemonJob",
+            "line": 71,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "没有对真实网页提交到后台受理的完整交接做断言。"
+    },
+    {
+      "id": "E-J4-03",
+      "from": "HTTP 路由",
+      "to": "网页端",
+      "label": "返回查询入口",
+      "desc": "响应携带同一 jobId 对应的状态、事件和展示快照地址。",
+      "refs": [
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 301,
+          "end": 312,
+          "symbol": {
+            "name": "res",
+            "line": 301,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 350,
+          "end": 366,
+          "symbol": {
+            "name": "buildJobStatusUrl",
+            "line": 350,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/JobsRoute.test.ts",
+        "line": 32,
+        "end": 34,
+        "owner": "test uses the request Host header when it is available",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "快照链接有精确断言，不能代替 HTTP 202 响应的完整校验。"
+    },
+    {
+      "id": "E-J4-04",
+      "from": "网页端",
+      "to": "HTTP 路由",
+      "label": "查任务状态",
+      "desc": "按任务编号找记录，视请求是否要求紧凑模式，补充进度和摘要。",
+      "refs": [
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 268,
+          "end": 287,
+          "symbol": {
+            "name": "router",
+            "line": 268,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 460,
+          "end": 480,
+          "symbol": {
+            "name": "decorateJobForResponse",
+            "line": 460,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 499,
+          "end": 502,
+          "symbol": {
+            "name": "omitHeavyJobPayload",
+            "line": 499,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/JobsRoute.test.ts",
+        "line": 577,
+        "end": 577,
+        "owner": "test can emit compact job status without the heavy final session ",
+        "matcher": "toBeUndefined"
+      },
+      "coverage": "间接覆盖",
+      "reason": "断言紧凑响应去掉 result，未向实际网页发送请求。"
+    },
+    {
+      "id": "E-J4-06",
+      "from": "HTTP 路由",
+      "to": "网页端",
+      "label": "返回进度",
+      "desc": "优先取匹配的实时会话，找不到时再读内嵌结果。仅有限条件下允许按时间范围推断。",
+      "refs": [
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 516,
+          "end": 548,
+          "symbol": {
+            "name": "getMatchingLiveBootstrapSession",
+            "line": 516,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 982,
+          "end": 996,
+          "symbol": {
+            "name": "sessionTimingFitsJob",
+            "line": 982,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 550,
+          "end": 582,
+          "symbol": {
+            "name": "buildJobProgress",
+            "line": 550,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/JobsRoute.test.ts",
+        "line": 398,
+        "end": 407,
+        "owner": "test adds live bootstrap progress to matching running jobs",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "同编号的运行中会话被装配进任务响应，进度含活动维度及 40%。"
+    },
+    {
+      "id": "E-J4-07",
+      "from": "网页端",
+      "to": "HTTP 路由",
+      "label": "取近期事件",
+      "desc": "用 eventsUrl 和可选序号补查。接口一次返回 JSON，没有订阅或回放全部历史的保证。",
+      "refs": [
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 202,
+          "end": 222,
+          "symbol": {
+            "name": "router",
+            "line": 202,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/daemon/observability/JobProcessEventRecorder.ts",
+          "line": 126,
+          "end": 155,
+          "symbol": {
+            "name": "list",
+            "line": 126,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/JobsRoute.test.ts",
+        "line": 78,
+        "end": 84,
+        "owner": "test returns bounded Core process event views for Dashboard consu",
+        "matcher": "toEqual"
+      },
+      "coverage": "间接覆盖",
+      "reason": "视图构造器在游标后一条事件的夹具中返回第二项，未测试网络重连。"
+    },
+    {
+      "id": "E-J4-08",
+      "from": "网页端",
+      "to": "HTTP 路由",
+      "label": "核查快照",
+      "desc": "需要跨请求保留的材料时，另行使用 displaySnapshotUrl。",
+      "refs": [
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 225,
+          "end": 243,
+          "symbol": {
+            "name": "router",
+            "line": 225,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/JobsRoute.test.ts",
+        "line": 32,
+        "end": 34,
+        "owner": "test uses the request Host header when it is available",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "路径有测试，浏览器是否实际访问该路径未核实。"
+    },
+    {
+      "id": "E-J4-05",
+      "from": "HTTP 路由",
+      "to": "快照存储",
+      "label": "查询或补建",
+      "desc": "优先读文件，缺文件但有事件时写回，否则仅构造带缺证信息的视图。",
+      "refs": [
+        {
+          "path": "lib/http/routes/jobs.ts",
+          "line": 399,
+          "end": 437,
+          "symbol": {
+            "name": "buildJobDisplaySnapshotResponse",
+            "line": 399,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/daemon/observability/JobDisplaySnapshotStore.ts",
+          "line": 85,
+          "end": 116,
+          "symbol": {
+            "name": "writeFromJob",
+            "line": 85,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/JobsRoute.test.ts",
+        "line": 169,
+        "end": 169,
+        "owner": "test persists display snapshots from retained process events for ",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "以保留事件为输入，断言展示响应中的路径已经存在。"
+    }
+  ],
+  "cases": [],
+  "contracts": [
+    "lib/http/routes/jobs.ts"
+  ],
+  "selected": []
+}

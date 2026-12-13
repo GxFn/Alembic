@@ -1,0 +1,353 @@
+{
+  "id": "18",
+  "viewType": "恢复决策",
+  "subject": "从终端策略到实际隔离回执",
+  "nodes": [
+    {
+      "name": "终端桥接",
+      "ref": {
+        "path": "lib/tools/ToolContextFactory.ts",
+        "line": 47,
+        "end": 56,
+        "symbol": {
+          "name": "exec",
+          "line": 38,
+          "kind": "MethodDeclaration"
+        }
+      },
+      "evidence": "E-18-01"
+    },
+    {
+      "name": "策略构造",
+      "ref": {
+        "path": "lib/sandbox/SandboxPolicy.ts",
+        "line": 178,
+        "end": 186,
+        "symbol": {
+          "name": "buildSandboxProfile",
+          "line": 178,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-18-01"
+    },
+    {
+      "name": "隔离执行",
+      "ref": {
+        "path": "lib/sandbox/SandboxExecutor.ts",
+        "line": 90,
+        "end": 115,
+        "symbol": {
+          "name": "sandboxExec",
+          "line": 45,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-18-02"
+    },
+    {
+      "name": "降级执行",
+      "ref": {
+        "path": "lib/sandbox/SandboxExecutor.ts",
+        "line": 49,
+        "end": 65,
+        "symbol": {
+          "name": "sandboxExec",
+          "line": 45,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-18-03"
+    },
+    {
+      "name": "工具回执",
+      "ref": {
+        "path": "lib/tools/ToolContextFactory.ts",
+        "line": 75,
+        "end": 86,
+        "symbol": {
+          "name": "result",
+          "line": 65,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-18-04"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-18-01",
+      "from": "终端桥接",
+      "to": "策略构造",
+      "label": "提交约束",
+      "desc": "本地桥接为终端命令传入当前项目、工作目录、期限和无网络、项目可写的意图。",
+      "refs": [
+        {
+          "path": "lib/tools/ToolContextFactory.ts",
+          "line": 47,
+          "end": 56,
+          "symbol": {
+            "name": "exec",
+            "line": 38,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/sandbox/SandboxPolicy.ts",
+          "line": 178,
+          "end": 186,
+          "symbol": {
+            "name": "buildSandboxProfile",
+            "line": 178,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/sandbox/SandboxPolicy.ts",
+          "line": 208,
+          "end": 212,
+          "symbol": {
+            "name": "writePaths",
+            "line": 208,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/sandbox/SandboxPolicy.ts",
+          "line": 222,
+          "end": 233,
+          "symbol": {
+            "name": "networkAllow",
+            "line": 222,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/SandboxPolicy.test.ts",
+        "line": 133,
+        "end": 133,
+        "owner": "it adds projectRoot to writePaths for project-write",
+        "matcher": "toContain"
+      },
+      "coverage": "间接覆盖",
+      "reason": "只验证给定 project-write 时策略包含项目根，不证明工具实际运行环境。"
+    },
+    {
+      "id": "E-18-02",
+      "from": "策略构造",
+      "to": "隔离执行",
+      "label": "执行条件满足",
+      "desc": "执行器完成模式和平台检查后，生成环境与临时策略，启动受限进程并汇总结果。",
+      "refs": [
+        {
+          "path": "lib/sandbox/SandboxExecutor.ts",
+          "line": 45,
+          "end": 65,
+          "symbol": {
+            "name": "sandboxExec",
+            "line": 45,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/sandbox/SandboxExecutor.ts",
+          "line": 90,
+          "end": 115,
+          "symbol": {
+            "name": "sandboxExec",
+            "line": 45,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/SandboxExecution.test.ts",
+        "line": 66,
+        "end": 66,
+        "owner": "it can read files inside project root",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "macOS 上可用时，集成测试验证文件读取示例的 sandboxed 为真，不代表当前机器实测。"
+    },
+    {
+      "id": "E-18-03",
+      "from": "策略构造",
+      "to": "降级执行",
+      "label": "未启用或不可用",
+      "desc": "显式关闭、平台工具不可用以及特定嵌套冲突都有降级分支，执行结果附带不同原因。",
+      "refs": [
+        {
+          "path": "lib/sandbox/SandboxPolicy.ts",
+          "line": 102,
+          "end": 111,
+          "symbol": {
+            "name": "getSandboxMode",
+            "line": 102,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/sandbox/SandboxExecutor.ts",
+          "line": 49,
+          "end": 65,
+          "symbol": {
+            "name": "sandboxExec",
+            "line": 45,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/sandbox/SandboxProbe.ts",
+          "line": 71,
+          "end": 74,
+          "symbol": {
+            "name": "hasNestedSandboxConflict",
+            "line": 71,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/sandbox/SandboxExecutor.ts",
+          "line": 251,
+          "end": 260,
+          "symbol": {
+            "name": "directExec",
+            "line": 212,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/SandboxExecution.test.ts",
+        "line": 171,
+        "end": 171,
+        "owner": "it falls back gracefully in disabled mode",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "集成夹具直接检查关闭模式报告 disabled。平台不可用和嵌套冲突另有判断。"
+    },
+    {
+      "id": "E-18-04",
+      "from": "隔离执行",
+      "to": "工具回执",
+      "label": "报告实际状态",
+      "desc": "正常返回时执行器报告隔离标志。桥接把输出、退出码与隔离诊断一并交回，不直接展开内部违规对象。",
+      "refs": [
+        {
+          "path": "lib/sandbox/SandboxExecutor.ts",
+          "line": 108,
+          "end": 124,
+          "symbol": {
+            "name": "rawViolations",
+            "line": 108,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/tools/ToolContextFactory.ts",
+          "line": 75,
+          "end": 86,
+          "symbol": {
+            "name": "result",
+            "line": 65,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/SandboxExecution.test.ts",
+        "line": 125,
+        "end": 125,
+        "owner": "it can run basic shell commands (echo)",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "检查执行器的隔离标志，没有经过上层工具回执。"
+    },
+    {
+      "id": "E-18-05",
+      "from": "降级执行",
+      "to": "工具回执",
+      "label": "显式提示降级",
+      "desc": "即便命令成功，桥接仍从隔离标志推导 fallbackUsed，并保留提供的降级原因。",
+      "refs": [
+        {
+          "path": "lib/sandbox/SandboxExecutor.ts",
+          "line": 251,
+          "end": 260,
+          "symbol": {
+            "name": "directExec",
+            "line": 212,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/tools/ToolContextFactory.ts",
+          "line": 77,
+          "end": 86,
+          "symbol": {
+            "name": "exec",
+            "line": 38,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ToolContextFactory.test.ts",
+        "line": 61,
+        "end": 61,
+        "owner": "test passes sandbox degradation diagnostics through terminal.exec",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "注入退出码为零且未隔离的执行结果，检查经工具路由返回的 fallbackUsed 为真。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "sandbox",
+      "question": "退出码是 0，执行受隔离吗？",
+      "options": [
+        {
+          "name": "诊断为真",
+          "facts": "sandboxed 为真",
+          "answer": "执行器报告使用了沙箱，还要核对具体策略。",
+          "evidence": "E-18-02",
+          "trace": [
+            "E-18-01",
+            "E-18-02"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "诊断为假",
+          "facts": "有降级原因",
+          "answer": "不能依赖沙箱保证，先核对实际影响。",
+          "evidence": "E-18-05",
+          "trace": [
+            "E-18-01",
+            "E-18-03",
+            "E-18-05"
+          ],
+          "focus": 0
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/sandbox/SandboxPolicy.ts",
+    "lib/sandbox/SandboxExecutor.ts"
+  ],
+  "selected": [
+    "lib/tools/ToolContextFactory.ts",
+    "lib/sandbox/SandboxExecutor.ts",
+    "lib/sandbox/SandboxPolicy.ts",
+    "lib/sandbox/SandboxProbe.ts",
+    "lib/sandbox/SandboxNetworkProxy.ts",
+    "lib/sandbox/SandboxEnvironment.ts",
+    "lib/sandbox/SeatbeltProfileBuilder.ts"
+  ]
+}

@@ -1,0 +1,4819 @@
+{
+  "signature": "4fc6be74870ab107c8f3d7f3923751c41290d93ac2fdb6366ae86bfed1815524",
+  "conditions": [
+    {
+      "document": "02",
+      "case": "wait",
+      "choice": 0,
+      "edge": "E-02-05",
+      "trace": [
+        "E-02-01",
+        "E-02-02",
+        "E-02-03",
+        "E-02-04",
+        "E-02-05"
+      ],
+      "grade": "间接覆盖",
+      "source": "bin/cli.ts",
+      "line": 762,
+      "test": [
+        "test/unit/GenerateWorkflow.test.ts",
+        117
+      ],
+      "hit": {
+        "x": 679,
+        "y": 481,
+        "list": false,
+        "id": "E-02-05",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "02",
+      "case": "wait",
+      "choice": 1,
+      "edge": "E-02-07",
+      "trace": [
+        "E-02-01",
+        "E-02-02",
+        "E-02-03",
+        "E-02-04",
+        "E-02-05",
+        "E-02-06",
+        "E-02-07"
+      ],
+      "grade": "间接覆盖",
+      "source": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+      "line": 336,
+      "test": [
+        "test/unit/GenerateWorkflow.test.ts",
+        117
+      ],
+      "hit": {
+        "x": 1070,
+        "y": 481,
+        "list": false,
+        "id": "E-02-07",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "02",
+      "case": "wait",
+      "choice": 2,
+      "edge": "E-02-08",
+      "trace": [
+        "E-02-01",
+        "E-02-02",
+        "E-02-03",
+        "E-02-04",
+        "E-02-05",
+        "E-02-06",
+        "E-02-07",
+        "E-02-08"
+      ],
+      "grade": "间接覆盖",
+      "source": "bin/cli.ts",
+      "line": 841,
+      "test": [
+        "test/unit/GenerateTaskManager.test.ts",
+        183
+      ],
+      "hit": {
+        "x": 673,
+        "y": 481,
+        "list": false,
+        "id": "E-02-08",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "document": "03",
+      "case": "startup",
+      "choice": 0,
+      "edge": "E-03-02",
+      "trace": [
+        "E-03-01",
+        "E-03-02"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/daemon/runtime/ServerStartupBoundary.ts",
+      "line": 12,
+      "test": [
+        "test/unit/StrictExternalSetupRecovery.test.ts",
+        125
+      ],
+      "hit": {
+        "x": 737,
+        "y": 480,
+        "list": false,
+        "id": "E-03-02",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "03",
+      "case": "startup",
+      "choice": 1,
+      "edge": "E-03-06",
+      "trace": [
+        "E-03-01",
+        "E-03-02",
+        "E-03-06"
+      ],
+      "grade": "间接覆盖",
+      "source": "lib/Bootstrap.ts",
+      "line": 115,
+      "test": [
+        "test/unit/StrictProductionBoundaryStatic.test.ts",
+        52
+      ],
+      "hit": {
+        "x": 603,
+        "y": 481,
+        "list": false,
+        "id": "E-03-06",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "03",
+      "case": "startup",
+      "choice": 2,
+      "edge": "E-03-02",
+      "trace": [
+        "E-03-01",
+        "E-03-02"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/daemon/runtime/ServerStartupBoundary.ts",
+      "line": 12,
+      "test": [
+        "test/unit/StrictExternalSetupRecovery.test.ts",
+        126
+      ],
+      "hit": {
+        "x": 744,
+        "y": 480,
+        "list": false,
+        "id": "E-03-02",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "04",
+      "case": "root",
+      "choice": 0,
+      "edge": "E-04-02",
+      "trace": [
+        "E-04-02"
+      ],
+      "grade": "仅源码",
+      "source": "lib/injection/ServiceContainer.ts",
+      "line": 87,
+      "test": null,
+      "hit": {
+        "x": 694,
+        "y": 480,
+        "list": false,
+        "id": "E-04-02",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "04",
+      "case": "root",
+      "choice": 1,
+      "edge": "E-04-01",
+      "trace": [
+        "E-04-01"
+      ],
+      "grade": "仅源码",
+      "source": "lib/injection/ServiceContainer.ts",
+      "line": 72,
+      "test": null,
+      "hit": {
+        "x": 552,
+        "y": 480,
+        "list": false,
+        "id": "E-04-01",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "04",
+      "case": "root",
+      "choice": 2,
+      "edge": "E-04-03",
+      "trace": [
+        "E-04-02",
+        "E-04-03"
+      ],
+      "grade": "仅源码",
+      "source": "lib/injection/ServiceContainer.ts",
+      "line": 307,
+      "test": null,
+      "hit": {
+        "x": 739,
+        "y": 480,
+        "list": false,
+        "id": "E-04-03",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "document": "04",
+      "case": "provider",
+      "choice": 0,
+      "edge": "E-04-06",
+      "trace": [
+        "E-04-06"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/injection/modules/AiModule.ts",
+      "line": 113,
+      "test": [
+        "test/unit/EmbeddingIsolation.test.ts",
+        244
+      ],
+      "hit": {
+        "x": 875,
+        "y": 480,
+        "list": false,
+        "id": "E-04-06",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "04",
+      "case": "provider",
+      "choice": 1,
+      "edge": "E-04-05",
+      "trace": [
+        "E-04-05"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/injection/ServiceContainer.ts",
+      "line": 173,
+      "test": [
+        "test/unit/EmbeddingIsolation.test.ts",
+        242
+      ],
+      "hit": {
+        "x": 704,
+        "y": 480,
+        "list": false,
+        "id": "E-04-05",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "04",
+      "case": "provider",
+      "choice": 2,
+      "edge": "E-04-07",
+      "trace": [
+        "E-04-07"
+      ],
+      "grade": "间接覆盖",
+      "source": "lib/injection/ServiceContainer.ts",
+      "line": 207,
+      "test": [
+        "test/unit/CacheCoordinator.test.ts",
+        56
+      ],
+      "hit": {
+        "x": 902,
+        "y": 480,
+        "list": false,
+        "id": "E-04-07",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "05",
+      "case": "ghost",
+      "choice": 0,
+      "edge": "E-05-02",
+      "trace": [
+        "E-05-01",
+        "E-05-02"
+      ],
+      "grade": "仅源码",
+      "source": "lib/cli/SetupService.ts",
+      "line": 131,
+      "test": null,
+      "hit": {
+        "x": 455,
+        "y": 480,
+        "list": false,
+        "id": "E-05-02",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "05",
+      "case": "ghost",
+      "choice": 1,
+      "edge": "E-05-02",
+      "trace": [
+        "E-05-01",
+        "E-05-02"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/cli/SetupService.ts",
+      "line": 131,
+      "test": [
+        "test/unit/SetupService.test.ts",
+        84
+      ],
+      "hit": {
+        "x": 462,
+        "y": 480,
+        "list": false,
+        "id": "E-05-02",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "05",
+      "case": "ghost",
+      "choice": 2,
+      "edge": "E-05-05",
+      "trace": [
+        "E-05-01",
+        "E-05-05"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/project-scope/ProjectScopeRegistry.ts",
+      "line": 178,
+      "test": [
+        "test/unit/SetupService.test.ts",
+        204
+      ],
+      "hit": {
+        "x": 698,
+        "y": 480,
+        "list": false,
+        "id": "E-05-05",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "05",
+      "case": "ghost",
+      "choice": 3,
+      "edge": "E-05-06",
+      "trace": [
+        "E-05-01",
+        "E-05-06"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/cli/SetupService.ts",
+      "line": 145,
+      "test": [
+        "test/unit/SetupService.test.ts",
+        215
+      ],
+      "hit": {
+        "x": 851,
+        "y": 480,
+        "list": false,
+        "id": "E-05-06",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "06",
+      "case": "daemon",
+      "choice": 0,
+      "edge": "E-06-02",
+      "trace": [
+        "E-06-05",
+        "E-06-01",
+        "E-06-02"
+      ],
+      "grade": "直接覆盖",
+      "source": "bin/daemon-server.ts",
+      "line": 94,
+      "test": [
+        "test/unit/DaemonJobRunner.test.ts",
+        145
+      ],
+      "hit": {
+        "x": 698,
+        "y": 481,
+        "list": false,
+        "id": "E-06-02",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "06",
+      "case": "daemon",
+      "choice": 1,
+      "edge": "E-06-03",
+      "trace": [
+        "E-06-05",
+        "E-06-01",
+        "E-06-03"
+      ],
+      "grade": "间接覆盖",
+      "source": "bin/daemon-server.ts",
+      "line": 109,
+      "test": [
+        "test/unit/DaemonHealthRoute.test.ts",
+        119
+      ],
+      "hit": {
+        "x": 774,
+        "y": 481,
+        "list": false,
+        "id": "E-06-03",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "06",
+      "case": "daemon",
+      "choice": 2,
+      "edge": "E-06-06",
+      "trace": [
+        "E-06-06"
+      ],
+      "grade": "仅源码",
+      "source": "lib/daemon/runtime/DaemonSupervisor.ts",
+      "line": 70,
+      "test": null,
+      "hit": {
+        "x": 774,
+        "y": 481,
+        "list": false,
+        "id": "E-06-06",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "06",
+      "case": "daemon",
+      "choice": 3,
+      "edge": "E-06-08",
+      "trace": [
+        "E-06-06",
+        "E-06-07",
+        "E-06-08"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/daemon/runtime/DaemonSupervisor.ts",
+      "line": 558,
+      "test": [
+        "test/unit/DaemonSupervisor.test.ts",
+        466
+      ],
+      "hit": {
+        "x": 698,
+        "y": 480,
+        "list": false,
+        "id": "E-06-08",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "06",
+      "case": "daemon",
+      "choice": 4,
+      "edge": "E-06-07",
+      "trace": [
+        "E-06-06",
+        "E-06-07"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/daemon/runtime/DaemonSupervisor.ts",
+      "line": 112,
+      "test": [
+        "test/unit/DaemonSupervisor.test.ts",
+        450
+      ],
+      "hit": {
+        "x": 705,
+        "y": 481,
+        "list": false,
+        "id": "E-06-07",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "07",
+      "case": "accepted",
+      "choice": 0,
+      "edge": "E-07-02",
+      "trace": [
+        "E-07-01",
+        "E-07-02"
+      ],
+      "grade": "间接覆盖",
+      "source": "lib/http/middleware/validate.ts",
+      "line": 28,
+      "test": [
+        "test/integration/ValidateMiddleware.test.ts",
+        90
+      ],
+      "hit": {
+        "x": 686,
+        "y": 481,
+        "list": false,
+        "id": "E-07-02",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "07",
+      "case": "accepted",
+      "choice": 1,
+      "edge": "E-07-05",
+      "trace": [
+        "E-07-01",
+        "E-07-02",
+        "E-07-06",
+        "E-07-03",
+        "E-07-04",
+        "E-07-05"
+      ],
+      "grade": "间接覆盖",
+      "source": "lib/http/routes/jobs.ts",
+      "line": 301,
+      "test": [
+        "test/unit/JobsRoute.test.ts",
+        29
+      ],
+      "hit": {
+        "x": 490,
+        "y": 481,
+        "list": false,
+        "id": "E-07-05",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "07",
+      "case": "accepted",
+      "choice": 2,
+      "edge": "E-07-07",
+      "trace": [
+        "E-07-01",
+        "E-07-02",
+        "E-07-06",
+        "E-07-03",
+        "E-07-07"
+      ],
+      "grade": "间接覆盖",
+      "source": "lib/daemon/jobs/DaemonJobRunner.ts",
+      "line": 110,
+      "test": [
+        "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        454
+      ],
+      "hit": {
+        "x": 1064,
+        "y": 481,
+        "list": false,
+        "id": "E-07-07",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "08",
+      "case": "persist",
+      "choice": 0,
+      "edge": "E-08-02",
+      "trace": [
+        "E-08-02"
+      ],
+      "grade": "间接覆盖",
+      "source": "lib/daemon/observability/JobProcessEventRecorder.ts",
+      "line": 103,
+      "test": [
+        "test/unit/JobProcessEventRecorder.test.ts",
+        39
+      ],
+      "hit": {
+        "x": 834,
+        "y": 480,
+        "list": false,
+        "id": "E-08-02",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "08",
+      "case": "persist",
+      "choice": 1,
+      "edge": "E-08-08",
+      "trace": [
+        "E-08-08"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/daemon/observability/JobDisplaySnapshotStore.ts",
+      "line": 172,
+      "test": [
+        "test/unit/JobsRoute.test.ts",
+        250
+      ],
+      "hit": {
+        "x": 1052,
+        "y": 480,
+        "list": false,
+        "id": "E-08-08",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "08",
+      "case": "persist",
+      "choice": 2,
+      "edge": "E-08-07",
+      "trace": [
+        "E-08-07"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/jobs.ts",
+      "line": 414,
+      "test": [
+        "test/unit/JobsRoute.test.ts",
+        169
+      ],
+      "hit": {
+        "x": 927,
+        "y": 480,
+        "list": false,
+        "id": "E-08-07",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "08",
+      "case": "persist",
+      "choice": 3,
+      "edge": "E-08-04",
+      "trace": [
+        "E-08-04"
+      ],
+      "grade": "仅源码",
+      "source": "lib/http/routes/jobs.ts",
+      "line": 202,
+      "test": null,
+      "hit": {
+        "x": 448,
+        "y": 480,
+        "list": false,
+        "id": "E-08-04",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "09",
+      "case": "identity",
+      "choice": 0,
+      "edge": "E-09-05",
+      "trace": [
+        "E-09-05"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/project-scope/ProjectScopeAnalysis.ts",
+      "line": 269,
+      "test": [
+        "test/unit/ProjectScopeAnalysis.test.ts",
+        56
+      ],
+      "hit": {
+        "x": 859,
+        "y": 480,
+        "list": false,
+        "id": "E-09-05",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "09",
+      "case": "identity",
+      "choice": 1,
+      "edge": "E-09-04",
+      "trace": [
+        "E-09-01",
+        "E-09-02",
+        "E-09-03",
+        "E-09-04"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+      "line": 180,
+      "test": [
+        "test/unit/ProjectContextCertifiedAdapters.test.ts",
+        395
+      ],
+      "hit": {
+        "x": 649,
+        "y": 480,
+        "list": false,
+        "id": "E-09-04",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "09",
+      "case": "identity",
+      "choice": 2,
+      "edge": "E-09-08",
+      "trace": [
+        "E-09-08"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/execution/AiDimensionPreparation.ts",
+      "line": 167,
+      "test": [
+        "test/unit/ProjectContextCertifiedAdapters.test.ts",
+        92
+      ],
+      "hit": {
+        "x": 1110,
+        "y": 480,
+        "list": false,
+        "id": "E-09-08",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "10",
+      "case": "plan",
+      "choice": 0,
+      "edge": "E-10-02",
+      "trace": [
+        "E-10-01",
+        "E-10-02"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+      "line": 96,
+      "test": [
+        "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        586
+      ],
+      "hit": {
+        "x": 991,
+        "y": 480,
+        "list": false,
+        "id": "E-10-02",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "10",
+      "case": "plan",
+      "choice": 1,
+      "edge": "E-10-03",
+      "trace": [
+        "E-10-01",
+        "E-10-03"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/plan/PlanSelectionGate.ts",
+      "line": 113,
+      "test": [
+        "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        453
+      ],
+      "hit": {
+        "x": 991,
+        "y": 480,
+        "list": false,
+        "id": "E-10-03",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "10",
+      "case": "plan",
+      "choice": 2,
+      "edge": "E-10-07",
+      "trace": [
+        "E-10-07"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/RecipePipelineFacade.ts",
+      "line": 28,
+      "test": [
+        "test/unit/RecipePipelineFacadeStrict.test.ts",
+        53
+      ],
+      "hit": {
+        "x": 804,
+        "y": 480,
+        "list": false,
+        "id": "E-10-07",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "10",
+      "case": "mining",
+      "choice": 0,
+      "edge": "E-10-09",
+      "trace": [
+        "E-10-04",
+        "E-10-09"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/ModuleMiningWorkflow.ts",
+      "line": 25,
+      "test": [
+        "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        2323
+      ],
+      "hit": {
+        "x": 984,
+        "y": 480,
+        "list": false,
+        "id": "E-10-09",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "10",
+      "case": "mining",
+      "choice": 1,
+      "edge": "E-10-09",
+      "trace": [
+        "E-10-04",
+        "E-10-09"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/ModuleMiningWorkflow.ts",
+      "line": 53,
+      "test": [
+        "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        2430
+      ],
+      "hit": {
+        "x": 984,
+        "y": 480,
+        "list": false,
+        "id": "E-10-09",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "10",
+      "case": "mining",
+      "choice": 2,
+      "edge": "E-10-08",
+      "trace": [
+        "E-10-04",
+        "E-10-08"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/DeepMiningRoundGate.ts",
+      "line": 50,
+      "test": [
+        "test/unit/DaemonJobRunnerPlanGate.test.ts",
+        789
+      ],
+      "hit": {
+        "x": 984,
+        "y": 480,
+        "list": false,
+        "id": "E-10-08",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "11",
+      "case": "reset",
+      "choice": 0,
+      "edge": "E-11-02",
+      "trace": [
+        "E-11-01",
+        "E-11-02"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/service/cleanup/CleanupService.ts",
+      "line": 324,
+      "test": [
+        "test/unit/CleanupService.test.ts",
+        134
+      ],
+      "hit": {
+        "x": 484,
+        "y": 481,
+        "list": false,
+        "id": "E-11-02",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "11",
+      "case": "reset",
+      "choice": 1,
+      "edge": "E-11-03",
+      "trace": [
+        "E-11-01",
+        "E-11-02",
+        "E-11-03"
+      ],
+      "grade": "仅源码",
+      "source": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+      "line": 221,
+      "test": null,
+      "hit": {
+        "x": 578,
+        "y": 481,
+        "list": false,
+        "id": "E-11-03",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "11",
+      "case": "reset",
+      "choice": 2,
+      "edge": "E-11-05",
+      "trace": [
+        "E-11-01",
+        "E-11-02",
+        "E-11-03",
+        "E-11-04",
+        "E-11-08",
+        "E-11-05"
+      ],
+      "grade": "间接覆盖",
+      "source": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+      "line": 336,
+      "test": [
+        "test/unit/GenerateWorkflow.test.ts",
+        117
+      ],
+      "hit": {
+        "x": 686,
+        "y": 481,
+        "list": false,
+        "id": "E-11-05",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "12",
+      "case": "scan",
+      "choice": 0,
+      "edge": "E-12-06",
+      "trace": [
+        "E-12-06"
+      ],
+      "grade": "仅源码",
+      "source": "lib/project-facts/ProjectContextWorkflowFacts.ts",
+      "line": 817,
+      "test": null,
+      "hit": {
+        "x": 456,
+        "y": 481,
+        "list": false,
+        "id": "E-12-06",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "12",
+      "case": "scan",
+      "choice": 1,
+      "edge": "E-12-02",
+      "trace": [
+        "E-12-06",
+        "E-12-02"
+      ],
+      "grade": "仅源码",
+      "source": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+      "line": 280,
+      "test": null,
+      "hit": {
+        "x": 655,
+        "y": 481,
+        "list": false,
+        "id": "E-12-02",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "12",
+      "case": "scan",
+      "choice": 2,
+      "edge": "E-12-06",
+      "trace": [
+        "E-12-06"
+      ],
+      "grade": "仅源码",
+      "source": "lib/project-facts/ProjectContextWorkflowFacts.ts",
+      "line": 817,
+      "test": null,
+      "hit": {
+        "x": 456,
+        "y": 481,
+        "list": false,
+        "id": "E-12-06",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "12",
+      "case": "rescan",
+      "choice": 0,
+      "edge": "E-12-04",
+      "trace": [
+        "E-12-08",
+        "E-12-04"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+      "line": 511,
+      "test": [
+        "test/unit/KnowledgeRescanPlan.test.ts",
+        105
+      ],
+      "hit": {
+        "x": 870,
+        "y": 480,
+        "list": false,
+        "id": "E-12-04",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "12",
+      "case": "rescan",
+      "choice": 1,
+      "edge": "E-12-04",
+      "trace": [
+        "E-12-08",
+        "E-12-04"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+      "line": 511,
+      "test": [
+        "test/unit/KnowledgeRescanPlan.test.ts",
+        105
+      ],
+      "hit": {
+        "x": 883,
+        "y": 480,
+        "list": false,
+        "id": "E-12-04",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "12",
+      "case": "rescan",
+      "choice": 2,
+      "edge": "E-12-03",
+      "trace": [
+        "E-12-03"
+      ],
+      "grade": "仅源码",
+      "source": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+      "line": 406,
+      "test": null,
+      "hit": {
+        "x": 421,
+        "y": 480,
+        "list": false,
+        "id": "E-12-03",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "13",
+      "case": "ai",
+      "choice": 0,
+      "edge": "E-13-02",
+      "trace": [
+        "E-13-01",
+        "E-13-02"
+      ],
+      "grade": "仅源码",
+      "source": "lib/recipe-pipeline/generate/execution/AiDimensionPreparation.ts",
+      "line": 238,
+      "test": null,
+      "hit": {
+        "x": 616,
+        "y": 481,
+        "list": false,
+        "id": "E-13-02",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "13",
+      "case": "ai",
+      "choice": 1,
+      "edge": "E-13-04",
+      "trace": [
+        "E-13-01",
+        "E-13-02",
+        "E-13-06",
+        "E-13-03",
+        "E-13-04"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/execution/AiDimensionSessionRunner.ts",
+      "line": 298,
+      "test": [
+        "test/unit/GenerateSessionConsumer.test.ts",
+        59
+      ],
+      "hit": {
+        "x": 856,
+        "y": 481,
+        "list": false,
+        "id": "E-13-04",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "13",
+      "case": "ai",
+      "choice": 2,
+      "edge": "E-13-05",
+      "trace": [
+        "E-13-01",
+        "E-13-02",
+        "E-13-06",
+        "E-13-03",
+        "E-13-07",
+        "E-13-08",
+        "E-13-05"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/execution/consumers/DimensionResultConsumer.ts",
+      "line": 467,
+      "test": [
+        "test/unit/GenerateDimensionConsumer.test.ts",
+        139
+      ],
+      "hit": {
+        "x": 925,
+        "y": 481,
+        "list": false,
+        "id": "E-13-05",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "13",
+      "case": "ai",
+      "choice": 3,
+      "edge": "E-13-08",
+      "trace": [
+        "E-13-01",
+        "E-13-02",
+        "E-13-06",
+        "E-13-03",
+        "E-13-07",
+        "E-13-08"
+      ],
+      "grade": "间接覆盖",
+      "source": "lib/recipe-pipeline/generate/execution/AgentRunProjections.ts",
+      "line": 401,
+      "test": [
+        "test/unit/GenerateProjection.test.ts",
+        449
+      ],
+      "hit": {
+        "x": 932,
+        "y": 481,
+        "list": false,
+        "id": "E-13-08",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "14",
+      "case": "publish",
+      "choice": 0,
+      "edge": "E-14-01",
+      "trace": [
+        "E-14-01"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/knowledge.ts",
+      "line": 223,
+      "test": [
+        "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+        164
+      ],
+      "hit": {
+        "x": 681,
+        "y": 481,
+        "list": false,
+        "id": "E-14-01",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "14",
+      "case": "publish",
+      "choice": 1,
+      "edge": "E-14-03",
+      "trace": [
+        "E-14-02",
+        "E-14-03"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/knowledge.ts",
+      "line": 340,
+      "test": [
+        "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+        222
+      ],
+      "hit": {
+        "x": 898,
+        "y": 480,
+        "list": false,
+        "id": "E-14-03",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "document": "14",
+      "case": "publish",
+      "choice": 2,
+      "edge": "E-14-04",
+      "trace": [
+        "E-14-02",
+        "E-14-04"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/shared/knowledge-write-receipt.ts",
+      "line": 32,
+      "test": [
+        "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        75
+      ],
+      "hit": {
+        "x": 723,
+        "y": 480,
+        "list": false,
+        "id": "E-14-04",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "14",
+      "case": "publish",
+      "choice": 3,
+      "edge": "E-14-06",
+      "trace": [
+        "E-14-06"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/knowledge.ts",
+      "line": 331,
+      "test": [
+        "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+        204
+      ],
+      "hit": {
+        "x": 1116,
+        "y": 481,
+        "list": false,
+        "id": "E-14-06",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "14",
+      "case": "batch",
+      "choice": 0,
+      "edge": "E-14-09",
+      "trace": [
+        "E-14-07",
+        "E-14-09"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/knowledge.ts",
+      "line": 503,
+      "test": [
+        "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        127
+      ],
+      "hit": {
+        "x": 414,
+        "y": 480,
+        "list": false,
+        "id": "E-14-09",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "14",
+      "case": "batch",
+      "choice": 1,
+      "edge": "E-14-08",
+      "trace": [
+        "E-14-07",
+        "E-14-08"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/knowledge.ts",
+      "line": 511,
+      "test": [
+        "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        163
+      ],
+      "hit": {
+        "x": 605,
+        "y": 480,
+        "list": false,
+        "id": "E-14-08",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "document": "14",
+      "case": "batch",
+      "choice": 2,
+      "edge": "E-14-07",
+      "trace": [
+        "E-14-07"
+      ],
+      "grade": "仅源码",
+      "source": "lib/http/routes/knowledge.ts",
+      "line": 720,
+      "test": null,
+      "hit": {
+        "x": 456,
+        "y": 481,
+        "list": false,
+        "id": "E-14-07",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "15",
+      "case": "write",
+      "choice": 0,
+      "edge": "E-15-03",
+      "trace": [
+        "E-15-01",
+        "E-15-03"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/shared/knowledge-write-receipt.ts",
+      "line": 32,
+      "test": [
+        "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        75
+      ],
+      "hit": {
+        "x": 725,
+        "y": 480,
+        "list": false,
+        "id": "E-15-03",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "15",
+      "case": "write",
+      "choice": 1,
+      "edge": "E-15-04",
+      "trace": [
+        "E-15-01",
+        "E-15-04"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/knowledge.ts",
+      "line": 300,
+      "test": [
+        "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        144
+      ],
+      "hit": {
+        "x": 990,
+        "y": 480,
+        "list": false,
+        "id": "E-15-04",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "15",
+      "case": "write",
+      "choice": 2,
+      "edge": "E-15-02",
+      "trace": [
+        "E-15-01",
+        "E-15-02"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/shared/knowledge-write-receipt.ts",
+      "line": 32,
+      "test": [
+        "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        187
+      ],
+      "hit": {
+        "x": 546,
+        "y": 480,
+        "list": false,
+        "id": "E-15-02",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "16",
+      "case": "index",
+      "choice": 0,
+      "edge": "E-16-01",
+      "trace": [
+        "E-16-01"
+      ],
+      "grade": "仅源码",
+      "source": "lib/http/routes/knowledge.ts",
+      "line": 737,
+      "test": null,
+      "hit": {
+        "x": 417,
+        "y": 480,
+        "list": false,
+        "id": "E-16-01",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "16",
+      "case": "index",
+      "choice": 1,
+      "edge": "E-16-02",
+      "trace": [
+        "E-16-02"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/knowledge.ts",
+      "line": 763,
+      "test": [
+        "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+        222
+      ],
+      "hit": {
+        "x": 573,
+        "y": 480,
+        "list": false,
+        "id": "E-16-02",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "16",
+      "case": "index",
+      "choice": 2,
+      "edge": "E-16-04",
+      "trace": [
+        "E-16-08",
+        "E-16-03",
+        "E-16-04"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/search.ts",
+      "line": 371,
+      "test": [
+        "test/unit/SearchRouteTelemetry.test.ts",
+        151
+      ],
+      "hit": {
+        "x": 840,
+        "y": 480,
+        "list": false,
+        "id": "E-16-04",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "16",
+      "case": "fallback",
+      "choice": 0,
+      "edge": "E-16-05",
+      "trace": [
+        "E-16-08",
+        "E-16-03",
+        "E-16-05"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/search.ts",
+      "line": 197,
+      "test": [
+        "test/unit/SearchRouteTelemetry.test.ts",
+        281
+      ],
+      "hit": {
+        "x": 1177,
+        "y": 480,
+        "list": false,
+        "id": "E-16-05",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "16",
+      "case": "fallback",
+      "choice": 1,
+      "edge": "E-16-06",
+      "trace": [
+        "E-16-08",
+        "E-16-03",
+        "E-16-05",
+        "E-16-06"
+      ],
+      "grade": "仅源码",
+      "source": "lib/http/routes/search.ts",
+      "line": 248,
+      "test": null,
+      "hit": {
+        "x": 1177,
+        "y": 480,
+        "list": false,
+        "id": "E-16-06",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "17",
+      "case": "guard",
+      "choice": 0,
+      "edge": "E-17-01",
+      "trace": [
+        "E-17-01"
+      ],
+      "grade": "仅源码",
+      "source": "lib/shared/schemas/http-requests.ts",
+      "line": 91,
+      "test": null,
+      "hit": {
+        "x": 539,
+        "y": 480,
+        "list": false,
+        "id": "E-17-01",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "17",
+      "case": "guard",
+      "choice": 1,
+      "edge": "E-17-05",
+      "trace": [
+        "E-17-05"
+      ],
+      "grade": "间接覆盖",
+      "source": "lib/http/routes/guardRules.ts",
+      "line": 275,
+      "test": [
+        "test/unit/GuardModuleFileFirst.test.ts",
+        60
+      ],
+      "hit": {
+        "x": 768,
+        "y": 480,
+        "list": false,
+        "id": "E-17-05",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "17",
+      "case": "guard",
+      "choice": 2,
+      "edge": "E-17-03",
+      "trace": [
+        "E-17-06",
+        "E-17-03"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/guard.ts",
+      "line": 58,
+      "test": [
+        "test/integration/TaskGuardApi.test.ts",
+        67
+      ],
+      "hit": {
+        "x": 531,
+        "y": 480,
+        "list": false,
+        "id": "E-17-03",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "17",
+      "case": "file-input",
+      "choice": 0,
+      "edge": "E-17-06",
+      "trace": [
+        "E-17-06"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/shared/schemas/http-requests.ts",
+      "line": 239,
+      "test": [
+        "test/integration/TaskGuardApi.test.ts",
+        74
+      ],
+      "hit": {
+        "x": 975,
+        "y": 480,
+        "list": false,
+        "id": "E-17-06",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "17",
+      "case": "file-input",
+      "choice": 1,
+      "edge": "E-17-06",
+      "trace": [
+        "E-17-06"
+      ],
+      "grade": "仅源码",
+      "source": "lib/shared/schemas/http-requests.ts",
+      "line": 239,
+      "test": null,
+      "hit": {
+        "x": 968,
+        "y": 480,
+        "list": false,
+        "id": "E-17-06",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "17",
+      "case": "file-input",
+      "choice": 2,
+      "edge": "E-17-08",
+      "trace": [
+        "E-17-08"
+      ],
+      "grade": "间接覆盖",
+      "source": "lib/shared/schemas/http-requests.ts",
+      "line": 121,
+      "test": [
+        "test/unit/GuardModuleFileFirst.test.ts",
+        52
+      ],
+      "hit": {
+        "x": 961,
+        "y": 480,
+        "list": false,
+        "id": "E-17-08",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "18",
+      "case": "sandbox",
+      "choice": 0,
+      "edge": "E-18-02",
+      "trace": [
+        "E-18-01",
+        "E-18-02"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/sandbox/SandboxExecutor.ts",
+      "line": 45,
+      "test": [
+        "test/integration/SandboxExecution.test.ts",
+        66
+      ],
+      "hit": {
+        "x": 620,
+        "y": 480,
+        "list": false,
+        "id": "E-18-02",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "18",
+      "case": "sandbox",
+      "choice": 1,
+      "edge": "E-18-05",
+      "trace": [
+        "E-18-01",
+        "E-18-03",
+        "E-18-05"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/sandbox/SandboxExecutor.ts",
+      "line": 251,
+      "test": [
+        "test/unit/ToolContextFactory.test.ts",
+        61
+      ],
+      "hit": {
+        "x": 957,
+        "y": 480,
+        "list": false,
+        "id": "E-18-05",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "19",
+      "case": "cancel",
+      "choice": 0,
+      "edge": "E-19-03",
+      "trace": [
+        "E-19-01",
+        "E-19-05",
+        "E-19-03"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/daemon/jobs/DaemonJobRunner.ts",
+      "line": 352,
+      "test": [
+        "test/unit/DaemonJobRunner.test.ts",
+        219
+      ],
+      "hit": {
+        "x": 962,
+        "y": 480,
+        "list": false,
+        "id": "E-19-03",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "19",
+      "case": "cancel",
+      "choice": 1,
+      "edge": "E-19-04",
+      "trace": [
+        "E-19-04"
+      ],
+      "grade": "直接覆盖",
+      "source": "bin/daemon-server.ts",
+      "line": 94,
+      "test": [
+        "test/unit/DaemonJobRunner.test.ts",
+        145
+      ],
+      "hit": {
+        "x": 640,
+        "y": 480,
+        "list": false,
+        "id": "E-19-04",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "19",
+      "case": "cancel",
+      "choice": 2,
+      "edge": "E-19-10",
+      "trace": [
+        "E-19-10"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/jobs.ts",
+      "line": 624,
+      "test": [
+        "test/unit/JobsRoute.test.ts",
+        524
+      ],
+      "hit": {
+        "x": 782,
+        "y": 480,
+        "list": false,
+        "id": "E-19-10",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "document": "19",
+      "case": "cancel",
+      "choice": 3,
+      "edge": "E-19-08",
+      "trace": [
+        "E-19-01",
+        "E-19-08"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/daemon/jobs/DaemonJobRunner.ts",
+      "line": 382,
+      "test": [
+        "test/unit/DaemonJobRunner.test.ts",
+        315
+      ],
+      "hit": {
+        "x": 645,
+        "y": 480,
+        "list": false,
+        "id": "E-19-08",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "19",
+      "case": "partial",
+      "choice": 0,
+      "edge": "E-19-06",
+      "trace": [
+        "E-19-01",
+        "E-19-05",
+        "E-19-06"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts",
+      "line": 615,
+      "test": [
+        "test/unit/BootstrapStatusClassification.test.ts",
+        14
+      ],
+      "hit": {
+        "x": 949,
+        "y": 480,
+        "list": false,
+        "id": "E-19-06",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "19",
+      "case": "partial",
+      "choice": 1,
+      "edge": "E-19-07",
+      "trace": [
+        "E-19-01",
+        "E-19-05",
+        "E-19-07"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/daemon/jobs/DaemonJobRunner.ts",
+      "line": 1038,
+      "test": [
+        "test/unit/BootstrapStatusClassification.test.ts",
+        20
+      ],
+      "hit": {
+        "x": 954,
+        "y": 480,
+        "list": false,
+        "id": "E-19-07",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "19",
+      "case": "partial",
+      "choice": 2,
+      "edge": "E-19-07",
+      "trace": [
+        "E-19-01",
+        "E-19-05",
+        "E-19-07"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/daemon/jobs/bootstrapStatusClassification.ts",
+      "line": 18,
+      "test": [
+        "test/unit/BootstrapStatusClassification.test.ts",
+        26
+      ],
+      "hit": {
+        "x": 961,
+        "y": 480,
+        "list": false,
+        "id": "E-19-07",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "21",
+      "case": "proof",
+      "choice": 0,
+      "edge": "E-21-06",
+      "trace": [
+        "E-21-06"
+      ],
+      "grade": "间接覆盖",
+      "source": "bin/cli.ts",
+      "line": 1335,
+      "test": [
+        "test/e2e/FullPipeline.test.ts",
+        83
+      ],
+      "hit": {
+        "x": 753,
+        "y": 480,
+        "list": false,
+        "id": "E-21-06",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "21",
+      "case": "proof",
+      "choice": 1,
+      "edge": "E-21-02",
+      "trace": [
+        "E-21-02"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/injection/modules/KnowledgeRetrievalModule.ts",
+      "line": 23,
+      "test": [
+        "test/integration/SearchPipeline.test.ts",
+        243
+      ],
+      "hit": {
+        "x": 746,
+        "y": 480,
+        "list": false,
+        "id": "E-21-02",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "21",
+      "case": "proof",
+      "choice": 2,
+      "edge": "E-21-05",
+      "trace": [
+        "E-21-03",
+        "E-21-04",
+        "E-21-05"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/guardRules.ts",
+      "line": 275,
+      "test": [
+        "test/unit/GuardModuleFileFirst.test.ts",
+        68
+      ],
+      "hit": {
+        "x": 997,
+        "y": 480,
+        "list": false,
+        "id": "E-21-05",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "22",
+      "case": "cas",
+      "choice": 0,
+      "edge": "E-22-02",
+      "trace": [
+        "E-22-01",
+        "E-22-02"
+      ],
+      "grade": "仅源码",
+      "source": "lib/recipe-pipeline/generate/strict/StrictPrivateCorpusRuntime.ts",
+      "line": 778,
+      "test": null,
+      "hit": {
+        "x": 657,
+        "y": 480,
+        "list": false,
+        "id": "E-22-02",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "22",
+      "case": "cas",
+      "choice": 1,
+      "edge": "E-22-03",
+      "trace": [
+        "E-22-01",
+        "E-22-02",
+        "E-22-03"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/strict/StrictPrivateCorpusRuntime.ts",
+      "line": 794,
+      "test": [
+        "test/integration/StrictRecipePipelineFacade.integration.test.ts",
+        112
+      ],
+      "hit": {
+        "x": 642,
+        "y": 480,
+        "list": false,
+        "id": "E-22-03",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "document": "22",
+      "case": "cas",
+      "choice": 2,
+      "edge": "E-22-06",
+      "trace": [
+        "E-22-06"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/strict/PublicRouteCas.ts",
+      "line": 55,
+      "test": [
+        "test/unit/StrictResetAndPublicCas.test.ts",
+        251
+      ],
+      "hit": {
+        "x": 764,
+        "y": 480,
+        "list": false,
+        "id": "E-22-06",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "22",
+      "case": "cas",
+      "choice": 3,
+      "edge": "E-22-07",
+      "trace": [
+        "E-22-07"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/strict/PublicRouteCas.ts",
+      "line": 55,
+      "test": [
+        "test/unit/StrictResetAndPublicCas.test.ts",
+        259
+      ],
+      "hit": {
+        "x": 884,
+        "y": 480,
+        "list": false,
+        "id": "E-22-07",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "22",
+      "case": "cas",
+      "choice": 4,
+      "edge": "E-22-08",
+      "trace": [
+        "E-22-08"
+      ],
+      "grade": "间接覆盖",
+      "source": "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts",
+      "line": 250,
+      "test": [
+        "test/integration/StrictRecipePipelineFacade.integration.test.ts",
+        937
+      ],
+      "hit": {
+        "x": 635,
+        "y": 480,
+        "list": false,
+        "id": "E-22-08",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "j1",
+      "case": "setup-summary",
+      "choice": 0,
+      "edge": "E-J1-05",
+      "trace": [
+        "E-J1-01",
+        "E-J1-05"
+      ],
+      "grade": "仅源码",
+      "source": "lib/cli/SetupService.ts",
+      "line": 209,
+      "test": null,
+      "hit": {
+        "x": 490,
+        "y": 481,
+        "list": false,
+        "id": "E-J1-05",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "j1",
+      "case": "setup-summary",
+      "choice": 1,
+      "edge": "E-J1-08",
+      "trace": [
+        "E-J1-06",
+        "E-J1-07",
+        "E-J1-08"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/runtime/UiStartupTasks.ts",
+      "line": 116,
+      "test": [
+        "test/unit/UiStartupRecipeGeneration.test.ts",
+        14
+      ],
+      "hit": {
+        "x": 868,
+        "y": 481,
+        "list": false,
+        "id": "E-J1-08",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "j1",
+      "case": "setup-summary",
+      "choice": 2,
+      "edge": "E-J1-02",
+      "trace": [
+        "E-J1-01",
+        "E-J1-02"
+      ],
+      "grade": "间接覆盖",
+      "source": "lib/cli/SetupService.ts",
+      "line": 580,
+      "test": [
+        "test/integration/GenerateLifecycle.test.ts",
+        55
+      ],
+      "hit": {
+        "x": 679,
+        "y": 481,
+        "list": false,
+        "id": "E-J1-02",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "j2",
+      "case": "report",
+      "choice": 0,
+      "edge": "E-J2-05",
+      "trace": [
+        "E-J2-02",
+        "E-J2-03",
+        "E-J2-05"
+      ],
+      "grade": "仅源码",
+      "source": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+      "line": 903,
+      "test": null,
+      "hit": {
+        "x": 975,
+        "y": 480,
+        "list": false,
+        "id": "E-J2-05",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "j2",
+      "case": "report",
+      "choice": 1,
+      "edge": "E-J2-04",
+      "trace": [
+        "E-J2-02",
+        "E-J2-04"
+      ],
+      "grade": "间接覆盖",
+      "source": "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts",
+      "line": 772,
+      "test": [
+        "test/unit/KnowledgeRescanPlan.test.ts",
+        102
+      ],
+      "hit": {
+        "x": 768,
+        "y": 480,
+        "list": false,
+        "id": "E-J2-04",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "j2",
+      "case": "report",
+      "choice": 2,
+      "edge": "E-J2-05",
+      "trace": [
+        "E-J2-02",
+        "E-J2-05"
+      ],
+      "grade": "仅源码",
+      "source": "lib/project-facts/ProjectContextPresenters.ts",
+      "line": 89,
+      "test": null,
+      "hit": {
+        "x": 975,
+        "y": 480,
+        "list": false,
+        "id": "E-J2-05",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "j5",
+      "case": "timeout",
+      "choice": 0,
+      "edge": "E-J5-01",
+      "trace": [
+        "E-J5-01"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/execution/AgentRunProjections.ts",
+      "line": 101,
+      "test": [
+        "test/unit/GenerateProjection.test.ts",
+        543
+      ],
+      "hit": {
+        "x": 626,
+        "y": 480,
+        "list": false,
+        "id": "E-J5-01",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "j5",
+      "case": "timeout",
+      "choice": 1,
+      "edge": "E-J5-05",
+      "trace": [
+        "E-J5-01",
+        "E-J5-05"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/execution/AgentRunProjections.ts",
+      "line": 111,
+      "test": [
+        "test/unit/GenerateProjection.test.ts",
+        551
+      ],
+      "hit": {
+        "x": 654,
+        "y": 480,
+        "list": false,
+        "id": "E-J5-05",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "j5",
+      "case": "timeout",
+      "choice": 2,
+      "edge": "E-J5-01",
+      "trace": [
+        "E-J5-01"
+      ],
+      "grade": "仅源码",
+      "source": "lib/recipe-pipeline/generate/execution/AgentRunProjections.ts",
+      "line": 101,
+      "test": null,
+      "hit": {
+        "x": 626,
+        "y": 480,
+        "list": false,
+        "id": "E-J5-01",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "j6",
+      "case": "switch",
+      "choice": 0,
+      "edge": "E-J6-01",
+      "trace": [
+        "E-J6-01"
+      ],
+      "grade": "直接覆盖",
+      "source": "bin/cli.ts",
+      "line": 428,
+      "test": [
+        "test/unit/ProjectRuntimeControl.test.ts",
+        318
+      ],
+      "hit": {
+        "x": 503,
+        "y": 481,
+        "list": false,
+        "id": "E-J6-01",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "j6",
+      "case": "switch",
+      "choice": 1,
+      "edge": "E-J6-02",
+      "trace": [
+        "E-J6-06",
+        "E-J6-02"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+      "line": 349,
+      "test": [
+        "test/unit/ProjectRuntimeControl.test.ts",
+        672
+      ],
+      "hit": {
+        "x": 780,
+        "y": 481,
+        "list": false,
+        "id": "E-J6-02",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "j6",
+      "case": "switch",
+      "choice": 2,
+      "edge": "E-J6-08",
+      "trace": [
+        "E-J6-07",
+        "E-J6-06",
+        "E-J6-03",
+        "E-J6-04",
+        "E-J6-05",
+        "E-J6-08"
+      ],
+      "grade": "间接覆盖",
+      "source": "lib/http/routes/projects.ts",
+      "line": 270,
+      "test": [
+        "test/unit/ProjectRuntimeControl.test.ts",
+        724
+      ],
+      "hit": {
+        "x": 1051,
+        "y": 481,
+        "list": false,
+        "id": "E-J6-08",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "j6",
+      "case": "switch",
+      "choice": 3,
+      "edge": "E-J6-04",
+      "trace": [
+        "E-J6-07",
+        "E-J6-06",
+        "E-J6-03",
+        "E-J6-04"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/daemon/runtime/ProjectRuntimeControl.ts",
+      "line": 427,
+      "test": [
+        "test/unit/ProjectRuntimeControl.test.ts",
+        770
+      ],
+      "hit": {
+        "x": 686,
+        "y": 481,
+        "list": false,
+        "id": "E-J6-04",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "objects",
+      "case": "source-record",
+      "choice": 0,
+      "edge": "E-OBJECTS-08",
+      "trace": [
+        "E-OBJECTS-08"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/incremental/RescanCoverageLedgerWriter.ts",
+      "line": 45,
+      "test": [
+        "test/unit/KnowledgeRescanCoverageLedgerWrite.test.ts",
+        198
+      ],
+      "hit": {
+        "x": 624,
+        "y": 480,
+        "list": false,
+        "id": "E-OBJECTS-08",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "objects",
+      "case": "source-record",
+      "choice": 1,
+      "edge": "E-OBJECTS-04",
+      "trace": [
+        "E-OBJECTS-04"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/execution/consumers/CandidateAccounting.ts",
+      "line": 49,
+      "test": [
+        "test/unit/GenerateDimensionConsumer.test.ts",
+        139
+      ],
+      "hit": {
+        "x": 976,
+        "y": 480,
+        "list": false,
+        "id": "E-OBJECTS-04",
+        "visible": true
+      },
+      "deep": false
+    },
+    {
+      "document": "objects",
+      "case": "source-record",
+      "choice": 2,
+      "edge": "E-OBJECTS-05",
+      "trace": [
+        "E-OBJECTS-05"
+      ],
+      "grade": "仅源码",
+      "source": "lib/http/routes/knowledge.ts",
+      "line": 42,
+      "test": null,
+      "hit": {
+        "x": 645,
+        "y": 480,
+        "list": false,
+        "id": "E-OBJECTS-05",
+        "visible": true
+      },
+      "deep": false
+    }
+  ],
+  "targeted": [
+    {
+      "width": 1440,
+      "document": "02",
+      "case": "wait",
+      "choice": 2,
+      "edge": "E-02-08",
+      "trace": [
+        "E-02-01",
+        "E-02-02",
+        "E-02-03",
+        "E-02-04",
+        "E-02-05",
+        "E-02-06",
+        "E-02-07",
+        "E-02-08"
+      ],
+      "grade": "间接覆盖",
+      "source": "bin/cli.ts",
+      "line": 841,
+      "test": [
+        "test/unit/GenerateTaskManager.test.ts",
+        183
+      ],
+      "hit": {
+        "x": 673,
+        "y": 481,
+        "list": false,
+        "id": "E-02-08",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 1440,
+      "document": "04",
+      "case": "root",
+      "choice": 2,
+      "edge": "E-04-03",
+      "trace": [
+        "E-04-02",
+        "E-04-03"
+      ],
+      "grade": "仅源码",
+      "source": "lib/injection/ServiceContainer.ts",
+      "line": 307,
+      "test": null,
+      "hit": {
+        "x": 739,
+        "y": 480,
+        "list": false,
+        "id": "E-04-03",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 1440,
+      "document": "14",
+      "case": "publish",
+      "choice": 1,
+      "edge": "E-14-03",
+      "trace": [
+        "E-14-02",
+        "E-14-03"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/knowledge.ts",
+      "line": 340,
+      "test": [
+        "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+        222
+      ],
+      "hit": {
+        "x": 898,
+        "y": 480,
+        "list": false,
+        "id": "E-14-03",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 1440,
+      "document": "14",
+      "case": "batch",
+      "choice": 1,
+      "edge": "E-14-08",
+      "trace": [
+        "E-14-07",
+        "E-14-08"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/knowledge.ts",
+      "line": 511,
+      "test": [
+        "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        163
+      ],
+      "hit": {
+        "x": 605,
+        "y": 480,
+        "list": false,
+        "id": "E-14-08",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 1440,
+      "document": "19",
+      "case": "cancel",
+      "choice": 2,
+      "edge": "E-19-10",
+      "trace": [
+        "E-19-10"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/jobs.ts",
+      "line": 624,
+      "test": [
+        "test/unit/JobsRoute.test.ts",
+        524
+      ],
+      "hit": {
+        "x": 782,
+        "y": 480,
+        "list": false,
+        "id": "E-19-10",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 1440,
+      "document": "22",
+      "case": "cas",
+      "choice": 1,
+      "edge": "E-22-03",
+      "trace": [
+        "E-22-01",
+        "E-22-02",
+        "E-22-03"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/strict/StrictPrivateCorpusRuntime.ts",
+      "line": 794,
+      "test": [
+        "test/integration/StrictRecipePipelineFacade.integration.test.ts",
+        112
+      ],
+      "hit": {
+        "x": 642,
+        "y": 480,
+        "list": false,
+        "id": "E-22-03",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 1280,
+      "document": "02",
+      "case": "wait",
+      "choice": 2,
+      "edge": "E-02-08",
+      "trace": [
+        "E-02-01",
+        "E-02-02",
+        "E-02-03",
+        "E-02-04",
+        "E-02-05",
+        "E-02-06",
+        "E-02-07",
+        "E-02-08"
+      ],
+      "grade": "间接覆盖",
+      "source": "bin/cli.ts",
+      "line": 841,
+      "test": [
+        "test/unit/GenerateTaskManager.test.ts",
+        183
+      ],
+      "hit": {
+        "x": 590,
+        "y": 391,
+        "list": false,
+        "id": "E-02-08",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 1280,
+      "document": "04",
+      "case": "root",
+      "choice": 2,
+      "edge": "E-04-03",
+      "trace": [
+        "E-04-02",
+        "E-04-03"
+      ],
+      "grade": "仅源码",
+      "source": "lib/injection/ServiceContainer.ts",
+      "line": 307,
+      "test": null,
+      "hit": {
+        "x": 659,
+        "y": 390,
+        "list": false,
+        "id": "E-04-03",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 1280,
+      "document": "14",
+      "case": "publish",
+      "choice": 1,
+      "edge": "E-14-03",
+      "trace": [
+        "E-14-02",
+        "E-14-03"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/knowledge.ts",
+      "line": 340,
+      "test": [
+        "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+        222
+      ],
+      "hit": {
+        "x": 819,
+        "y": 390,
+        "list": false,
+        "id": "E-14-03",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 1280,
+      "document": "14",
+      "case": "batch",
+      "choice": 1,
+      "edge": "E-14-08",
+      "trace": [
+        "E-14-07",
+        "E-14-08"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/knowledge.ts",
+      "line": 511,
+      "test": [
+        "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        163
+      ],
+      "hit": {
+        "x": 521,
+        "y": 390,
+        "list": false,
+        "id": "E-14-08",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 1280,
+      "document": "19",
+      "case": "cancel",
+      "choice": 2,
+      "edge": "E-19-10",
+      "trace": [
+        "E-19-10"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/jobs.ts",
+      "line": 624,
+      "test": [
+        "test/unit/JobsRoute.test.ts",
+        524
+      ],
+      "hit": {
+        "x": 702,
+        "y": 390,
+        "list": false,
+        "id": "E-19-10",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 1280,
+      "document": "22",
+      "case": "cas",
+      "choice": 1,
+      "edge": "E-22-03",
+      "trace": [
+        "E-22-01",
+        "E-22-02",
+        "E-22-03"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/strict/StrictPrivateCorpusRuntime.ts",
+      "line": 794,
+      "test": [
+        "test/integration/StrictRecipePipelineFacade.integration.test.ts",
+        112
+      ],
+      "hit": {
+        "x": 562,
+        "y": 390,
+        "list": false,
+        "id": "E-22-03",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 865,
+      "document": "02",
+      "case": "wait",
+      "choice": 2,
+      "edge": "E-02-08",
+      "trace": [
+        "E-02-01",
+        "E-02-02",
+        "E-02-03",
+        "E-02-04",
+        "E-02-05",
+        "E-02-06",
+        "E-02-07",
+        "E-02-08"
+      ],
+      "grade": "间接覆盖",
+      "source": "bin/cli.ts",
+      "line": 841,
+      "test": [
+        "test/unit/GenerateTaskManager.test.ts",
+        183
+      ],
+      "hit": {
+        "x": 41,
+        "y": 439,
+        "list": true,
+        "id": "E-02-08",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 865,
+      "document": "04",
+      "case": "root",
+      "choice": 2,
+      "edge": "E-04-03",
+      "trace": [
+        "E-04-02",
+        "E-04-03"
+      ],
+      "grade": "仅源码",
+      "source": "lib/injection/ServiceContainer.ts",
+      "line": 307,
+      "test": null,
+      "hit": {
+        "x": 328,
+        "y": 480,
+        "list": false,
+        "id": "E-04-03",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 865,
+      "document": "14",
+      "case": "publish",
+      "choice": 1,
+      "edge": "E-14-03",
+      "trace": [
+        "E-14-02",
+        "E-14-03"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/knowledge.ts",
+      "line": 340,
+      "test": [
+        "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+        222
+      ],
+      "hit": {
+        "x": 41,
+        "y": 440,
+        "list": true,
+        "id": "E-14-03",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 865,
+      "document": "14",
+      "case": "batch",
+      "choice": 1,
+      "edge": "E-14-08",
+      "trace": [
+        "E-14-07",
+        "E-14-08"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/knowledge.ts",
+      "line": 511,
+      "test": [
+        "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        163
+      ],
+      "hit": {
+        "x": 41,
+        "y": 440,
+        "list": true,
+        "id": "E-14-08",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 865,
+      "document": "19",
+      "case": "cancel",
+      "choice": 2,
+      "edge": "E-19-10",
+      "trace": [
+        "E-19-10"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/jobs.ts",
+      "line": 624,
+      "test": [
+        "test/unit/JobsRoute.test.ts",
+        524
+      ],
+      "hit": {
+        "x": 378,
+        "y": 482,
+        "list": false,
+        "id": "E-19-10",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 865,
+      "document": "22",
+      "case": "cas",
+      "choice": 1,
+      "edge": "E-22-03",
+      "trace": [
+        "E-22-01",
+        "E-22-02",
+        "E-22-03"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/strict/StrictPrivateCorpusRuntime.ts",
+      "line": 794,
+      "test": [
+        "test/integration/StrictRecipePipelineFacade.integration.test.ts",
+        112
+      ],
+      "hit": {
+        "x": 230,
+        "y": 480,
+        "list": false,
+        "id": "E-22-03",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 390,
+      "document": "02",
+      "case": "wait",
+      "choice": 2,
+      "edge": "E-02-08",
+      "trace": [
+        "E-02-01",
+        "E-02-02",
+        "E-02-03",
+        "E-02-04",
+        "E-02-05",
+        "E-02-06",
+        "E-02-07",
+        "E-02-08"
+      ],
+      "grade": "间接覆盖",
+      "source": "bin/cli.ts",
+      "line": 841,
+      "test": [
+        "test/unit/GenerateTaskManager.test.ts",
+        183
+      ],
+      "hit": {
+        "x": 19,
+        "y": 387,
+        "list": true,
+        "id": "E-02-08",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 390,
+      "document": "04",
+      "case": "root",
+      "choice": 2,
+      "edge": "E-04-03",
+      "trace": [
+        "E-04-02",
+        "E-04-03"
+      ],
+      "grade": "仅源码",
+      "source": "lib/injection/ServiceContainer.ts",
+      "line": 307,
+      "test": null,
+      "hit": {
+        "x": 19,
+        "y": 388,
+        "list": true,
+        "id": "E-04-03",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 390,
+      "document": "14",
+      "case": "publish",
+      "choice": 1,
+      "edge": "E-14-03",
+      "trace": [
+        "E-14-02",
+        "E-14-03"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/knowledge.ts",
+      "line": 340,
+      "test": [
+        "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts",
+        222
+      ],
+      "hit": {
+        "x": 19,
+        "y": 387,
+        "list": true,
+        "id": "E-14-03",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 390,
+      "document": "14",
+      "case": "batch",
+      "choice": 1,
+      "edge": "E-14-08",
+      "trace": [
+        "E-14-07",
+        "E-14-08"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/knowledge.ts",
+      "line": 511,
+      "test": [
+        "test/unit/KnowledgeWriteReceiptBoundary.test.ts",
+        163
+      ],
+      "hit": {
+        "x": 19,
+        "y": 376,
+        "list": true,
+        "id": "E-14-08",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 390,
+      "document": "19",
+      "case": "cancel",
+      "choice": 2,
+      "edge": "E-19-10",
+      "trace": [
+        "E-19-10"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/http/routes/jobs.ts",
+      "line": 624,
+      "test": [
+        "test/unit/JobsRoute.test.ts",
+        524
+      ],
+      "hit": {
+        "x": 19,
+        "y": 387,
+        "list": true,
+        "id": "E-19-10",
+        "visible": true
+      },
+      "deep": true
+    },
+    {
+      "width": 390,
+      "document": "22",
+      "case": "cas",
+      "choice": 1,
+      "edge": "E-22-03",
+      "trace": [
+        "E-22-01",
+        "E-22-02",
+        "E-22-03"
+      ],
+      "grade": "直接覆盖",
+      "source": "lib/recipe-pipeline/generate/strict/StrictPrivateCorpusRuntime.ts",
+      "line": 794,
+      "test": [
+        "test/integration/StrictRecipePipelineFacade.integration.test.ts",
+        112
+      ],
+      "hit": {
+        "x": 19,
+        "y": 388,
+        "list": true,
+        "id": "E-22-03",
+        "visible": true
+      },
+      "deep": true
+    }
+  ],
+  "images": {
+    "entry": {
+      "path": "proof/reading/after/entry.jpg",
+      "hash": "70cd17e5502b42660677eb084834440f593357214071ee0b565c4c37662ce142",
+      "size": {
+        "width": 1440,
+        "height": 900
+      },
+      "before": "271c483d9ac7133da232a02e980e9a5747859b084dd4b109ac288949c2015e75"
+    },
+    "files": {
+      "path": "proof/reading/after/files.jpg",
+      "hash": "099dbd9193896e48db1f94fc1ae3dce4fbfd5e3cada239ae1bf8ea7b76b4b03c",
+      "size": {
+        "width": 1440,
+        "height": 900
+      },
+      "before": "767ea989e4294cc361785d6971130e7b4a2911fd4ee79d2746eec2fb1c1b2756"
+    },
+    "return": {
+      "path": "proof/reading/after/return.jpg",
+      "hash": "eee65eb4e65de9a14519fc3eb6dc2d68edf822882321c5fafc886c6ebc69ac8a",
+      "size": {
+        "width": 1440,
+        "height": 900
+      },
+      "before": "c428d217b645f96be20c3b17557765e3f0ef8a7be356164600a8278a39e96b78"
+    },
+    "return720": {
+      "path": "proof/reading/after/return720.jpg",
+      "hash": "6febdb88b86e7c88e7db8fb85b8543ffc2dde2d767ebd8814e8f255006e38719",
+      "size": {
+        "width": 1280,
+        "height": 720
+      },
+      "before": "a38f3fa51e1b4a41df56c279ddce6572f4e0c5eb535a1295cb74e654b22be8f8"
+    },
+    "mobile": {
+      "path": "proof/reading/after/mobile.jpg",
+      "hash": "f8d10f92c09c583438eb734c7c84b55360f4bcea014d800cc21deaea39c46b4f",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "before": "62d39cd6673baf917ac301e819f0c8e4a855bbff344eccccc856691afb453b2a"
+    }
+  },
+  "entries": [
+    {
+      "width": 1440,
+      "id": "A-59b655bae6b8",
+      "decl": 735,
+      "handler": 745,
+      "end": 919,
+      "mount": 0
+    },
+    {
+      "width": 1440,
+      "id": "A-b86991b3fa5b",
+      "decl": 925,
+      "handler": 934,
+      "end": 1064,
+      "mount": 0
+    },
+    {
+      "width": 1440,
+      "id": "A-b14c904f2941",
+      "decl": 289,
+      "handler": 289,
+      "end": 312,
+      "mount": 259
+    },
+    {
+      "width": 1440,
+      "id": "A-a882c38180c8",
+      "decl": 314,
+      "handler": 314,
+      "end": 337,
+      "mount": 259
+    },
+    {
+      "width": 1280,
+      "id": "A-59b655bae6b8",
+      "decl": 735,
+      "handler": 745,
+      "end": 919,
+      "mount": 0
+    },
+    {
+      "width": 1280,
+      "id": "A-b86991b3fa5b",
+      "decl": 925,
+      "handler": 934,
+      "end": 1064,
+      "mount": 0
+    },
+    {
+      "width": 1280,
+      "id": "A-b14c904f2941",
+      "decl": 289,
+      "handler": 289,
+      "end": 312,
+      "mount": 259
+    },
+    {
+      "width": 1280,
+      "id": "A-a882c38180c8",
+      "decl": 314,
+      "handler": 314,
+      "end": 337,
+      "mount": 259
+    },
+    {
+      "width": 865,
+      "id": "A-59b655bae6b8",
+      "decl": 735,
+      "handler": 745,
+      "end": 919,
+      "mount": 0
+    },
+    {
+      "width": 865,
+      "id": "A-b86991b3fa5b",
+      "decl": 925,
+      "handler": 934,
+      "end": 1064,
+      "mount": 0
+    },
+    {
+      "width": 865,
+      "id": "A-b14c904f2941",
+      "decl": 289,
+      "handler": 289,
+      "end": 312,
+      "mount": 259
+    },
+    {
+      "width": 865,
+      "id": "A-a882c38180c8",
+      "decl": 314,
+      "handler": 314,
+      "end": 337,
+      "mount": 259
+    },
+    {
+      "width": 390,
+      "id": "A-59b655bae6b8",
+      "decl": 735,
+      "handler": 745,
+      "end": 919,
+      "mount": 0
+    },
+    {
+      "width": 390,
+      "id": "A-b86991b3fa5b",
+      "decl": 925,
+      "handler": 934,
+      "end": 1064,
+      "mount": 0
+    },
+    {
+      "width": 390,
+      "id": "A-b14c904f2941",
+      "decl": 289,
+      "handler": 289,
+      "end": 312,
+      "mount": 259
+    },
+    {
+      "width": 390,
+      "id": "A-a882c38180c8",
+      "decl": 314,
+      "handler": 314,
+      "end": 337,
+      "mount": 259
+    }
+  ],
+  "declarations": [
+    {
+      "id": "A-362c40784960",
+      "line": 80,
+      "end": 124,
+      "overflow": 0
+    },
+    {
+      "id": "A-2359cc9365b4",
+      "line": 130,
+      "end": 149,
+      "overflow": 0
+    },
+    {
+      "id": "A-573959b009e0",
+      "line": 156,
+      "end": 167,
+      "overflow": 0
+    },
+    {
+      "id": "A-e0f8a20f3355",
+      "line": 169,
+      "end": 205,
+      "overflow": 0
+    },
+    {
+      "id": "A-ecf372b4ad29",
+      "line": 207,
+      "end": 228,
+      "overflow": 0
+    },
+    {
+      "id": "A-a2bbcb3734c6",
+      "line": 236,
+      "end": 264,
+      "overflow": 0
+    },
+    {
+      "id": "A-037dfe874274",
+      "line": 267,
+      "end": 280,
+      "overflow": 0
+    },
+    {
+      "id": "A-c58bad5382b3",
+      "line": 283,
+      "end": 300,
+      "overflow": 0
+    },
+    {
+      "id": "A-a4bb016d1b71",
+      "line": 303,
+      "end": 337,
+      "overflow": 0
+    },
+    {
+      "id": "A-893051a09908",
+      "line": 347,
+      "end": 360,
+      "overflow": 0
+    },
+    {
+      "id": "A-4eba4ad5e0ac",
+      "line": 363,
+      "end": 376,
+      "overflow": 0
+    },
+    {
+      "id": "A-576de0e46542",
+      "line": 379,
+      "end": 396,
+      "overflow": 0
+    },
+    {
+      "id": "A-cfa43eefe1ed",
+      "line": 399,
+      "end": 420,
+      "overflow": 0
+    },
+    {
+      "id": "A-1431d15dbdb9",
+      "line": 423,
+      "end": 440,
+      "overflow": 0
+    },
+    {
+      "id": "A-77294110aea4",
+      "line": 443,
+      "end": 464,
+      "overflow": 0
+    },
+    {
+      "id": "A-07bbc8d3785c",
+      "line": 467,
+      "end": 484,
+      "overflow": 0
+    },
+    {
+      "id": "A-f1da304a19df",
+      "line": 487,
+      "end": 508,
+      "overflow": 0
+    },
+    {
+      "id": "A-48a63b6fd7f5",
+      "line": 511,
+      "end": 532,
+      "overflow": 0
+    },
+    {
+      "id": "A-164e0d669c0a",
+      "line": 535,
+      "end": 548,
+      "overflow": 0
+    },
+    {
+      "id": "A-c7e12667cf47",
+      "line": 558,
+      "end": 581,
+      "overflow": 0
+    },
+    {
+      "id": "A-43ace818a924",
+      "line": 584,
+      "end": 605,
+      "overflow": 0
+    },
+    {
+      "id": "A-017e0e75c0da",
+      "line": 608,
+      "end": 636,
+      "overflow": 0
+    },
+    {
+      "id": "A-3183ea8ef954",
+      "line": 642,
+      "end": 710,
+      "overflow": 0
+    },
+    {
+      "id": "A-59b655bae6b8",
+      "line": 735,
+      "end": 919,
+      "overflow": 0
+    },
+    {
+      "id": "A-b86991b3fa5b",
+      "line": 925,
+      "end": 1064,
+      "overflow": 0
+    },
+    {
+      "id": "A-9023819c33c3",
+      "line": 1070,
+      "end": 1245,
+      "overflow": 0
+    },
+    {
+      "id": "A-f4b43c18b837",
+      "line": 1251,
+      "end": 1311,
+      "overflow": 0
+    },
+    {
+      "id": "A-dfbb6648ca66",
+      "line": 1317,
+      "end": 1361,
+      "overflow": 0
+    },
+    {
+      "id": "A-12a05b89f104",
+      "line": 1367,
+      "end": 1423,
+      "overflow": 0
+    },
+    {
+      "id": "A-0a40bdbfe655",
+      "line": 1429,
+      "end": 1595,
+      "overflow": 0
+    },
+    {
+      "id": "A-cdc8e2beef5d",
+      "line": 1601,
+      "end": 1683,
+      "overflow": 0
+    },
+    {
+      "id": "A-77373091af12",
+      "line": 1689,
+      "end": 1775,
+      "overflow": 0
+    },
+    {
+      "id": "A-6a0d94a24441",
+      "line": 1781,
+      "end": 1887,
+      "overflow": 0
+    },
+    {
+      "id": "A-8e2edb33402f",
+      "line": 1893,
+      "end": 1999,
+      "overflow": 0
+    },
+    {
+      "id": "A-b2a9e1cf08ad",
+      "line": 2007,
+      "end": 2012,
+      "overflow": 0
+    },
+    {
+      "id": "A-334782a753b9",
+      "line": 2018,
+      "end": 2093,
+      "overflow": 0
+    },
+    {
+      "id": "A-71918d0f0044",
+      "line": 2099,
+      "end": 2151,
+      "overflow": 0
+    },
+    {
+      "id": "A-f171fe791aca",
+      "line": 2784,
+      "end": 2943,
+      "overflow": 0
+    },
+    {
+      "id": "A-6d3e4f11c90f",
+      "line": 248,
+      "end": 250,
+      "overflow": 0
+    },
+    {
+      "id": "A-bc1a9d701c56",
+      "line": 13,
+      "end": 21,
+      "overflow": 0
+    },
+    {
+      "id": "A-ebf0d875f96d",
+      "line": 28,
+      "end": 34,
+      "overflow": 0
+    },
+    {
+      "id": "A-406bc0008bc4",
+      "line": 41,
+      "end": 46,
+      "overflow": 0
+    },
+    {
+      "id": "A-6a8977986d29",
+      "line": 54,
+      "end": 65,
+      "overflow": 0
+    },
+    {
+      "id": "A-822f296780f4",
+      "line": 105,
+      "end": 191,
+      "overflow": 0
+    },
+    {
+      "id": "A-6894af00040e",
+      "line": 175,
+      "end": 200,
+      "overflow": 0
+    },
+    {
+      "id": "A-d40a0ee53148",
+      "line": 202,
+      "end": 223,
+      "overflow": 0
+    },
+    {
+      "id": "A-d6bc41c407d5",
+      "line": 225,
+      "end": 243,
+      "overflow": 0
+    },
+    {
+      "id": "A-78a7b6086d29",
+      "line": 245,
+      "end": 266,
+      "overflow": 0
+    },
+    {
+      "id": "A-36e9fbdb7e2f",
+      "line": 268,
+      "end": 287,
+      "overflow": 0
+    },
+    {
+      "id": "A-b14c904f2941",
+      "line": 289,
+      "end": 312,
+      "overflow": 0
+    },
+    {
+      "id": "A-a882c38180c8",
+      "line": 314,
+      "end": 337,
+      "overflow": 0
+    },
+    {
+      "id": "A-f2e37d0e066d",
+      "line": 440,
+      "end": 458,
+      "overflow": 0
+    },
+    {
+      "id": "A-ffaa865883bd",
+      "line": 85,
+      "end": 89,
+      "overflow": 0
+    },
+    {
+      "id": "A-4fa7aba963c5",
+      "line": 91,
+      "end": 95,
+      "overflow": 0
+    },
+    {
+      "id": "A-bb182b108c5d",
+      "line": 97,
+      "end": 109,
+      "overflow": 0
+    },
+    {
+      "id": "A-337c6cc7a011",
+      "line": 111,
+      "end": 129,
+      "overflow": 0
+    },
+    {
+      "id": "A-27b65e06347f",
+      "line": 132,
+      "end": 136,
+      "overflow": 0
+    },
+    {
+      "id": "A-ffdc4a6a4380",
+      "line": 138,
+      "end": 149,
+      "overflow": 0
+    },
+    {
+      "id": "A-480143138135",
+      "line": 151,
+      "end": 164,
+      "overflow": 0
+    },
+    {
+      "id": "A-1029283d6a5a",
+      "line": 166,
+      "end": 179,
+      "overflow": 0
+    },
+    {
+      "id": "A-781c82991846",
+      "line": 181,
+      "end": 194,
+      "overflow": 0
+    },
+    {
+      "id": "A-0c8c8e5b82a0",
+      "line": 196,
+      "end": 209,
+      "overflow": 0
+    },
+    {
+      "id": "A-ca134ba18f59",
+      "line": 211,
+      "end": 227,
+      "overflow": 0
+    },
+    {
+      "id": "A-ed310571c42e",
+      "line": 39,
+      "end": 78,
+      "overflow": 0
+    },
+    {
+      "id": "A-8e1a987d8615",
+      "line": 80,
+      "end": 105,
+      "overflow": 0
+    },
+    {
+      "id": "A-25a98d15db0b",
+      "line": 107,
+      "end": 128,
+      "overflow": 0
+    },
+    {
+      "id": "A-3598e7586cca",
+      "line": 130,
+      "end": 136,
+      "overflow": 0
+    },
+    {
+      "id": "A-f679352e134b",
+      "line": 138,
+      "end": 144,
+      "overflow": 0
+    },
+    {
+      "id": "A-71a1c4b763fb",
+      "line": 268,
+      "end": 275,
+      "overflow": 0
+    },
+    {
+      "id": "A-ed99450d1b29",
+      "line": 39,
+      "end": 116,
+      "overflow": 0
+    },
+    {
+      "id": "A-202713adee21",
+      "line": 126,
+      "end": 199,
+      "overflow": 0
+    },
+    {
+      "id": "A-e200881c521f",
+      "line": 50,
+      "end": 140,
+      "overflow": 0
+    },
+    {
+      "id": "A-e64b490bf186",
+      "line": 146,
+      "end": 151,
+      "overflow": 0
+    },
+    {
+      "id": "A-264794ea87e0",
+      "line": 157,
+      "end": 168,
+      "overflow": 0
+    },
+    {
+      "id": "A-67cf3f6d826b",
+      "line": 176,
+      "end": 199,
+      "overflow": 0
+    },
+    {
+      "id": "A-0d1ef6b3d1ca",
+      "line": 205,
+      "end": 234,
+      "overflow": 0
+    },
+    {
+      "id": "A-a98a860d2d03",
+      "line": 240,
+      "end": 269,
+      "overflow": 0
+    },
+    {
+      "id": "A-93b92214ce42",
+      "line": 275,
+      "end": 286,
+      "overflow": 0
+    },
+    {
+      "id": "A-ceef14670613",
+      "line": 292,
+      "end": 305,
+      "overflow": 0
+    },
+    {
+      "id": "A-41ec8e07a9ea",
+      "line": 311,
+      "end": 321,
+      "overflow": 0
+    },
+    {
+      "id": "A-221e81c80d03",
+      "line": 327,
+      "end": 353,
+      "overflow": 0
+    },
+    {
+      "id": "A-6a37b1ccbcde",
+      "line": 129,
+      "end": 149,
+      "overflow": 0
+    },
+    {
+      "id": "A-452d5d9c6b39",
+      "line": 151,
+      "end": 174,
+      "overflow": 0
+    },
+    {
+      "id": "A-9be7fcb3af21",
+      "line": 628,
+      "end": 647,
+      "overflow": 0
+    },
+    {
+      "id": "A-787fd27bcaa3",
+      "line": 653,
+      "end": 670,
+      "overflow": 0
+    },
+    {
+      "id": "A-aa20bdef4a1a",
+      "line": 677,
+      "end": 743,
+      "overflow": 0
+    },
+    {
+      "id": "A-5bebdcc706cd",
+      "line": 749,
+      "end": 764,
+      "overflow": 0
+    },
+    {
+      "id": "A-89f9b8462626",
+      "line": 773,
+      "end": 844,
+      "overflow": 0
+    },
+    {
+      "id": "A-7e1c29ba50bb",
+      "line": 223,
+      "end": 226,
+      "overflow": 0
+    },
+    {
+      "id": "A-83d5e4a95965",
+      "line": 232,
+      "end": 238,
+      "overflow": 0
+    },
+    {
+      "id": "A-3534d7d888f2",
+      "line": 244,
+      "end": 295,
+      "overflow": 0
+    },
+    {
+      "id": "A-90cc4c217c47",
+      "line": 302,
+      "end": 346,
+      "overflow": 0
+    },
+    {
+      "id": "A-78707e4d5049",
+      "line": 352,
+      "end": 365,
+      "overflow": 0
+    },
+    {
+      "id": "A-afd759f8dc1b",
+      "line": 371,
+      "end": 408,
+      "overflow": 0
+    },
+    {
+      "id": "A-296fcf642b53",
+      "line": 414,
+      "end": 441,
+      "overflow": 0
+    },
+    {
+      "id": "A-573ca66da78c",
+      "line": 447,
+      "end": 492,
+      "overflow": 0
+    },
+    {
+      "id": "A-702664a10946",
+      "line": 505,
+      "end": 604,
+      "overflow": 0
+    },
+    {
+      "id": "A-60ca844405f0",
+      "line": 611,
+      "end": 639,
+      "overflow": 0
+    },
+    {
+      "id": "A-acd1760f7fc9",
+      "line": 658,
+      "end": 711,
+      "overflow": 0
+    },
+    {
+      "id": "A-c46278f4de55",
+      "line": 717,
+      "end": 751,
+      "overflow": 0
+    },
+    {
+      "id": "A-48e47003b1eb",
+      "line": 766,
+      "end": 785,
+      "overflow": 0
+    },
+    {
+      "id": "A-b6077e6612d5",
+      "line": 849,
+      "end": 851,
+      "overflow": 0
+    },
+    {
+      "id": "A-0037fec2b910",
+      "line": 859,
+      "end": 976,
+      "overflow": 0
+    },
+    {
+      "id": "A-f9990707cf4c",
+      "line": 1002,
+      "end": 1119,
+      "overflow": 0
+    },
+    {
+      "id": "A-a258dbd0cc34",
+      "line": 1132,
+      "end": 1199,
+      "overflow": 0
+    },
+    {
+      "id": "A-87f2842602bc",
+      "line": 1205,
+      "end": 1228,
+      "overflow": 0
+    },
+    {
+      "id": "A-67e58224029c",
+      "line": 54,
+      "end": 128,
+      "overflow": 0
+    },
+    {
+      "id": "A-8d5c0e9281ef",
+      "line": 135,
+      "end": 218,
+      "overflow": 0
+    },
+    {
+      "id": "A-9f160abd31e1",
+      "line": 25,
+      "end": 34,
+      "overflow": 0
+    },
+    {
+      "id": "A-39f213593fcc",
+      "line": 40,
+      "end": 49,
+      "overflow": 0
+    },
+    {
+      "id": "A-b53338b8de1c",
+      "line": 52,
+      "end": 55,
+      "overflow": 0
+    },
+    {
+      "id": "A-ee6454b8ce4f",
+      "line": 58,
+      "end": 65,
+      "overflow": 0
+    },
+    {
+      "id": "A-1056e71063a0",
+      "line": 68,
+      "end": 81,
+      "overflow": 0
+    },
+    {
+      "id": "A-444feb1124e4",
+      "line": 84,
+      "end": 102,
+      "overflow": 0
+    },
+    {
+      "id": "A-10810d8ad822",
+      "line": 108,
+      "end": 132,
+      "overflow": 0
+    },
+    {
+      "id": "A-ece884765d77",
+      "line": 140,
+      "end": 227,
+      "overflow": 0
+    },
+    {
+      "id": "A-f6e525d2f982",
+      "line": 233,
+      "end": 258,
+      "overflow": 0
+    },
+    {
+      "id": "A-4aacdd608ac4",
+      "line": 264,
+      "end": 308,
+      "overflow": 0
+    },
+    {
+      "id": "A-a57ec972e1b8",
+      "line": 23,
+      "end": 40,
+      "overflow": 0
+    },
+    {
+      "id": "A-deebfe3fdbcd",
+      "line": 47,
+      "end": 71,
+      "overflow": 0
+    },
+    {
+      "id": "A-9217e7b093b0",
+      "line": 78,
+      "end": 111,
+      "overflow": 0
+    },
+    {
+      "id": "A-5978474b9293",
+      "line": 117,
+      "end": 147,
+      "overflow": 0
+    },
+    {
+      "id": "A-ed207bd3ece7",
+      "line": 153,
+      "end": 178,
+      "overflow": 0
+    },
+    {
+      "id": "A-c600a0a074ab",
+      "line": 34,
+      "end": 57,
+      "overflow": 0
+    },
+    {
+      "id": "A-4aee7e820b56",
+      "line": 322,
+      "end": 356,
+      "overflow": 0
+    },
+    {
+      "id": "A-b96baa76a85b",
+      "line": 372,
+      "end": 505,
+      "overflow": 0
+    },
+    {
+      "id": "A-9e8578e3b134",
+      "line": 513,
+      "end": 577,
+      "overflow": 0
+    },
+    {
+      "id": "A-874478600f9f",
+      "line": 587,
+      "end": 673,
+      "overflow": 0
+    },
+    {
+      "id": "A-80d2bd7cd92a",
+      "line": 38,
+      "end": 53,
+      "overflow": 0
+    },
+    {
+      "id": "A-0e616ab8ba0c",
+      "line": 59,
+      "end": 137,
+      "overflow": 0
+    },
+    {
+      "id": "A-c13e72f9f808",
+      "line": 143,
+      "end": 163,
+      "overflow": 0
+    },
+    {
+      "id": "A-03e2a1f7fb87",
+      "line": 169,
+      "end": 187,
+      "overflow": 0
+    },
+    {
+      "id": "A-1092524f1e84",
+      "line": 193,
+      "end": 246,
+      "overflow": 0
+    },
+    {
+      "id": "A-bf3453344bb4",
+      "line": 252,
+      "end": 286,
+      "overflow": 0
+    },
+    {
+      "id": "A-19dafac22f69",
+      "line": 292,
+      "end": 326,
+      "overflow": 0
+    },
+    {
+      "id": "A-caa5bfcb1098",
+      "line": 334,
+      "end": 395,
+      "overflow": 0
+    },
+    {
+      "id": "A-1888492f3de2",
+      "line": 401,
+      "end": 465,
+      "overflow": 0
+    },
+    {
+      "id": "A-6c4da1f0d7b4",
+      "line": 471,
+      "end": 486,
+      "overflow": 0
+    },
+    {
+      "id": "A-44d1733b54ed",
+      "line": 492,
+      "end": 501,
+      "overflow": 0
+    },
+    {
+      "id": "A-30fa915d34a2",
+      "line": 507,
+      "end": 518,
+      "overflow": 0
+    },
+    {
+      "id": "A-bbf603bdd392",
+      "line": 524,
+      "end": 539,
+      "overflow": 0
+    },
+    {
+      "id": "A-3724312533a5",
+      "line": 541,
+      "end": 545,
+      "overflow": 0
+    },
+    {
+      "id": "A-b13c7871aa72",
+      "line": 547,
+      "end": 554,
+      "overflow": 0
+    },
+    {
+      "id": "A-69bfa1dadfec",
+      "line": 556,
+      "end": 572,
+      "overflow": 0
+    },
+    {
+      "id": "A-db50d3cf6818",
+      "line": 574,
+      "end": 595,
+      "overflow": 0
+    },
+    {
+      "id": "A-f1fca58c49d7",
+      "line": 597,
+      "end": 608,
+      "overflow": 0
+    },
+    {
+      "id": "A-510781f19725",
+      "line": 614,
+      "end": 643,
+      "overflow": 0
+    },
+    {
+      "id": "A-b139c945ffa8",
+      "line": 649,
+      "end": 653,
+      "overflow": 0
+    },
+    {
+      "id": "A-a61a573dfc59",
+      "line": 659,
+      "end": 670,
+      "overflow": 0
+    },
+    {
+      "id": "A-601e8f0b27e7",
+      "line": 677,
+      "end": 692,
+      "overflow": 0
+    },
+    {
+      "id": "A-e683d4abf1ff",
+      "line": 57,
+      "end": 64,
+      "overflow": 0
+    },
+    {
+      "id": "A-a392d6b330fc",
+      "line": 66,
+      "end": 73,
+      "overflow": 0
+    },
+    {
+      "id": "A-f5d8fb6028fb",
+      "line": 75,
+      "end": 82,
+      "overflow": 0
+    },
+    {
+      "id": "A-7e0294f64e62",
+      "line": 38,
+      "end": 63,
+      "overflow": 0
+    },
+    {
+      "id": "A-d2afdb049886",
+      "line": 70,
+      "end": 80,
+      "overflow": 0
+    },
+    {
+      "id": "A-0501fea869a6",
+      "line": 86,
+      "end": 103,
+      "overflow": 0
+    },
+    {
+      "id": "A-4da31582a2b1",
+      "line": 92,
+      "end": 142,
+      "overflow": 0
+    },
+    {
+      "id": "A-d05f268085c7",
+      "line": 148,
+      "end": 153,
+      "overflow": 0
+    },
+    {
+      "id": "A-69a39805c36a",
+      "line": 159,
+      "end": 188,
+      "overflow": 0
+    },
+    {
+      "id": "A-d791d46e94ed",
+      "line": 197,
+      "end": 217,
+      "overflow": 0
+    },
+    {
+      "id": "A-fb2d2d4c8a80",
+      "line": 223,
+      "end": 229,
+      "overflow": 0
+    },
+    {
+      "id": "A-01ef2dfba6c7",
+      "line": 235,
+      "end": 254,
+      "overflow": 0
+    },
+    {
+      "id": "A-0f621f867f91",
+      "line": 260,
+      "end": 269,
+      "overflow": 0
+    },
+    {
+      "id": "A-c0fc59f59211",
+      "line": 278,
+      "end": 288,
+      "overflow": 0
+    },
+    {
+      "id": "A-290bfdaeb93c",
+      "line": 294,
+      "end": 306,
+      "overflow": 0
+    },
+    {
+      "id": "A-2ac266cc34d5",
+      "line": 312,
+      "end": 323,
+      "overflow": 0
+    },
+    {
+      "id": "A-1ada68fb971d",
+      "line": 331,
+      "end": 358,
+      "overflow": 0
+    },
+    {
+      "id": "A-61777498721a",
+      "line": 364,
+      "end": 382,
+      "overflow": 0
+    },
+    {
+      "id": "A-f320709e48e4",
+      "line": 388,
+      "end": 400,
+      "overflow": 0
+    },
+    {
+      "id": "A-facf0000cbcf",
+      "line": 406,
+      "end": 418,
+      "overflow": 0
+    },
+    {
+      "id": "A-bbadac7f0dc3",
+      "line": 424,
+      "end": 436,
+      "overflow": 0
+    },
+    {
+      "id": "A-3288317c0c57",
+      "line": 442,
+      "end": 454,
+      "overflow": 0
+    },
+    {
+      "id": "A-b8781919e923",
+      "line": 460,
+      "end": 472,
+      "overflow": 0
+    },
+    {
+      "id": "A-309cbd10765e",
+      "line": 481,
+      "end": 529,
+      "overflow": 0
+    },
+    {
+      "id": "A-f68abacefef9",
+      "line": 535,
+      "end": 563,
+      "overflow": 0
+    },
+    {
+      "id": "A-4ad739c558d2",
+      "line": 569,
+      "end": 613,
+      "overflow": 0
+    },
+    {
+      "id": "A-ea38ed52a80b",
+      "line": 621,
+      "end": 631,
+      "overflow": 0
+    },
+    {
+      "id": "A-9915dc1d4143",
+      "line": 639,
+      "end": 673,
+      "overflow": 0
+    },
+    {
+      "id": "A-19bf896135a5",
+      "line": 679,
+      "end": 688,
+      "overflow": 0
+    },
+    {
+      "id": "A-9e505f4e014a",
+      "line": 82,
+      "end": 363,
+      "overflow": 0
+    },
+    {
+      "id": "A-18875302a3d1",
+      "line": 369,
+      "end": 378,
+      "overflow": 0
+    },
+    {
+      "id": "A-8c940fc00d36",
+      "line": 156,
+      "end": 220,
+      "overflow": 0
+    },
+    {
+      "id": "A-e4911ee2e2d8",
+      "line": 224,
+      "end": 266,
+      "overflow": 0
+    },
+    {
+      "id": "A-8658b4ede2db",
+      "line": 270,
+      "end": 285,
+      "overflow": 0
+    },
+    {
+      "id": "A-ad81c927126a",
+      "line": 290,
+      "end": 312,
+      "overflow": 0
+    },
+    {
+      "id": "A-a0d2bb5d5492",
+      "line": 317,
+      "end": 355,
+      "overflow": 0
+    },
+    {
+      "id": "A-7d85e06d924d",
+      "line": 359,
+      "end": 396,
+      "overflow": 0
+    },
+    {
+      "id": "A-7f1b2ec71098",
+      "line": 25,
+      "end": 33,
+      "overflow": 0
+    },
+    {
+      "id": "A-020f440457f0",
+      "line": 40,
+      "end": 61,
+      "overflow": 0
+    },
+    {
+      "id": "A-535f7a1a9d11",
+      "line": 68,
+      "end": 92,
+      "overflow": 0
+    },
+    {
+      "id": "A-b3f5d002aaa0",
+      "line": 99,
+      "end": 122,
+      "overflow": 0
+    },
+    {
+      "id": "A-5e1403a03f6c",
+      "line": 129,
+      "end": 152,
+      "overflow": 0
+    },
+    {
+      "id": "A-96a6672e8cb3",
+      "line": 60,
+      "end": 91,
+      "overflow": 0
+    },
+    {
+      "id": "A-7b23e74f3f27",
+      "line": 95,
+      "end": 113,
+      "overflow": 0
+    },
+    {
+      "id": "A-39d18b67191b",
+      "line": 116,
+      "end": 147,
+      "overflow": 0
+    },
+    {
+      "id": "A-db49d7e3136e",
+      "line": 150,
+      "end": 178,
+      "overflow": 0
+    },
+    {
+      "id": "A-77e3e278f528",
+      "line": 181,
+      "end": 211,
+      "overflow": 0
+    },
+    {
+      "id": "A-5162045d39fb",
+      "line": 218,
+      "end": 247,
+      "overflow": 0
+    },
+    {
+      "id": "A-f3996d8edbb1",
+      "line": 251,
+      "end": 265,
+      "overflow": 0
+    },
+    {
+      "id": "A-7de85895634d",
+      "line": 268,
+      "end": 298,
+      "overflow": 0
+    },
+    {
+      "id": "A-96d519370e41",
+      "line": 301,
+      "end": 331,
+      "overflow": 0
+    },
+    {
+      "id": "A-5e40be3ad109",
+      "line": 56,
+      "end": 170,
+      "overflow": 0
+    },
+    {
+      "id": "A-e5b31a8201eb",
+      "line": 59,
+      "end": 98,
+      "overflow": 0
+    },
+    {
+      "id": "A-c9676bc85ffc",
+      "line": 104,
+      "end": 133,
+      "overflow": 0
+    },
+    {
+      "id": "A-19b9b670de88",
+      "line": 139,
+      "end": 177,
+      "overflow": 0
+    },
+    {
+      "id": "A-7241f0bc106b",
+      "line": 39,
+      "end": 70,
+      "overflow": 0
+    },
+    {
+      "id": "A-3a15bd582a45",
+      "line": 60,
+      "end": 158,
+      "overflow": 0
+    }
+  ],
+  "roundTrips": [
+    {
+      "width": 1440,
+      "entry": "A-59b655bae6b8",
+      "assertion": "test/unit/GenerateTaskManager.test.ts · L183–192",
+      "edge": "E-02-08",
+      "area": {
+        "x": 723,
+        "y": 479,
+        "list": false,
+        "id": "E-02-08",
+        "visible": true
+      },
+      "zoomWidth": 1077.328125
+    },
+    {
+      "width": 1440,
+      "entry": "A-b14c904f2941",
+      "assertion": "test/unit/JobsRoute.test.ts · L29–31",
+      "edge": "E-07-05",
+      "area": {
+        "x": 508,
+        "y": 479,
+        "list": false,
+        "id": "E-07-05",
+        "visible": true
+      },
+      "zoomWidth": 1077.328125
+    },
+    {
+      "width": 1280,
+      "entry": "A-59b655bae6b8",
+      "assertion": "test/unit/GenerateTaskManager.test.ts · L183–192",
+      "edge": "E-02-08",
+      "area": {
+        "x": 641,
+        "y": 389,
+        "list": false,
+        "id": "E-02-08",
+        "visible": true
+      },
+      "zoomWidth": 1092.671875
+    },
+    {
+      "width": 1280,
+      "entry": "A-b14c904f2941",
+      "assertion": "test/unit/JobsRoute.test.ts · L29–31",
+      "edge": "E-07-05",
+      "area": {
+        "x": 422,
+        "y": 388,
+        "list": false,
+        "id": "E-07-05",
+        "visible": true
+      },
+      "zoomWidth": 1092.671875
+    },
+    {
+      "width": 865,
+      "entry": "A-59b655bae6b8",
+      "assertion": "test/unit/GenerateTaskManager.test.ts · L183–192",
+      "edge": "E-02-08",
+      "area": {
+        "x": 41,
+        "y": 439,
+        "list": true,
+        "id": "E-02-08",
+        "visible": true
+      },
+      "zoomWidth": 0
+    },
+    {
+      "width": 865,
+      "entry": "A-b14c904f2941",
+      "assertion": "test/unit/JobsRoute.test.ts · L29–31",
+      "edge": "E-07-05",
+      "area": {
+        "x": 41,
+        "y": 439,
+        "list": true,
+        "id": "E-07-05",
+        "visible": true
+      },
+      "zoomWidth": 0
+    },
+    {
+      "width": 390,
+      "entry": "A-59b655bae6b8",
+      "assertion": "test/unit/GenerateTaskManager.test.ts · L183–192",
+      "edge": "E-02-08",
+      "area": {
+        "x": 19,
+        "y": 387,
+        "list": true,
+        "id": "E-02-08",
+        "visible": true
+      },
+      "zoomWidth": 0
+    },
+    {
+      "width": 390,
+      "entry": "A-b14c904f2941",
+      "assertion": "test/unit/JobsRoute.test.ts · L29–31",
+      "edge": "E-07-05",
+      "area": {
+        "x": 19,
+        "y": 387,
+        "list": true,
+        "id": "E-07-05",
+        "visible": true
+      },
+      "zoomWidth": 0
+    }
+  ],
+  "wheel": [
+    {
+      "width": 1440,
+      "before": [
+        138,
+        528
+      ],
+      "normal": [
+        278,
+        528
+      ],
+      "modified": [
+        278,
+        427.984375
+      ],
+      "meta": [
+        278,
+        528
+      ]
+    },
+    {
+      "width": 1280,
+      "before": [
+        222,
+        528
+      ],
+      "normal": [
+        362,
+        528
+      ],
+      "modified": [
+        362,
+        427.984375
+      ],
+      "meta": [
+        362,
+        528
+      ]
+    },
+    {
+      "width": 865,
+      "before": [
+        114,
+        528
+      ],
+      "normal": [
+        254,
+        528
+      ],
+      "modified": [
+        254,
+        427.984375
+      ],
+      "meta": [
+        254,
+        528
+      ]
+    },
+    {
+      "width": 390,
+      "before": [
+        249,
+        246
+      ],
+      "normal": [
+        389,
+        246
+      ],
+      "modified": [
+        389,
+        199.390625
+      ],
+      "meta": [
+        389,
+        246
+      ]
+    }
+  ],
+  "status": "pass",
+  "uniqueEntries": 207,
+  "mobile": {
+    "x": 99.32499694824219,
+    "y": 327.74688720703125,
+    "width": 191.34999084472656,
+    "height": 65.3499755859375
+  }
+}

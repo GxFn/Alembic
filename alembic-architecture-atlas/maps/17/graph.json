@@ -1,0 +1,606 @@
+{
+  "id": "17",
+  "viewType": "函数调用",
+  "subject": "规则管理与文件检查走哪两条路径？",
+  "nodes": [
+    {
+      "name": "创建规则",
+      "ref": {
+        "path": "lib/shared/schemas/http-requests.ts",
+        "line": 91,
+        "end": 108,
+        "symbol": {
+          "name": "CreateGuardRuleBody",
+          "line": 91,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-17-01"
+    },
+    {
+      "name": "网关动作",
+      "ref": {
+        "path": "lib/governance/gateway/GatewayActionRegistry.ts",
+        "line": 126,
+        "end": 135,
+        "symbol": {
+          "name": "registerGatewayActions",
+          "line": 21,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-17-02"
+    },
+    {
+      "name": "规则服务",
+      "ref": {
+        "path": "lib/injection/modules/GuardModule.ts",
+        "line": 25,
+        "end": 43,
+        "symbol": {
+          "name": "register",
+          "line": 25,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-17-02"
+    },
+    {
+      "name": "单文件请求",
+      "ref": {
+        "path": "lib/http/routes/guard.ts",
+        "line": 39,
+        "end": 56,
+        "symbol": {
+          "name": "router",
+          "line": 39,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-17-06"
+    },
+    {
+      "name": "检查引擎",
+      "ref": {
+        "path": "lib/http/routes/guard.ts",
+        "line": 61,
+        "end": 68,
+        "symbol": {
+          "name": "engine",
+          "line": 62,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-17-03"
+    },
+    {
+      "name": "修复反馈",
+      "ref": {
+        "path": "lib/http/routes/guard.ts",
+        "line": 84,
+        "end": 114,
+        "symbol": {
+          "name": "fixedViolations",
+          "line": 85,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-17-04"
+    },
+    {
+      "name": "启停请求",
+      "ref": {
+        "path": "lib/http/routes/guardRules.ts",
+        "line": 275,
+        "end": 285,
+        "symbol": {
+          "name": "router",
+          "line": 275,
+          "kind": "引用"
+        }
+      },
+      "evidence": "E-17-05"
+    },
+    {
+      "name": "输入检查",
+      "ref": {
+        "path": "lib/shared/schemas/http-requests.ts",
+        "line": 239,
+        "end": 243,
+        "symbol": {
+          "name": "GuardFileBody",
+          "line": 239,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-17-06"
+    },
+    {
+      "name": "增强规则",
+      "ref": {
+        "path": "lib/http/routes/guard.ts",
+        "line": 232,
+        "end": 255,
+        "symbol": {
+          "name": "_getEngine",
+          "line": 209,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-17-07"
+    },
+    {
+      "name": "代码检查请求",
+      "ref": {
+        "path": "lib/shared/schemas/http-requests.ts",
+        "line": 121,
+        "end": 125,
+        "symbol": {
+          "name": "CheckCodeBody",
+          "line": 121,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-17-08"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-17-01",
+      "from": "创建规则",
+      "to": "网关动作",
+      "label": "校验与转换",
+      "desc": "POST /rules 接受非空 pattern 和 name 或 ruleId。处理器将兼容字段转换成 guard_rule:create，默认严重度为 warning。",
+      "refs": [
+        {
+          "path": "lib/shared/schemas/http-requests.ts",
+          "line": 91,
+          "end": 108,
+          "symbol": {
+            "name": "CreateGuardRuleBody",
+            "line": 91,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/guardRules.ts",
+          "line": 176,
+          "end": 198,
+          "symbol": {
+            "name": "router",
+            "line": 176,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/middleware/gatewayMiddleware.ts",
+          "line": 37,
+          "end": 61,
+          "symbol": {
+            "name": "container",
+            "line": 37,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/HttpServer.ts",
+          "line": 186,
+          "end": 189,
+          "symbol": {
+            "name": "setupMiddleware",
+            "line": 133,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/ZodSchemas.test.ts",
+        "line": 229,
+        "end": 229,
+        "owner": "test should require pattern",
+        "matcher": "toThrow"
+      },
+      "coverage": "间接覆盖",
+      "reason": "测试直接验证缺少 pattern 时拒绝请求体，没有通过 HTTP 检查字段转换和网关分派。"
+    },
+    {
+      "id": "E-17-02",
+      "from": "网关动作",
+      "to": "规则服务",
+      "label": "调用创建方法",
+      "desc": "注册的 guard_rule:create 处理器调用 guardService.createRule。注册工厂注入知识仓库、文件写入器与可取得的检查引擎。",
+      "refs": [
+        {
+          "path": "lib/http/HttpServer.ts",
+          "line": 229,
+          "end": 240,
+          "symbol": {
+            "name": "registerGatewayActions",
+            "line": 229,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/governance/gateway/GatewayActionRegistry.ts",
+          "line": 126,
+          "end": 135,
+          "symbol": {
+            "name": "registerGatewayActions",
+            "line": 21,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/injection/modules/GuardModule.ts",
+          "line": 25,
+          "end": 43,
+          "symbol": {
+            "name": "register",
+            "line": 25,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/governance/gateway/Gateway.ts",
+          "line": 228,
+          "end": 236,
+          "symbol": {
+            "name": "routeToHandler",
+            "line": 228,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GuardModuleFileFirst.test.ts",
+        "line": 51,
+        "end": 51,
+        "owner": "it registered Guard and Infra factories persist rule create/dis",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "服务夹具检查创建规则并同步后文件存在，未经过网关动作。"
+    },
+    {
+      "id": "E-17-03",
+      "from": "单文件请求",
+      "to": "检查引擎",
+      "label": "按语言检查",
+      "desc": "HTTP 路由优先用指定语言，缺省时按路径识别。向引擎传入代码、语言和文件路径，结果中保留 violations。",
+      "refs": [
+        {
+          "path": "lib/http/routes/guard.ts",
+          "line": 58,
+          "end": 75,
+          "symbol": {
+            "name": "container",
+            "line": 58,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/guard.ts",
+          "line": 105,
+          "end": 115,
+          "symbol": {
+            "name": "res",
+            "line": 105,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/guard.ts",
+          "line": 61,
+          "end": 68,
+          "symbol": {
+            "name": "engine",
+            "line": 62,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/TaskGuardApi.test.ts",
+        "line": 67,
+        "end": 67,
+        "owner": "it should check a JavaScript file",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "通过真实文件检查端点确认返回违规数组。该断言没有要求某个具体规则命中。"
+    },
+    {
+      "id": "E-17-04",
+      "from": "单文件请求",
+      "to": "修复反馈",
+      "label": "对照上次结果",
+      "desc": "路由先尝试检测修复，再单独尝试追加本次记录。两处异常都不阻断本次违规响应。",
+      "refs": [
+        {
+          "path": "lib/http/routes/guard.ts",
+          "line": 84,
+          "end": 114,
+          "symbol": {
+            "name": "fixedViolations",
+            "line": 85,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/injection/modules/GuardModule.ts",
+          "line": 109,
+          "end": 120,
+          "symbol": {
+            "name": "register",
+            "line": 25,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/GuardServiceFlow.test.ts",
+        "line": 133,
+        "end": 133,
+        "owner": "test should detect fixed violations",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "历史对比夹具直接断言已修复的规则编号，没有验证路由的异常处理或持久化成功。"
+    },
+    {
+      "id": "E-17-05",
+      "from": "启停请求",
+      "to": "规则服务",
+      "label": "启用或停用",
+      "desc": "单条启停入口先检查确认，再直接按编号调用服务。停用后同一输入不再命中这条规则。",
+      "refs": [
+        {
+          "path": "lib/http/routes/guardRules.ts",
+          "line": 275,
+          "end": 285,
+          "symbol": {
+            "name": "router",
+            "line": 275,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/http/routes/guardRules.ts",
+          "line": 292,
+          "end": 305,
+          "symbol": {
+            "name": "router",
+            "line": 292,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GuardModuleFileFirst.test.ts",
+        "line": 60,
+        "end": 64,
+        "owner": "it registered Guard and Infra factories persist rule create/dis",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "服务夹具直接验证停用并同步后不再命中。没有通过 HTTP 确认入口。"
+    },
+    {
+      "id": "E-17-06",
+      "from": "单文件请求",
+      "to": "输入检查",
+      "label": "先核实文件",
+      "desc": "filePath 必填，即使已提供内容也一样。内容未传或为空字符串时会尝试读取磁盘，读取错误返回 400。",
+      "refs": [
+        {
+          "path": "lib/shared/schemas/http-requests.ts",
+          "line": 239,
+          "end": 243,
+          "symbol": {
+            "name": "GuardFileBody",
+            "line": 239,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/guard.ts",
+          "line": 39,
+          "end": 56,
+          "symbol": {
+            "name": "router",
+            "line": 39,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/TaskGuardApi.test.ts",
+        "line": 74,
+        "end": 74,
+        "owner": "it should reject missing filePath",
+        "matcher": "toBe"
+      },
+      "coverage": "直接覆盖",
+      "reason": "携带代码但缺少文件路径时，真实端点返回 success 为假。空字符串分支依据实现。"
+    },
+    {
+      "id": "E-17-07",
+      "from": "检查引擎",
+      "to": "增强规则",
+      "label": "按项目解析",
+      "desc": "文件路由取不到已有引擎时，以数据库构造实例。尚未注入增强规则时尝试按项目解析并注入，捕获异常后继续返回引擎。",
+      "refs": [
+        {
+          "path": "lib/http/routes/guard.ts",
+          "line": 209,
+          "end": 225,
+          "symbol": {
+            "name": "_getEngine",
+            "line": 209,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/guard.ts",
+          "line": 232,
+          "end": 255,
+          "symbol": {
+            "name": "_getEngine",
+            "line": 209,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/injection/modules/GuardModule.ts",
+          "line": 45,
+          "end": 83,
+          "symbol": {
+            "name": "register",
+            "line": 25,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "没有针对引擎获取失败和增强规则注入异常的文件路由断言，不能由返回数组推断注入成功。"
+    },
+    {
+      "id": "E-17-08",
+      "from": "代码检查请求",
+      "to": "规则服务",
+      "label": "传入代码与编号",
+      "desc": "POST /rules/check 把 code、language 和 ruleIds 传给 GuardService.checkCode。此处经过类型断言，不能只凭这些字段就认定底层按指定编号过滤。",
+      "refs": [
+        {
+          "path": "lib/shared/schemas/http-requests.ts",
+          "line": 121,
+          "end": 125,
+          "symbol": {
+            "name": "CheckCodeBody",
+            "line": 121,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/routes/guardRules.ts",
+          "line": 311,
+          "end": 321,
+          "symbol": {
+            "name": "router",
+            "line": 311,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GuardModuleFileFirst.test.ts",
+        "line": 52,
+        "end": 56,
+        "owner": "it registered Guard and Infra factories persist rule create/dis",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "服务夹具以指定语言检查代码。HTTP 的 ruleIds 筛选没有在该断言中验证。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "guard",
+      "question": "检索结果能直接用于拦截吗？",
+      "options": [
+        {
+          "name": "只有正文",
+          "facts": "能检索到一条超时规范",
+          "answer": "先查是否存在可执行的匹配条件，以及语言是否适用。",
+          "evidence": "E-17-01",
+          "trace": [
+            "E-17-01"
+          ],
+          "focus": 0,
+          "label": "缺可执行规则",
+          "halt": "尚未创建规则",
+          "coverage": "仅源码",
+          "reason": "只有说明文字时不能证明已请求创建规则，需另查匹配条件和语言。",
+          "test": null
+        },
+        {
+          "name": "已停用",
+          "facts": "测试规则停用并同步后又检查相同代码",
+          "answer": "该条规则不再命中。其他规则可能仍然报告问题。",
+          "evidence": "E-17-05",
+          "trace": [
+            "E-17-05"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "已执行",
+          "facts": "接口返回 violations 数组",
+          "answer": "检查目标 ruleId 是否在数组内。数组存在不足以证明某条规则生效。",
+          "evidence": "E-17-03",
+          "trace": [
+            "E-17-06",
+            "E-17-03"
+          ],
+          "focus": 0
+        }
+      ]
+    },
+    {
+      "key": "file-input",
+      "question": "提交代码片段时实际检查了哪个版本？",
+      "options": [
+        {
+          "name": "缺少文件路径",
+          "facts": "向单文件入口只传 content",
+          "answer": "请求在输入校验时就会失败。",
+          "evidence": "E-17-06",
+          "trace": [
+            "E-17-06"
+          ],
+          "focus": 0
+        },
+        {
+          "name": "空内容",
+          "facts": "有路径，content 是空字符串",
+          "answer": "会尝试读取文件，读不到则返回 400。",
+          "evidence": "E-17-06",
+          "trace": [
+            "E-17-06"
+          ],
+          "focus": 0,
+          "label": "从磁盘读内容",
+          "coverage": "仅源码",
+          "reason": "空字符串由 !code 分支触发读取。缺少 filePath 的拒绝用例无法证明本次文件读取成功。",
+          "test": null
+        },
+        {
+          "name": "只查片段",
+          "facts": "使用规则检查入口，传入非空 code",
+          "answer": "走 GuardService.checkCode，不能据此认定执行了文件历史对比。",
+          "evidence": "E-17-08",
+          "trace": [
+            "E-17-08"
+          ],
+          "focus": 0
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/injection/modules/GuardModule.ts",
+    "lib/shared/schemas/http-requests.ts"
+  ],
+  "selected": [
+    "lib/http/HttpServer.ts",
+    "lib/http/routes/guardRules.ts",
+    "lib/governance/gateway/GatewayActionRegistry.ts",
+    "lib/http/middleware/gatewayMiddleware.ts",
+    "lib/http/routes/guard.ts",
+    "lib/injection/modules/GuardModule.ts",
+    "lib/injection/ServiceContainer.ts",
+    "@alembic/core/guard"
+  ],
+  "fileRouting": "shared-trunks"
+}

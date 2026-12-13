@@ -1,0 +1,505 @@
+{
+  "id": "11",
+  "viewType": "运行时序",
+  "subject": "普通首扫怎样经过重置、筛选与派发",
+  "nodes": [
+    {
+      "name": "普通首扫",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+        "line": 126,
+        "end": 140,
+        "symbol": {
+          "name": "t0",
+          "line": 126,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-11-01"
+    },
+    {
+      "name": "清理服务",
+      "ref": {
+        "path": "lib/service/cleanup/CleanupService.ts",
+        "line": 217,
+        "end": 237,
+        "symbol": {
+          "name": "fullReset",
+          "line": 217,
+          "kind": "MethodDeclaration"
+        }
+      },
+      "evidence": "E-11-01"
+    },
+    {
+      "name": "项目事实",
+      "ref": {
+        "path": "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+        "line": 489,
+        "end": 499,
+        "symbol": {
+          "name": "buildStrictProjectContextWorkflowFacts",
+          "line": 446,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-11-03"
+    },
+    {
+      "name": "生成任务",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/execution/TaskManagerDispatch.ts",
+        "line": 36,
+        "end": 52,
+        "symbol": {
+          "name": "startTaskManagerSession",
+          "line": 36,
+          "kind": "FunctionDeclaration"
+        }
+      },
+      "evidence": "E-11-08"
+    },
+    {
+      "name": "完成监听",
+      "ref": {
+        "path": "lib/recipe-pipeline/generate/execution/consumers/SourceRefSyncConsumer.ts",
+        "line": 138,
+        "end": 164,
+        "symbol": {
+          "name": "listener",
+          "line": 97,
+          "kind": "VariableDeclaration"
+        }
+      },
+      "evidence": "E-11-06"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-11-01",
+      "from": "普通首扫",
+      "to": "清理服务",
+      "label": "请求全量重置",
+      "desc": "严格生产在这里已经分流。普通首扫把项目根、数据根和清理服务工厂交给全量策略。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 126,
+          "end": 140,
+          "symbol": {
+            "name": "t0",
+            "line": 126,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 156,
+          "end": 169,
+          "symbol": {
+            "name": "db",
+            "line": 156,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/service/cleanup/CleanupService.ts",
+          "line": 217,
+          "end": 237,
+          "symbol": {
+            "name": "fullReset",
+            "line": 217,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/CleanupService.test.ts",
+        "line": 55,
+        "end": 55,
+        "owner": "test fullReset clears post-initial Core and Alembic data tables",
+        "matcher": "toContain"
+      },
+      "coverage": "间接覆盖",
+      "reason": "清理服务的表删除有断言，未执行完整的首扫请求。"
+    },
+    {
+      "id": "E-11-02",
+      "from": "清理服务",
+      "to": "普通首扫",
+      "label": "清表成功才继续",
+      "desc": "移动目录、导出部分表后清理数据库。缺失表允许跳过，其他清表错误累积后抛出。收到错误时后续步骤停止。",
+      "refs": [
+        {
+          "path": "lib/service/cleanup/CleanupService.ts",
+          "line": 239,
+          "end": 273,
+          "symbol": {
+            "name": "fullReset",
+            "line": 217,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/service/cleanup/CleanupService.ts",
+          "line": 324,
+          "end": 354,
+          "symbol": {
+            "name": "table",
+            "line": 324,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/service/cleanup/CleanupService.ts",
+          "line": 683,
+          "end": 716,
+          "symbol": {
+            "name": "CleanupService",
+            "line": 176,
+            "kind": "ClassDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/CleanupService.test.ts",
+        "line": 134,
+        "end": 134,
+        "owner": "test fullReset includes task-table errors in fail-closed diagnost",
+        "matcher": "toThrow"
+      },
+      "coverage": "直接覆盖",
+      "reason": "模拟任务事件表删除失败，断言全量重置明确拒绝继续。"
+    },
+    {
+      "id": "E-11-03",
+      "from": "普通首扫",
+      "to": "项目事实",
+      "label": "读取并检查为空",
+      "desc": "允许复用计划阶段的认证产物。生成事实为空时，首扫提前返回空项目报告。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 180,
+          "end": 204,
+          "symbol": {
+            "name": "projectContextFacts",
+            "line": 180,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 221,
+          "end": 228,
+          "symbol": {
+            "name": "sourceIdentities",
+            "line": 221,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+          "line": 489,
+          "end": 499,
+          "symbol": {
+            "name": "buildStrictProjectContextWorkflowFacts",
+            "line": 446,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "没有对真实空项目先做破坏性重置再断言结果的用例，执行次序按生产代码核对。"
+    },
+    {
+      "id": "E-11-04",
+      "from": "普通首扫",
+      "to": "项目事实",
+      "label": "选择维度",
+      "desc": "对照已有维度集合，先选显式请求，再取计划投影。空计划或计划没有匹配维度会报错。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 230,
+          "end": 246,
+          "symbol": {
+            "name": "runColdStartProjectIndexWorkflow",
+            "line": 122,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 429,
+          "end": 453,
+          "symbol": {
+            "name": "explicitDimensionIds",
+            "line": 429,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/ColdStartPlanSelection.test.ts",
+        "line": 57,
+        "end": 57,
+        "owner": "test lets explicit daemon dimensions bypass the plan selection",
+        "matcher": "toEqual"
+      },
+      "coverage": "直接覆盖",
+      "reason": "显式请求和计划选择不同，断言最终只采用显式维度。"
+    },
+    {
+      "id": "E-11-08",
+      "from": "普通首扫",
+      "to": "生成任务",
+      "label": "尝试创建会话",
+      "desc": "先建立工作流会话，再尝试创建生成会话。任务管理器初始化失败时记警告并返回空值。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 268,
+          "end": 280,
+          "symbol": {
+            "name": "workflowSession",
+            "line": 268,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 303,
+          "end": 309,
+          "symbol": {
+            "name": "runColdStartProjectIndexWorkflow",
+            "line": 122,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/TaskManagerDispatch.ts",
+          "line": 36,
+          "end": 52,
+          "symbol": {
+            "name": "startTaskManagerSession",
+            "line": 36,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "源码存在两个不同的会话入口，未找到同时核实二者及失败返回的断言。"
+    },
+    {
+      "id": "E-11-06",
+      "from": "普通首扫",
+      "to": "完成监听",
+      "label": "登记来源协调",
+      "desc": "启用填充时按会话订阅完成事件。匹配后解除订阅并尝试核对来源，部分失败时也会执行。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 309,
+          "end": 325,
+          "symbol": {
+            "name": "runColdStartProjectIndexWorkflow",
+            "line": 122,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/consumers/SourceRefSyncConsumer.ts",
+          "line": 97,
+          "end": 112,
+          "symbol": {
+            "name": "listener",
+            "line": 97,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/consumers/SourceRefSyncConsumer.ts",
+          "line": 138,
+          "end": 164,
+          "symbol": {
+            "name": "listener",
+            "line": 97,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/SourceRefSyncConsumer.test.ts",
+        "line": 116,
+        "end": 116,
+        "owner": "test completed_with_errors still triggers reconcile (partial entr",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "直接覆盖",
+      "reason": "模拟部分失败的完成事件，确认协调器收到强制核对参数。"
+    },
+    {
+      "id": "E-11-07",
+      "from": "普通首扫",
+      "to": "完成监听",
+      "label": "登记向量维护",
+      "desc": "同一分支另行登记向量维护。维护报告失败时保留旧代次信息。跳过填充时改为直接维护。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 326,
+          "end": 334,
+          "symbol": {
+            "name": "runColdStartProjectIndexWorkflow",
+            "line": 122,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 355,
+          "end": 364,
+          "symbol": {
+            "name": "runColdStartProjectIndexWorkflow",
+            "line": 122,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/consumers/RecipeVectorGenerationConsumer.ts",
+          "line": 28,
+          "end": 50,
+          "symbol": {
+            "name": "maintainRecipeVectorGeneration",
+            "line": 22,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/RecipeVectorGenerationConsumer.test.ts",
+        "line": 63,
+        "end": 66,
+        "owner": "test logs failed generation maintenance without changing workflow",
+        "matcher": "toHaveBeenCalledWith"
+      },
+      "coverage": "间接覆盖",
+      "reason": "断言失败告警仍含原代次，不足以证明所有首扫请求都成功登记了监听。"
+    },
+    {
+      "id": "E-11-05",
+      "from": "普通首扫",
+      "to": "生成任务",
+      "label": "派发或跳过",
+      "desc": "只有允许填充才异步安排维度执行；异步执行返回的拒绝会记录在日志里。工作流返回时不能据此断定已产生候选。",
+      "refs": [
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 336,
+          "end": 364,
+          "symbol": {
+            "name": "runColdStartProjectIndexWorkflow",
+            "line": 122,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+          "line": 388,
+          "end": 398,
+          "symbol": {
+            "name": "runColdStartProjectIndexWorkflow",
+            "line": 122,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/TaskManagerDispatch.ts",
+          "line": 55,
+          "end": 72,
+          "symbol": {
+            "name": "dispatchPipelineFill",
+            "line": 55,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/GenerateWorkflow.test.ts",
+        "line": 117,
+        "end": 117,
+        "owner": "test keeps workflow session release registration before async dis",
+        "matcher": "toContain"
+      },
+      "coverage": "间接覆盖",
+      "reason": "测试仅检查源码中存在填充开关，未运行两组命令行参数。"
+    }
+  ],
+  "cases": [
+    {
+      "key": "reset",
+      "question": "看到扫描结果后，能推断旧数据还在吗？",
+      "options": [
+        {
+          "name": "清表失败",
+          "facts": "已经尝试移动知识目录，任务事件表无法清空",
+          "answer": "生成会被阻断，应先核实文件位置和已清理的表。",
+          "evidence": "E-11-02",
+          "trace": [
+            "E-11-01",
+            "E-11-02"
+          ],
+          "focus": 1,
+          "label": "清表失败，停止"
+        },
+        {
+          "name": "分析为空",
+          "facts": "已完成普通重置，本轮没有目标文件",
+          "answer": "返回空报告，不能据此判断旧库未动。",
+          "evidence": "E-11-03",
+          "trace": [
+            "E-11-01",
+            "E-11-02",
+            "E-11-03"
+          ],
+          "focus": 1,
+          "label": "文件为空，返回"
+        },
+        {
+          "name": "跳过填充",
+          "facts": "命令没有传 --wait",
+          "answer": "异步维度任务不会派发，但不能反推前面的清理未执行。",
+          "evidence": "E-11-05",
+          "trace": [
+            "E-11-01",
+            "E-11-02",
+            "E-11-03",
+            "E-11-04",
+            "E-11-08",
+            "E-11-05"
+          ],
+          "focus": 0,
+          "label": "不派发维度",
+          "halt": "跳过维度填充"
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    "lib/recipe-pipeline/generate/GenerateWorkflow.ts"
+  ],
+  "selected": [
+    "lib/recipe-pipeline/generate/ColdStartWorkflow.ts",
+    "lib/service/cleanup/CleanupService.ts",
+    "lib/recipe-pipeline/generate/GenerateWorkflow.ts",
+    "lib/project-facts/CertifiedProjectFactsRuntime.ts",
+    "lib/project-scope/ProjectScopeAnalysis.ts",
+    "lib/recipe-pipeline/generate/execution/consumers/SourceRefSyncConsumer.ts",
+    "lib/recipe-pipeline/generate/execution/consumers/RecipeVectorGenerationConsumer.ts",
+    "lib/recipe-pipeline/generate/execution/AiDimensionDispatcher.ts",
+    "lib/recipe-pipeline/generate/execution/TaskManagerDispatch.ts"
+  ]
+}

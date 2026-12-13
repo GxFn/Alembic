@@ -1,0 +1,402 @@
+{
+  "id": "20",
+  "viewType": "数据流",
+  "subject": "本地安装和发布暂存分别验证了什么？",
+  "nodes": [
+    {
+      "name": "开发工作区",
+      "evidence": "E-20-01",
+      "ref": {
+        "path": "package.json",
+        "line": 57,
+        "end": 62,
+        "symbol": {
+          "name": "build",
+          "line": 57,
+          "kind": "JSON key"
+        }
+      }
+    },
+    {
+      "name": "共享包产物",
+      "evidence": "E-20-01",
+      "ref": {
+        "path": "scripts/dev-link.mjs",
+        "line": 26,
+        "end": 34,
+        "symbol": {
+          "name": "runStep",
+          "line": 26,
+          "kind": "引用"
+        }
+      }
+    },
+    {
+      "name": "网页资源",
+      "evidence": "E-20-02",
+      "ref": {
+        "path": "scripts/dashboard-artifact-metadata.mjs",
+        "line": 29,
+        "end": 48,
+        "symbol": {
+          "name": "createDashboardArtifactMetadata",
+          "line": 29,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "发布暂存区",
+      "evidence": "E-20-03",
+      "ref": {
+        "path": "scripts/prepare-publish-staging.mjs",
+        "line": 171,
+        "end": 202,
+        "symbol": {
+          "name": "bundlePrivateDependencies",
+          "line": 171,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "本机安装",
+      "evidence": "E-20-05",
+      "ref": {
+        "path": "scripts/dev-link.mjs",
+        "line": 227,
+        "end": 250,
+        "symbol": {
+          "name": "alembicPath",
+          "line": 227,
+          "kind": "VariableDeclaration"
+        }
+      }
+    },
+    {
+      "name": "制品校验",
+      "evidence": "E-20-06",
+      "ref": {
+        "path": "scripts/dashboard-artifact-metadata.mjs",
+        "line": 81,
+        "end": 101,
+        "symbol": {
+          "name": "verifyDashboardArtifactFreshness",
+          "line": 64,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "编译入口",
+      "evidence": "E-20-07",
+      "ref": {
+        "path": "scripts/postbuild.mjs",
+        "line": 15,
+        "end": 31,
+        "symbol": {
+          "name": "shebang",
+          "line": 16,
+          "kind": "引用"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-20-01",
+      "from": "开发工作区",
+      "to": "共享包产物",
+      "label": "分别编译",
+      "desc": "常规 build 先编译 Core，再编译主仓。dev:link 还会显式构建 Agent 并检查编译后的命令文件。",
+      "refs": [
+        {
+          "path": "package.json",
+          "line": 57,
+          "end": 62,
+          "symbol": {
+            "name": "build",
+            "line": 57,
+            "kind": "JSON key"
+          }
+        },
+        {
+          "path": "scripts/workspace-source.mjs",
+          "line": 6,
+          "end": 23,
+          "symbol": {
+            "name": "resolveWorkspaceSource",
+            "line": 6,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "scripts/core-source-command.mjs",
+          "line": 15,
+          "end": 29,
+          "symbol": {
+            "name": "core",
+            "line": 15,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "scripts/dev-link.mjs",
+          "line": 26,
+          "end": 34,
+          "symbol": {
+            "name": "runStep",
+            "line": 26,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "本边按构建脚本审阅，未运行产品构建。"
+    },
+    {
+      "id": "E-20-02",
+      "from": "开发工作区",
+      "to": "网页资源",
+      "label": "构建与复制",
+      "desc": "主仓调用前端构建，确认入口文件，复制构建结果，再写入来源元数据。",
+      "refs": [
+        {
+          "path": "scripts/build-dashboard.mjs",
+          "line": 35,
+          "end": 65,
+          "symbol": {
+            "name": "dashboardSource",
+            "line": 35,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "scripts/dashboard-artifact-metadata.mjs",
+          "line": 29,
+          "end": 48,
+          "symbol": {
+            "name": "createDashboardArtifactMetadata",
+            "line": 29,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "类型快照相等不能验证 HTML 和静态资源来自哪一次构建。"
+    },
+    {
+      "id": "E-20-03",
+      "from": "共享包产物",
+      "to": "发布暂存区",
+      "label": "打包两份私有依赖",
+      "desc": "暂存脚本读取两个相邻包的清单，要求各自存在 dist，再用 npm pack 打包私有依赖。",
+      "refs": [
+        {
+          "path": "scripts/prepare-publish-staging.mjs",
+          "line": 21,
+          "end": 34,
+          "symbol": {
+            "name": "rootPackage",
+            "line": 21,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "scripts/prepare-publish-staging.mjs",
+          "line": 129,
+          "end": 135,
+          "symbol": {
+            "name": "createStagingPackageJson",
+            "line": 104,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "scripts/prepare-publish-staging.mjs",
+          "line": 171,
+          "end": 202,
+          "symbol": {
+            "name": "bundlePrivateDependencies",
+            "line": 171,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "脚本声明和真实发布安装需区分，本次未生成产品包。"
+    },
+    {
+      "id": "E-20-04",
+      "from": "网页资源",
+      "to": "发布暂存区",
+      "label": "按清单复制",
+      "desc": "网页输出列在 files 中。复制函数遇到清单中的缺项只给出警告并继续，因此还要单独验证网页入口和来源。",
+      "refs": [
+        {
+          "path": "package.json",
+          "line": 157,
+          "end": 165,
+          "symbol": {
+            "name": "files",
+            "line": 157,
+            "kind": "JSON key"
+          }
+        },
+        {
+          "path": "scripts/prepare-publish-staging.mjs",
+          "line": 35,
+          "end": 49,
+          "symbol": {
+            "name": "verifyRootDevManifest",
+            "line": 35,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "scripts/prepare-publish-staging.mjs",
+          "line": 138,
+          "end": 155,
+          "symbol": {
+            "name": "copyPackagePayload",
+            "line": 138,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "未对真实发布目录执行打包验收。"
+    },
+    {
+      "id": "E-20-05",
+      "from": "共享包产物",
+      "to": "本机安装",
+      "label": "验证开发链接",
+      "desc": "默认开发流程安装当前仓库，核对全局包实际路径并读取版本。存在跳过安装和只验证分支。",
+      "refs": [
+        {
+          "path": "scripts/dev-link.mjs",
+          "line": 34,
+          "end": 48,
+          "symbol": {
+            "name": "verifyBuiltBins",
+            "line": 34,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "scripts/dev-link.mjs",
+          "line": 227,
+          "end": 250,
+          "symbol": {
+            "name": "alembicPath",
+            "line": 227,
+            "kind": "VariableDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "未重装或改变用户环境，检查依据来自实际脚本。"
+    },
+    {
+      "id": "E-20-06",
+      "from": "发布暂存区",
+      "to": "制品校验",
+      "label": "对照版本和来源",
+      "desc": "暂存包要与根包同版，私有依赖不能保留 file:。网页元数据另外比较源仓版本、提交与源码指纹。",
+      "refs": [
+        {
+          "path": "scripts/verify-release-package-boundary.mjs",
+          "line": 50,
+          "end": 76,
+          "symbol": {
+            "name": "stagingPackage",
+            "line": 50,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "scripts/verify-release-package-boundary.mjs",
+          "line": 106,
+          "end": 137,
+          "symbol": {
+            "name": "sourceName",
+            "line": 106,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "scripts/dashboard-artifact-metadata.mjs",
+          "line": 81,
+          "end": 101,
+          "symbol": {
+            "name": "verifyDashboardArtifactFreshness",
+            "line": 64,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "脚本内确有判定条件，本次未创建产品暂存包。"
+    },
+    {
+      "id": "E-20-07",
+      "from": "开发工作区",
+      "to": "编译入口",
+      "label": "准备命令文件",
+      "desc": "包的 bin 映射只向用户提供 alembic。构建后另对 CLI、独立 API 和 daemon 脚本补解释器行并设置可执行权限。",
+      "refs": [
+        {
+          "path": "package.json",
+          "line": 107,
+          "end": 109,
+          "symbol": {
+            "name": "bin",
+            "line": 107,
+            "kind": "JSON key"
+          }
+        },
+        {
+          "path": "scripts/postbuild.mjs",
+          "line": 15,
+          "end": 31,
+          "symbol": {
+            "name": "shebang",
+            "line": 16,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/CliAo4.test.ts",
+        "line": 12,
+        "end": 14,
+        "owner": "test package manifest exposes the compiled Alembic CLI entrypoint",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "间接覆盖",
+      "reason": "断言只检查 package.json 的命令映射，不会验证文件权限或实际安装。"
+    }
+  ],
+  "cases": [],
+  "contracts": [
+    "package.json",
+    "tsconfig.json"
+  ],
+  "selected": [
+    "scripts/dev-link.mjs",
+    "scripts/core-source-command.mjs",
+    "scripts/workspace-source.mjs",
+    "scripts/build-dashboard.mjs",
+    "scripts/dashboard-artifact-metadata.mjs",
+    "scripts/prepare-publish-staging.mjs",
+    "scripts/verify-release-package-boundary.mjs"
+  ],
+  "reading": "左侧追开发工作区，右侧核对实际进入交付目录的文件。进入暂存区并不代表发布已经发生。"
+}

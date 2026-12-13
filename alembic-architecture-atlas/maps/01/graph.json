@@ -1,0 +1,362 @@
+{
+  "id": "01",
+  "viewType": "总体架构",
+  "subject": "哪些能力随本地宿主运行，哪些只在交付时相遇？",
+  "nodes": [
+    {
+      "name": "Alembic 宿主",
+      "evidence": "E-01-01",
+      "ref": {
+        "path": "lib/injection/ServiceContainer.ts",
+        "line": 126,
+        "end": 138,
+        "symbol": {
+          "name": "initialize",
+          "line": 72,
+          "kind": "MethodDeclaration"
+        }
+      }
+    },
+    {
+      "name": "AlembicCore",
+      "evidence": "E-01-01",
+      "ref": {
+        "path": "lib/injection/modules/KnowledgeModule.ts",
+        "line": 35,
+        "end": 59,
+        "symbol": {
+          "name": "register",
+          "line": 27,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "AlembicAgent",
+      "evidence": "E-01-02",
+      "ref": {
+        "path": "lib/injection/modules/AgentModule.ts",
+        "line": 126,
+        "end": 145,
+        "symbol": {
+          "name": "register",
+          "line": 30,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "Dashboard 产物",
+      "evidence": "E-01-03",
+      "ref": {
+        "path": "bin/daemon-server.ts",
+        "line": 380,
+        "end": 391,
+        "symbol": {
+          "name": "mountDashboardIfAvailable",
+          "line": 380,
+          "kind": "FunctionDeclaration"
+        }
+      }
+    },
+    {
+      "name": "共享资产检查",
+      "evidence": "E-01-04",
+      "ref": {
+        "path": "scripts/check-shared-asset-drift.mjs",
+        "line": 421,
+        "end": 435,
+        "symbol": {
+          "name": "fs",
+          "line": 425,
+          "kind": "引用"
+        }
+      }
+    },
+    {
+      "name": "AlembicPlugin",
+      "evidence": "E-01-04",
+      "ref": {
+        "path": "config/shared-asset-manifest.json",
+        "line": 4,
+        "end": 10,
+        "symbol": {
+          "name": "sibling",
+          "line": 4,
+          "kind": "JSON key"
+        }
+      }
+    },
+    {
+      "name": "终端命令",
+      "evidence": "E-01-05",
+      "ref": {
+        "path": "package.json",
+        "line": 107,
+        "end": 109,
+        "symbol": {
+          "name": "bin",
+          "line": 107,
+          "kind": "JSON key"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "E-01-01",
+      "from": "Alembic 宿主",
+      "to": "AlembicCore",
+      "label": "接入知识服务",
+      "desc": "KnowledgeModule 从容器取仓库、文件写入器、事件总线和来源解析能力，作为 KnowledgeService 的依赖。服务由 Core 公开包提供。",
+      "refs": [
+        {
+          "path": "lib/injection/ServiceContainer.ts",
+          "line": 126,
+          "end": 138,
+          "symbol": {
+            "name": "initialize",
+            "line": 72,
+            "kind": "MethodDeclaration"
+          }
+        },
+        {
+          "path": "lib/injection/modules/KnowledgeModule.ts",
+          "line": 35,
+          "end": 59,
+          "symbol": {
+            "name": "register",
+            "line": 27,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/KnowledgeModuleFileFirst.test.ts",
+        "line": 68,
+        "end": 70,
+        "owner": "it registered evolution factories preserve promotion and patch ",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "真实注册的服务能更新正文并经同步回读，未逐项验证每个构造参数。"
+    },
+    {
+      "id": "E-01-02",
+      "from": "Alembic 宿主",
+      "to": "AlembicAgent",
+      "label": "提供执行环境",
+      "desc": "AgentService 来自独立包。主仓装配工具上下文、路由和会话运行依赖，再把实际会话输入交给运行接口。",
+      "refs": [
+        {
+          "path": "lib/injection/modules/AgentModule.ts",
+          "line": 8,
+          "end": 20,
+          "symbol": {
+            "name": "UnifiedToolCatalog",
+            "line": 8,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "lib/injection/modules/AgentModule.ts",
+          "line": 53,
+          "end": 70,
+          "symbol": {
+            "name": "register",
+            "line": 30,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/recipe-pipeline/generate/execution/AiDimensionSessionRunner.ts",
+          "line": 338,
+          "end": 358,
+          "symbol": {
+            "name": "startedAtMs",
+            "line": 338,
+            "kind": "VariableDeclaration"
+          }
+        },
+        {
+          "path": "lib/injection/modules/AgentModule.ts",
+          "line": 126,
+          "end": 145,
+          "symbol": {
+            "name": "register",
+            "line": 30,
+            "kind": "FunctionDeclaration"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/integration/ServiceContainer.test.ts",
+        "line": 144,
+        "end": 144,
+        "owner": "test should resolve toolRegistry",
+        "matcher": "toBe"
+      },
+      "coverage": "间接覆盖",
+      "reason": "容器测试只证明工具目录具备查询接口，不能证明模型执行已成功。"
+    },
+    {
+      "id": "E-01-03",
+      "from": "Alembic 宿主",
+      "to": "Dashboard 产物",
+      "label": "托管网页",
+      "desc": "独立前端构建成功后主仓拷贝 dist 并记录来源。运行时找不到 index.html 时跳过挂载，API 路径仍可启动。",
+      "refs": [
+        {
+          "path": "scripts/build-dashboard.mjs",
+          "line": 50,
+          "end": 65,
+          "symbol": {
+            "name": "existsSync",
+            "line": 51,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "bin/daemon-server.ts",
+          "line": 380,
+          "end": 391,
+          "symbol": {
+            "name": "mountDashboardIfAvailable",
+            "line": 380,
+            "kind": "FunctionDeclaration"
+          }
+        },
+        {
+          "path": "lib/http/HttpServer.ts",
+          "line": 615,
+          "end": 625,
+          "symbol": {
+            "name": "mountDashboard",
+            "line": 577,
+            "kind": "MethodDeclaration"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "此处未核实前端组件或浏览器加载产物的测试。"
+    },
+    {
+      "id": "E-01-04",
+      "from": "共享资产检查",
+      "to": "AlembicPlugin",
+      "label": "对照共享内容",
+      "desc": "清单指定插件仓库及资产比较范围。脚本找不到检出目录时跳过。这里只证明开发期的文件关系。",
+      "refs": [
+        {
+          "path": "scripts/check-shared-asset-drift.mjs",
+          "line": 421,
+          "end": 435,
+          "symbol": {
+            "name": "fs",
+            "line": 425,
+            "kind": "引用"
+          }
+        },
+        {
+          "path": "config/shared-asset-manifest.json",
+          "line": 4,
+          "end": 10,
+          "symbol": {
+            "name": "sibling",
+            "line": 4,
+            "kind": "JSON key"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "旧 HTTP 桥接路由的缺席断言与共享资产检查无关，本边只依据清单和脚本。"
+    },
+    {
+      "id": "E-01-05",
+      "from": "终端命令",
+      "to": "Alembic 宿主",
+      "label": "分派命令",
+      "desc": "npm 命令 alembic 绑定编译后的 cli.js。常规 start 请求项目控制器打开 Dashboard；开发模式另行启动。",
+      "refs": [
+        {
+          "path": "package.json",
+          "line": 107,
+          "end": 109,
+          "symbol": {
+            "name": "bin",
+            "line": 107,
+            "kind": "JSON key"
+          }
+        },
+        {
+          "path": "bin/cli.ts",
+          "line": 93,
+          "end": 117,
+          "symbol": {
+            "name": "action",
+            "line": 93,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": {
+        "path": "test/unit/CliAo4.test.ts",
+        "line": 12,
+        "end": 14,
+        "owner": "test package manifest exposes the compiled Alembic CLI entrypoint",
+        "matcher": "toMatchObject"
+      },
+      "coverage": "直接覆盖",
+      "reason": "直接比对包中的命令名与编译入口。这是入口合同检查，不涉及实际启动。"
+    },
+    {
+      "id": "E-01-06",
+      "from": "Alembic 宿主",
+      "to": "共享资产检查",
+      "label": "提供共享资产",
+      "desc": "主仓维护的检查命令比较清单中约定的资产，按宿主允许保留差异。",
+      "refs": [
+        {
+          "path": "package.json",
+          "line": 97,
+          "end": 97,
+          "symbol": {
+            "name": "check:shared-asset-drift",
+            "line": 97,
+            "kind": "JSON key"
+          }
+        },
+        {
+          "path": "scripts/check-shared-asset-drift.mjs",
+          "line": 426,
+          "end": 447,
+          "symbol": {
+            "name": "fs",
+            "line": 426,
+            "kind": "引用"
+          }
+        }
+      ],
+      "test": null,
+      "coverage": "未覆盖",
+      "reason": "检查命令和脚本仅作静态核对，未触发外仓校验。"
+    }
+  ],
+  "cases": [],
+  "contracts": [
+    "package.json",
+    "config/shared-asset-manifest.json"
+  ],
+  "selected": [
+    "bin/daemon-server.ts",
+    "lib/http/HttpServer.ts",
+    "lib/injection/ServiceContainer.ts",
+    "lib/injection/modules/AgentModule.ts",
+    "lib/injection/modules/KnowledgeModule.ts",
+    "@alembic/core/knowledge",
+    "@alembic/agent/service"
+  ],
+  "reading": "箭头分别表示宿主装配、构建时接收和开发期校验。插件分支只核对文件，没有表示发往后台服务的请求。"
+}
