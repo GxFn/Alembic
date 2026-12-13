@@ -2181,3 +2181,695 @@ dialog h3 {
     padding: 10px 15px;
   }
 }
+
+/* 业务推演沿用阅读器主题。两条轨道共享时刻列，窄屏只平移时间轴。 */
+.flow-back,
+.topic-flows,
+.flow-cross,
+.flow-strip,
+.flow-choose,
+.flow-intro,
+.flow-intro > div,
+.flow-controls,
+.flow-scenes,
+.versus,
+.time-head,
+.proof-head,
+.proof-nav,
+.flow-next {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.flow-back,
+.question-links .home-flow,
+.topic-flows a,
+.flow-cross a,
+.flow-note b,
+.flow-next a {
+  color: var(--accent);
+  font-size: 14px;
+}
+.flow-back {
+  flex-wrap: nowrap;
+  gap: 5px;
+  border-radius: 6px;
+  background: var(--tint);
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+.topic-flows {
+  margin-top: 14px;
+  font-size: 14px;
+  gap: 6px 16px;
+}
+.topic-flows b {
+  color: var(--green);
+}
+.flow-cross {
+  margin: 8px 0 14px;
+  gap: 5px 14px;
+}
+.flow-cross a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.flow-cross small {
+  font: 13px / 1.6 var(--mono);
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+.flows {
+  max-width: 1344px;
+  width: 92%;
+  margin: auto;
+  padding: 20px 0 60px;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.flows h1 {
+  font-size: clamp(24px, 2.1vw, 31px);
+  line-height: 1.4;
+}
+.flows h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.flows h3 {
+  font-size: 17px;
+  margin: 2px 0;
+}
+.flows p {
+  margin: 5px 0 0;
+}
+.flow-strip {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 5px;
+  gap: 3px;
+}
+.flow-strip a,
+.flow-choose a,
+.flow-scenes a,
+.versus a,
+.time-head a,
+.proof-nav a {
+  padding: 7px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  gap: 7px;
+  font-size: 14px;
+}
+.flow-strip a {
+  padding-inline: 3px;
+}
+.flow-strip em {
+  font-size: 12px;
+  color: var(--muted);
+}
+.flow-strip a:not([aria-current="true"]) {
+  border-radius: 4px;
+}
+.flow-strip a + a {
+  position: relative;
+}
+.flow-strip a + a:before {
+  position: absolute;
+  left: -2px;
+  height: 16px;
+  width: 1px;
+  background: var(--edge);
+  content: "";
+}
+.flows a,
+.flows button {
+  transition: none;
+}
+.flows a[aria-current="true"],
+.flows a[aria-current="true"] em {
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 650;
+}
+.flows a:hover,
+.flow-back:hover {
+  color: var(--accent);
+  background-color: var(--raised);
+}
+.flow-choose {
+  display: none;
+}
+.flow-intro,
+.flow-controls,
+.proof-head,
+.flow-next {
+  justify-content: space-between;
+}
+.flow-intro {
+  margin: 18px 0 0;
+}
+.flow-kicker {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--green);
+}
+.flow-kicker span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.flow-intro button,
+.time-head button {
+  color: var(--muted);
+  padding: 6px;
+  gap: 5px;
+}
+.premise {
+  color: var(--muted);
+  font-size: 14px;
+}
+.flow-controls {
+  margin: 17px 0 12px;
+}
+.flow-scenes {
+  gap: 6px;
+}
+.flow-scenes a,
+.versus a,
+.time-head a,
+.proof-nav a,
+.flow-choose a {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+}
+.flow-scenes a[aria-current="true"],
+.proof-nav a[aria-current="true"] {
+  border-color: var(--accent);
+}
+.versus {
+  gap: 7px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.versus select {
+  margin-left: 6px;
+  color: var(--ink);
+  max-width: 220px;
+}
+.versus a {
+  color: var(--accent);
+}
+.flow-summary {
+  display: grid;
+  grid-template-columns: 0.9fr 1.18fr 1.18fr;
+  gap: 0;
+  background: var(--panel);
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  overflow: hidden;
+}
+.flow-summary > div {
+  padding: 14px 20px;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  gap: 3px;
+}
+.flow-summary > div + div {
+  border-left: 1px solid var(--edge);
+}
+.flow-summary > div:first-child {
+  background: color-mix(in srgb, var(--tint) 58%, var(--panel));
+}
+.flow-summary > div:nth-child(2) small {
+  color: var(--green);
+}
+.diverge {
+  color: var(--accent);
+  font-weight: 650;
+  font-size: 17px;
+  align-self: start;
+}
+.flow-time {
+  margin-top: 22px;
+}
+.time-head {
+  margin-bottom: 10px;
+}
+.time-head span {
+  margin-left: auto;
+  font: 13px var(--mono);
+  color: var(--muted);
+}
+.time-head a {
+  padding: 7px;
+}
+.time-head a[aria-disabled] {
+  opacity: 0.38;
+  cursor: default;
+}
+.time-head button {
+  color: var(--accent);
+}
+.time-body {
+  --slots: 40px 57px 60px 26px;
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  align-items: start;
+  gap: 5px;
+}
+.time-key,
+.moments a {
+  display: grid;
+  grid-template-rows: var(--slots);
+  align-items: stretch;
+}
+.time-key {
+  margin-top: 5px;
+  font-size: 14px;
+}
+.time-key > * {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.time-key strong {
+  font-size: 13px;
+  color: var(--muted);
+}
+.time-key span:last-child {
+  color: var(--green);
+}
+.time-overflow {
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 4px;
+}
+.moments {
+  display: grid;
+  position: relative;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 7px;
+  min-width: calc(var(--n) * 140px);
+  padding: 5px;
+}
+.moments a {
+  position: relative;
+  border-radius: 10px;
+  isolation: isolate;
+  font-size: 14px;
+}
+.moments b,
+.moments span,
+.moments small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.45;
+  text-align: center;
+  padding: 2px 7px;
+}
+.moments b {
+  gap: 6px;
+  font-size: 14px;
+}
+.moments em {
+  font-size: 12px;
+  color: var(--muted);
+}
+.moments span {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+.moments span + span {
+  border-color: color-mix(in srgb, var(--green) 27%, var(--edge));
+  background: color-mix(in srgb, var(--green) 6%, var(--panel));
+  margin-top: 5px;
+}
+.moments a:not(:last-child) span:after {
+  position: absolute;
+  content: "";
+  width: 7px;
+  right: -7px;
+  height: 2px;
+  background: var(--green);
+  opacity: 0.65;
+}
+.moments small {
+  font-size: 12px;
+  color: var(--accent);
+}
+.moments a[aria-current="step"] {
+  background: var(--tint);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.moments a[aria-current="step"] b,
+.moments a[aria-current="step"] em {
+  color: var(--accent);
+}
+.moments a[aria-current="step"] span {
+  color: var(--ink);
+  font-weight: 550;
+  border-color: transparent;
+  margin-inline: 3px;
+}
+.moment-info,
+.flow-audit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px;
+}
+.moment-info {
+  margin: 12px 0 24px;
+  padding: 16px 20px;
+  background: var(--panel);
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  font-size: 14px;
+}
+.moment-info small {
+  color: var(--accent);
+  font-family: var(--mono);
+}
+.changes {
+  align-self: center;
+}
+.changes > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 14px;
+  padding: 5px 0;
+}
+.changes > div + div {
+  border-top: 1px solid var(--edge);
+}
+.changes code {
+  font-size: 13px;
+}
+.changes b {
+  color: var(--green);
+  font-weight: 560;
+}
+.changes del {
+  color: var(--muted);
+}
+.flow-audit {
+  align-items: start;
+}
+.flow-evidence,
+.compare-block {
+  min-width: 0;
+}
+.proof-head strong {
+  font-size: 13px;
+  color: var(--green);
+}
+.proof-nav {
+  margin: 12px 0;
+}
+.proof-nav a {
+  font-size: 13px;
+}
+.proof-limit,
+.flow-note,
+.flow-code small {
+  font-size: 14px;
+  color: var(--muted);
+}
+.flow-evidence .flow-cross {
+  border-block: 1px solid var(--edge);
+  padding: 10px 0;
+}
+.flow-code {
+  margin: 10px 0;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.flow-code summary {
+  padding: 12px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.flow-code small {
+  display: block;
+  font: 12px / 1.6 var(--mono);
+  margin-top: 4px;
+}
+.flow-code .source-link {
+  display: inline-flex;
+  padding: 0 12px 10px;
+}
+.flow-code .code-view {
+  max-height: 300px;
+  font-size: 13px;
+}
+.compare-block > small {
+  display: block;
+  margin: 6px 0 10px;
+}
+.comparison {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  background: var(--panel);
+  font-size: 14px;
+}
+.field-row {
+  display: grid;
+  grid-template-columns: 1.06fr 1fr 1fr;
+}
+.field-row + div {
+  border-top: 1px solid var(--edge);
+}
+.field-row > * {
+  padding: 10px 12px;
+  min-width: 0;
+}
+.field-row b {
+  font: 13px / 1.5 var(--mono);
+  color: var(--muted);
+}
+.field-row small {
+  display: block;
+  font-size: 11px;
+}
+.field-heading {
+  background: var(--raised);
+}
+.field-row.diff span:first-of-type {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.field-row.diff small,
+.field-heading strong:first-of-type {
+  color: var(--accent);
+  font-weight: 600;
+}
+.flows .flow-note {
+  border-top: 1px solid var(--edge);
+  padding-top: 18px;
+  margin: 24px 0;
+}
+@media (max-width: 1110px) {
+  .flow-strip a {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .wrap:has(.flow-back) nav {
+    display: none;
+  }
+  .flow-strip em {
+    font-size: 11px;
+  }
+  .flow-scenes {
+    gap: 4px;
+  }
+  .flow-scenes a {
+    font-size: 13px;
+  }
+  .flow-summary > div {
+    padding: 12px;
+  }
+  .flows {
+    width: 94%;
+  }
+  .time-body {
+    grid-template-columns: 98px minmax(0, 1fr);
+  }
+}
+@media (max-width: 910px) {
+  .flow-strip {
+    display: none;
+  }
+  .flow-choose {
+    display: flex;
+    justify-content: center;
+    flex-wrap: nowrap;
+  }
+  .flow-choose select {
+    flex: 1;
+    color: var(--ink);
+    text-align: center;
+  }
+  .flow-audit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .moment-info {
+    gap: 12px;
+  }
+}
+@media (max-width: 720px) {
+  .flows {
+    padding: 12px 0 34px;
+    width: 92%;
+  }
+  .flow-intro {
+    margin: 10px 0 4px;
+    gap: 0;
+  }
+  .flow-intro > div {
+    gap: 4px;
+  }
+  .flow-intro button {
+    font-size: 13px;
+  }
+  .flow-kicker span {
+    display: none;
+  }
+  .flows h1 {
+    font-size: 22px;
+  }
+  .flow-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .flow-summary > div:first-child {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: row;
+    align-items: center;
+    gap: 2px 10px;
+  }
+  .flow-summary > div:first-child span {
+    flex-basis: 100%;
+  }
+  .flow-summary > div {
+    font-size: 13px;
+    padding: 9px 10px;
+  }
+  .flow-summary > div:nth-child(2) {
+    border: 0;
+  }
+  .flow-controls {
+    margin: 12px 0;
+    gap: 9px;
+  }
+  .flow-scenes a {
+    padding: 7px 9px;
+  }
+  .versus {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .versus select {
+    max-width: 190px;
+  }
+  .diverge {
+    font-size: 15px;
+  }
+  .time-key {
+    font-size: 12px;
+  }
+  .time-key svg {
+    display: none;
+  }
+  .time-body {
+    grid-template-columns: 63px minmax(0, 1fr);
+    gap: 2px;
+  }
+  .moments {
+    gap: 9px;
+    min-width: calc(var(--n) * (min(68vw, 290px) + 9px));
+  }
+  .moments a:not(:last-child) span:after {
+    width: 9px;
+    right: -9px;
+  }
+  .moments b,
+  .moments span {
+    font-size: 15px;
+  }
+  .time-head {
+    gap: 6px;
+  }
+  .time-head h2 {
+    font-size: 16px;
+  }
+  .time-head button {
+    font-size: 13px;
+    padding: 4px;
+  }
+  .time-head a {
+    padding: 8px;
+  }
+  .time-head span {
+    font-size: 12px;
+  }
+  .moment-info {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+  .field-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .field-row b {
+    grid-column: 1 / -1;
+    padding-bottom: 2px;
+    display: flex;
+    gap: 8px;
+  }
+  .field-row > * {
+    padding: 7px 10px;
+  }
+  .proof-nav {
+    gap: 5px;
+  }
+  .proof-nav a {
+    padding: 6px;
+  }
+  .flow-cross a {
+    font-size: 13px;
+  }
+  .flow-cross {
+    gap: 7px 12px;
+  }
+  .flow-back {
+    font-size: 13px;
+  }
+  .wrap:has(.flow-back) .brand {
+    display: none;
+  }
+  .topic-flows {
+    gap: 6px 10px;
+  }
+  .topic-flows a {
+    font-size: 13px;
+  }
+  .flow-code .source-line > span {
+    min-width: 38px;
+    margin-right: 8px;
+    padding-right: 6px;
+  }
+}

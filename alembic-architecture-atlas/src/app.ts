@@ -24,6 +24,7 @@ import {
 } from './model';
 import { caseEvidence, activeCase } from './model';
 import { renderSource, renderEntry, locationLink, entryLink } from './source';
+import { canonicalFlow, flowHits, flowReturn, renderFlows, topicFlows, wireFlowEvidence } from './flows';
 import { canvas } from './draw';
 const main = $('main'),
   dialog = $<HTMLDialogElement>('dialog');
@@ -87,7 +88,7 @@ function top() {
   const home = page === 'home';
   $('header').innerHTML =
     `<div class="wrap ${home ? 'constrained' : ''}">${btn('menu', 'Menu', '图谱导航')}<a href="#/home" class="brand"><svg viewBox="0 0 36 36" width="35" height="35"><path fill="#a99aff" d="M11 2h14v3h-2v7l9 15-14 7L4 27l9-15V5h-2Z"/><path fill="#17162e" d="M16 5h4v8l7 12-9 5-9-5 7-12Z"/><path fill="#52e1cb" d="m5 25 13 6 13-6 2 3-15 7-15-7Z"/><path fill="#bfb6ff" d="m12 23 6-3 6 3-6 3Z"/></svg>Alembic</a>
- <nav><a href="#/home" class="${home ? 'active' : ''}">图谱首页</a><a href="#/catalog" class="${['catalog', 'doc'].includes(page) ? 'active' : ''}">专题目录</a><a href="#/index" class="${['index', 'file'].includes(page) ? 'active' : ''}">文件索引</a></nav>
+ ${flowReturn()}<nav><a href="#/home" class="${home ? 'active' : ''}">图谱首页</a><a href="#/catalog" class="${['catalog', 'doc'].includes(page) ? 'active' : ''}">专题目录</a><a href="#/flows" class="${page === 'flows' ? 'active' : ''}">业务推演</a><a href="#/index" class="${['index', 'file'].includes(page) ? 'active' : ''}">文件索引</a></nav>
  <button data-act="search" class="search" aria-label="搜索图谱">${ico('Search')}<span>搜索图谱</span><kbd>⌘ K</kbd></button>${btn('book', 'Bookmark', '我的收藏') + btn('theme', document.documentElement.dataset.theme === 'light' ? 'Moon' : 'Sun', '切换主题')}</div>`;
 }
 function layers() {
@@ -142,7 +143,7 @@ function home() {
  <div class="stats"><a href="#/catalog"><b>${topics().length}</b> 专题</a><a href="#/catalog"><b>${data.docs.length}</b> 文档</a><a href="#/ledger"><b>${data.docs.length}</b> 图表</a></div>
  <div class="start"><a class="primary" href="${jump('overview')}">开始阅读 ${ico('ArrowRight')}</a><a class="secondary" href="${jump('01')}">${ico('Layers')}五仓架构</a><a class="teal" href="#/cases">${ico('GitBranch')}情境对照</a></div></div>
  <div class="figure">${layers()}</div></section>${trail(true)}
- <div class="question-links"><span>从问题开始</span><a href="#/doc/02">首扫完成，候选在哪？</a><a href="#/doc/14?case=batch&choice=1">已确认却没发布？</a><a href="#/doc/19?case=cancel&choice=2">取消后还能改回成功吗？</a></div>
+ <div class="question-links"><a class="home-flow" href="#/flows">${ico('Waypoints')} 业务推演</a><a href="#/doc/02">首扫完成，候选在哪？</a><a href="#/doc/14?case=batch&choice=1">已确认却没发布？</a><a href="#/doc/19?case=cancel&choice=2">取消后还能改回成功吗？</a></div>
  <section id="topics"><div class="filters"><h2>浏览专题</h2><div>${['全部', ...groups.slice(1, -1), '业务旅程'].map((s) => `<button data-filter="${s}">${s}</button>`).join('')}</div><div>${btn('grid', 'Grid2X2', '卡片视图') + btn('rows', 'List', '列表视图')}</div></div><div class="cards"></div></section>
  <footer><a href="#/ledger">图表与证据台账 ↗</a><a href="#/index">${Object.keys(data.files).length} 个代码文件</a><a href="#/entrypoints">命令与路由索引 ↗</a><span>核验基线　${data.baselineCommit.slice(0, 8)}</span></footer></div>`;
   cards();
@@ -328,7 +329,7 @@ function article(d: Doc) {
  <div class="crumb"><a href="#/home">首页</a>${ico('ChevronRight', 14)}<a href="#/catalog">${d.group}</a><span class="chip">${d.diagramId}</span>
  <div>${stars(d) + btn('copy', 'Link2', '复制链接') + btn('focus', 'PanelLeft', '专注阅读') + btn('toc', 'List', '页内目录')}</div></div>
  ${intro.includes(d.id) ? trail() : `<div class="tabs"><a href="${read(d.topic)}" class="${!file ? 'on' : ''}">${ico('BookOpen')}专题解读</a>${doc(d.topic + '-files') ? '<a class="' + (file ? 'on' : '') + '" href="' + read(d.topic + '-files') + '">' + ico('Network') + '文件依赖</a>' : ''}<a href="#/cases">${ico('GitBranch')}情境对照</a></div>`}
- <section class="prose">${body}</section><details class="metadata"><summary>本页审阅范围与刷新条件</summary>
+ ${topicFlows(d.topic)}<section class="prose">${body}</section><details class="metadata"><summary>本页审阅范围与刷新条件</summary>
  <p>${d.truthKind} · ${d.reviewDepth} · ${d.verifiedAt}</p><p>文件基线　${data.baselineCommit}</p><p>SHA-256　${d.sourceFingerprint}</p>
  <p>重新审阅　${d.refreshTriggers.join('、')}</p><p>合同与配置　${d.schemaPaths.join('、') || '见源码中的内联类型与参数'}</p>
  <p>正典　${d.file}</p></details>
@@ -433,9 +434,10 @@ function index() {
   render();
 }
 function modal(mode: string) {
-  const search = mode === 'search',
+  const targeted = mode === 'flow-search',
+    search = mode === 'search' || targeted,
     book = mode === 'book';
-  dialog.innerHTML = `<div class="actions"><h3>${search ? '搜索图谱' : book ? '我的收藏' : '图谱导航'}</h3>${btn('close', 'X', '关闭')}</div>
+  dialog.innerHTML = `<div class="actions"><h3>${targeted ? '搜索业务推演' : search ? '搜索图谱' : book ? '我的收藏' : '图谱导航'}</h3>${btn('close', 'X', '关闭')}</div>
  ${search ? '<input type="search" class="big" aria-label="搜索全文" placeholder="问题、代码符号、情境或证据编号">' : ''}<div id="hits"></div>`;
   const input = $<HTMLInputElement>('input', dialog);
   const hit = (url: string, k: string, t: string) => `<a href="${esc(url)}"><em>${k}</em>${esc(t)}</a>`;
@@ -485,15 +487,22 @@ function modal(mode: string) {
             ['index', '文件索引'],
             ['entrypoints', '命令与路由'],
             ['cases', '情境对照'],
+            ['flows', '业务推演'],
             ['ledger', '审阅台账'],
           ]
             .map(([k, n]) => hit('#/' + k, '导航', n))
             .join('');
+    const matches = !book && (targeted || q) ? flowHits(q, hit) : [];
+    if (targeted) {
+      $('#hits').innerHTML = matches.join('') || '<p>未找到推演，可搜索字段或证据编号。</p>';
+      return;
+    }
     $('#hits').innerHTML =
       base +
         [
           ...found.filter((s) => q.startsWith('e-')),
           ...more,
+          ...matches,
           ...decks.map((d) => hit(read(d.id), d.diagramId, d.question)),
           ...surface,
           ...paths,
@@ -517,8 +526,16 @@ let positions = new Map<string, number>();
 function navigate() {
   const [dest, id = ''] = location.hash.split('?')[0].slice(2).split('/');
   page = dest || 'home';
+  if (page === 'flows' && canonicalFlow() !== location.hash) {
+    history.replaceState(null, '', canonicalFlow());
+  }
   path = hash().get('path') || '';
-  const key = JSON.stringify([page, id, path, page === 'source' || page === 'entry' ? location.hash : '']),
+  const key = JSON.stringify([
+      page,
+      id,
+      path,
+      page === 'source' || page === 'entry' || page === 'flows' ? location.hash : hash().get('flow'),
+    ]),
     changed = key !== last,
     oldPosition = positionKey;
   positionKey = location.hash;
@@ -539,14 +556,20 @@ function navigate() {
     }
     last = key;
     top();
+    if (page === 'flows') {
+      renderFlows(main, positions.get(positionKey), oldPosition.startsWith('#/flows'));
+      return;
+    }
     if (page === 'doc' && selection) {
       article(selection);
     } else if (page === 'catalog' || page === 'ledger') {
       catalog(page === 'ledger');
     } else if (page === 'entry') {
       renderEntry(main, id);
+      wireFlowEvidence(main, id);
     } else if (page === 'source') {
       renderSource(main);
+      wireFlowEvidence(main, '');
     } else if (page === 'index') {
       index();
     } else if (page === 'entrypoints') {
@@ -662,6 +685,7 @@ document.addEventListener('click', (e) => {
       top();
       break;
     }
+    case 'flow-search':
     case 'search':
     case 'book':
     case 'menu':
@@ -721,7 +745,13 @@ document.addEventListener(
   true,
 );
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
+  if (e.key === 'Escape' && !e.isComposing) {
+    // Chrome 会先清空 search 输入框。弹窗打开时一次 Esc 就应返回刚才的推演或图。
+    if (dialog.open) {
+      e.preventDefault();
+      dialog.close();
+      return;
+    }
     document.body.classList.remove('toc-on');
   }
   if (
@@ -729,7 +759,7 @@ document.addEventListener('keydown', (e) => {
     (e.key === '/' && !(e.target as Element).matches('input,textarea'))
   ) {
     e.preventDefault();
-    modal('search');
+    modal(page === 'flows' ? 'flow-search' : 'search');
   }
 });
 history.scrollRestoration = 'manual';

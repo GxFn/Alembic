@@ -15,7 +15,7 @@
     "build": "node scripts/atlas.mjs build",
     "check:browser": "node scripts/browser.mjs",
     "check": "npm run typecheck && npm run check:style && npm run check:semantics && npm run check:structure && npm run check:current && npm run build && npm run check:browser && npm run check:diagrams",
-    "check:style": "biome lint src scripts && biome format src scripts static",
+    "check:style": "biome lint src scripts flows && biome format src scripts flows static",
     "refresh:ledger": "node scripts/atlas.mjs ledger",
     "check:semantics": "node --test scripts/semantics.test.mjs"
   },

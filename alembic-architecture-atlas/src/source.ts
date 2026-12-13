@@ -15,7 +15,7 @@ export function locationLink(
   if (scope) {
     q.set('symbol', scope);
   }
-  if (/^#\/(doc\/[\w-]+|file|entry\/A-[\w-]+|index)(\?|$)/.test(origin)) {
+  if (/^#\/(doc\/[\w-]+|file|entry\/A-[\w-]+|index|flows\/[\w/-]+)(\?|$)/.test(origin)) {
     q.set('from', origin);
   }
   return `<a class="path source-link" href="#/source?${esc(q)}">${esc(text || file + ' · ' + range(line, end))} ↗</a>`;
@@ -26,7 +26,7 @@ export function entryLink(e: Entry, handler = false) {
 }
 function originLink(): Origin | undefined {
   const from = hash().get('from') || '';
-  if (!/^#\/(?:doc\/[\w-]+|file|entry\/A-[\w-]+|index)(?:\?|$)/.test(from)) {
+  if (!/^#\/(?:doc\/[\w-]+|file|entry\/A-[\w-]+|index|flows\/[\w/-]+)(?:\?|$)/.test(from)) {
     return;
   }
   const [page, search] = from.split('?');
@@ -52,7 +52,7 @@ function highlighted(line: string) {
     )
     .join('');
 }
-function codeBlock(path: string, first: number, last: number, mark: number, markEnd: number) {
+export function codeBlock(path: string, first: number, last: number, mark: number, markEnd: number) {
   const rows = data.slices[path];
   const parts: string[] = [];
   if (
@@ -141,7 +141,7 @@ export function renderSource(main: HTMLElement) {
   const statement = path.startsWith('test/');
   const routes = data.entries.filter((e) => e.file === path && e.line <= end && e.end >= line);
   main.innerHTML = `<div class="library constrained source-page" data-source-start="${line}" data-source-end="${end}">
- <div class="crumb"><a href="${esc(back?.href || browse(path))}">${ico('ArrowLeft', 14)} ${back?.graph ? '返回证据' : '返回索引'}</a>
+ <div class="crumb"><a href="${esc(back?.href || browse(path))}">${ico('ArrowLeft', 14)} ${back?.graph ? '返回证据' : back?.href.startsWith('#/flows/') ? '返回推演' : '返回索引'}</a>
  <span class="chip">${statement ? '测试' : path.endsWith('.json') ? '配置' : '实现'}</span>
  <div>${btn('copy', 'Link2', '复制链接', true)}</div></div>
  <h1 tabindex="-1">${esc(symbol || path.split('/').at(-1))}</h1>

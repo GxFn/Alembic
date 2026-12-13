@@ -61,7 +61,7 @@ export function symbolAt(f, line, end = line) {
   return owner || first;
 }
 // symbolAt 核实作者所引的最小符号，scopeAt 补充其业务归属。例如 raw 变量位于 coldstart 回调。
-export function scopeAt(ref) {
+export function scopeAt(ref, fullName = false) {
   const sf = trees.get(ref.path);
   if (!sf) {
     return ref.symbol.name;
@@ -73,7 +73,7 @@ export function scopeAt(ref) {
       return;
     }
     if (ts.isIdentifier(n) && pos(n.getStart()) >= ref.line) {
-      const ctx = context(n);
+      const ctx = context(n, fullName);
       if (ctx !== '模块顶层') {
         owner = ctx;
       }

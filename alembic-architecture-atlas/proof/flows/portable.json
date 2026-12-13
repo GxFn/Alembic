@@ -1,0 +1,186 @@
+{
+  "signature": "53ef38e54ed260fffa67bf66ee7282ab08293e2f17e97bb59dfc65a5e40ce912",
+  "sha256": "633f97d23c2b8985bbb35d506dada3ff85e5f2eced6ce0dd547efb1293cee8e8",
+  "assets": {
+    "index.html": "4e3f8d717c14a7e8acd4ed0922c8cbc09487a249cc0961fbc73b7f572cf450f5",
+    "app.js": "dd5c26b1544372307c46111bc6d80be01e546a68e7290b68d46dad11f9ffb373",
+    "theme.css": "abe91bf821089c00c2f9b361693571b7901fbb36c8f67ea6278353619334ced5",
+    "elk.js": "48d338d5aeddd9503ccf1d12661c11b5d7d43c6afc5f66c7ddb2ea4170c0f6bf",
+    "atlas.json": "c183a5fc262d9c26a6a763e656a4076c5da4d396b14ae8d11a395d27164023ba"
+  },
+  "cases": [
+    {
+      "id": "bootstrap/wait",
+      "edge": "E-02-08",
+      "first": 1
+    },
+    {
+      "id": "bootstrap/http",
+      "edge": "E-19-06",
+      "first": 1
+    },
+    {
+      "id": "bootstrap/quick",
+      "edge": "E-11-05",
+      "first": 1
+    },
+    {
+      "id": "bootstrap/skip",
+      "edge": "E-02-08",
+      "first": 6
+    },
+    {
+      "id": "bootstrap/failed",
+      "edge": "E-19-07",
+      "first": 8
+    },
+    {
+      "id": "bootstrap/refused",
+      "edge": "E-10-03",
+      "first": 3
+    },
+    {
+      "id": "cancel/late",
+      "edge": "E-19-10",
+      "first": 2
+    },
+    {
+      "id": "cancel/normal",
+      "edge": "E-19-02",
+      "first": 2
+    },
+    {
+      "id": "cancel/leave",
+      "edge": "E-19-02",
+      "first": 2
+    },
+    {
+      "id": "rescan/body",
+      "edge": "E-12-05",
+      "first": 2
+    },
+    {
+      "id": "rescan/added",
+      "edge": "E-12-05",
+      "first": 2
+    },
+    {
+      "id": "rescan/deleted",
+      "edge": "E-12-05",
+      "first": 2
+    },
+    {
+      "id": "schedule/skip",
+      "edge": "E-J2-05",
+      "first": 3
+    },
+    {
+      "id": "schedule/wait",
+      "edge": "E-J2-05",
+      "first": 3
+    },
+    {
+      "id": "batch/zero",
+      "edge": "E-14-08",
+      "first": 3
+    },
+    {
+      "id": "batch/one",
+      "edge": "E-14-09",
+      "first": 3
+    },
+    {
+      "id": "batch/both",
+      "edge": "E-14-07",
+      "first": 3
+    },
+    {
+      "id": "strict/lost",
+      "edge": "E-22-03",
+      "first": 3
+    },
+    {
+      "id": "strict/ok",
+      "edge": "E-22-05",
+      "first": 3
+    },
+    {
+      "id": "search/hit",
+      "edge": "E-21-02",
+      "first": 2
+    },
+    {
+      "id": "search/absent",
+      "edge": "E-21-02",
+      "first": 2
+    },
+    {
+      "id": "search/empty",
+      "edge": "E-21-06",
+      "first": 2
+    },
+    {
+      "id": "semantic/sparse",
+      "edge": "E-16-04",
+      "first": 2
+    },
+    {
+      "id": "semantic/vector",
+      "edge": "E-16-04",
+      "first": 2
+    },
+    {
+      "id": "semantic/legacy",
+      "edge": "E-16-06",
+      "first": 2
+    }
+  ],
+  "routes": [
+    {
+      "route": "bootstrap/http/E-19-06?against=failed&at=9&proof=test",
+      "line": 14,
+      "result": {
+        "x": 19,
+        "y": 376,
+        "list": true,
+        "id": "E-19-06",
+        "visible": true
+      }
+    },
+    {
+      "route": "cancel/late/E-19-10?against=normal&at=4&proof=test",
+      "line": 62,
+      "result": {
+        "x": 19,
+        "y": 387,
+        "list": true,
+        "id": "E-19-10",
+        "visible": true
+      }
+    },
+    {
+      "route": "strict/lost/E-22-03?against=ok&at=3&proof=test",
+      "line": 87,
+      "result": {
+        "x": 19,
+        "y": 387,
+        "list": true,
+        "id": "E-22-03",
+        "visible": true
+      }
+    },
+    {
+      "route": "search/hit/E-21-02?against=absent&at=2&proof=test",
+      "line": 242,
+      "result": {
+        "x": 19,
+        "y": 388,
+        "list": true,
+        "id": "E-21-02",
+        "visible": true
+      }
+    }
+  ],
+  "errors": [],
+  "status": "pass"
+}

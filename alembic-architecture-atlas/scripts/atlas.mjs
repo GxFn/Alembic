@@ -21,6 +21,7 @@ import {
   version,
 } from './facts.mjs';
 import { entrypoints } from './entries.mjs';
+import { compileFlows } from './flows.mjs';
 const entries = entrypoints(edges);
 const cmd = process.argv[2],
   docs = [],
@@ -347,9 +348,14 @@ if (complete) {
   check(docs.filter((d) => d.id.endsWith('-files')).length === Object.keys(tags).length, '专题缺图');
   check(docs.flatMap((d) => d.graph.cases).length >= 10, '情境不足');
 }
+const { flows, ledger: flowLedger } = compileFlows(docs, entries);
 const tracked = [...Object.keys(files)];
 const signature = sha(
   JSON.stringify(docs) +
+    JSON.stringify(flows) +
+    load('scripts/flows.mjs') +
+    load('src/flows.ts') +
+    load('scripts/flow-browser.mjs') +
     sha(load('src/app.ts') + load('src/theme.css') + load('src/draw.ts') + load('static/index.html')) +
     sha(
       load('src/model.ts') +
@@ -366,6 +372,7 @@ const signature = sha(
     JSON.stringify(hashes),
 );
 const metaInfo = {
+  flows,
   entries,
   baselineCommit,
   version,
@@ -399,6 +406,7 @@ const ledger = () => {
     }
   };
   summary('plans/entrypoints.json', entries);
+  summary('plans/flows.json', flowLedger);
   const review = docs.flatMap((d) =>
     d.graph.cases.flatMap((c) =>
       c.options.map((o, i) => {
@@ -688,6 +696,15 @@ if (cmd === 'build') {
       include(f.path, x.line);
     }
   }
+  for (const g of flows) {
+    for (const scenario of g.scenes) {
+      for (const step of scenario.steps) {
+        for (const ref of Object.values(step.proof).flat()) {
+          include(ref.path, ref.line, ref.end);
+        }
+      }
+    }
+  }
   const data = { ...metaInfo, docs, files, edges: imports, slices };
   const raw = JSON.stringify(data);
   check(!/\/Users\/|sk-[A-Za-z0-9_-]{28,}/.test(raw), '发布物包含本机信息');
@@ -726,6 +743,46 @@ if (cmd === 'diagrams') {
   );
   for (const [f, s] of Object.entries(proof.screenshots)) {
     check(sha((await import('node:fs')).readFileSync(f)) === s, '截图变化 ' + f);
+  }
+  const flowProof = JSON.parse(load('proof/flows/report.json'));
+  check(
+    sha(load('proof/flows/report.json')) === proof.flows &&
+      flowProof.status === 'pass' &&
+      flowProof.signature === signature,
+    '推演回执过期',
+  );
+  check(flowProof.scenes.length === flowLedger.scenes && flowProof.roundTrips.length === 2, '推演覆盖不足');
+  for (const g of flows) {
+    for (const scene of g.scenes) {
+      const row = flowProof.scenes.find((s) => s.group === g.id && s.scene === scene.id);
+      check(
+        row?.peer === scene.peer &&
+          row?.edge === scene.steps.at(-1).edge &&
+          row?.value === scene.fields[row.key],
+        g.name + ' 结局失配',
+      );
+      assert.deepEqual(
+        row.samples,
+        scene.steps.map((m) => ({
+          edge: m.edge,
+          grade: m.grade,
+          anchors: Object.values(m.proof).flat().length,
+        })),
+      );
+    }
+  }
+  for (const w of [1440, 1280, 865, 390]) {
+    for (const theme of ['light', 'dark']) {
+      const image = flowProof.images.find((i) => i.width === w && i.theme === theme);
+      check(
+        image && sha((await import('node:fs')).readFileSync(image.path)) === image.hash,
+        '推演截图失配 ' + w + ' ' + theme,
+      );
+    }
+  }
+  for (const width of [390, 1440]) {
+    const sample = flowProof.roundTrips.find((t) => t.width === width);
+    check(sample?.late.visible && sample?.strict.visible && sample?.batch.visible, '推演原图未定位 ' + width);
   }
   const readback = JSON.parse(load('proof/reading/report.json'));
   check(

@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
+import { checkFlows } from './flow-browser.mjs';
 import { checkReading } from './reading.mjs';
 import { serve } from './serve.mjs';
 import { load, sha, json } from './scan.mjs';
@@ -268,6 +269,7 @@ try {
     assert.equal(proof.issues.length, 0, '请检查 .tmp/attempt.json 中的图形问题');
     if (!process.argv.includes('--interactions')) {
       await checkReading({ newPage, url, atlas, proof });
+      await checkFlows({ newPage, url, atlas, proof });
       assert.deepEqual(errors, []);
       proof.status = 'pass';
       json('proof/browser.json', proof);

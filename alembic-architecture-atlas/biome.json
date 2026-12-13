@@ -4,5 +4,5 @@
   "javascript":{"formatter":{"quoteStyle":"single"}},
   "linter":{"enabled":true,"rules":{"recommended":false,"style":{"useBlockStatements":"error"}}},
   "assist":{"enabled":false},
-  "files":{"includes":["src/**/*","scripts/**/*","static/**/*"]}
+  "files":{"includes":["src/**/*","scripts/**/*","static/**/*","flows/**/*"]}
 }

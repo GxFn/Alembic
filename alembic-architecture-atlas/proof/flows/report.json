@@ -1,0 +1,973 @@
+{
+  "signature": "53ef38e54ed260fffa67bf66ee7282ab08293e2f17e97bb59dfc65a5e40ce912",
+  "scenes": [
+    {
+      "group": "bootstrap",
+      "scene": "wait",
+      "peer": "http",
+      "first": 1,
+      "length": 7,
+      "edge": "E-02-08",
+      "key": "CLI 统计",
+      "value": "1 succeeded, 1 failed",
+      "samples": [
+        {
+          "edge": "E-02-05",
+          "grade": "间接覆盖",
+          "anchors": 3
+        },
+        {
+          "edge": "E-11-01",
+          "grade": "间接覆盖",
+          "anchors": 5
+        },
+        {
+          "edge": "E-11-08",
+          "grade": "仅源码推导",
+          "anchors": 4
+        },
+        {
+          "edge": "E-11-05",
+          "grade": "间接覆盖",
+          "anchors": 5
+        },
+        {
+          "edge": "E-02-07",
+          "grade": "仅源码推导",
+          "anchors": 3
+        },
+        {
+          "edge": "E-02-08",
+          "grade": "间接覆盖",
+          "anchors": 5
+        },
+        {
+          "edge": "E-02-08",
+          "grade": "间接覆盖",
+          "anchors": 4
+        }
+      ]
+    },
+    {
+      "group": "bootstrap",
+      "scene": "http",
+      "peer": "wait",
+      "first": 1,
+      "length": 9,
+      "edge": "E-19-06",
+      "key": "job.status",
+      "value": "completed",
+      "samples": [
+        {
+          "edge": "E-07-03",
+          "grade": "仅源码推导",
+          "anchors": 5
+        },
+        {
+          "edge": "E-07-05",
+          "grade": "间接覆盖",
+          "anchors": 3
+        },
+        {
+          "edge": "E-10-02",
+          "grade": "直接断言",
+          "anchors": 4
+        },
+        {
+          "edge": "E-11-01",
+          "grade": "间接覆盖",
+          "anchors": 5
+        },
+        {
+          "edge": "E-11-08",
+          "grade": "仅源码推导",
+          "anchors": 4
+        },
+        {
+          "edge": "E-11-05",
+          "grade": "间接覆盖",
+          "anchors": 5
+        },
+        {
+          "edge": "E-19-05",
+          "grade": "间接覆盖",
+          "anchors": 4
+        },
+        {
+          "edge": "E-19-06",
+          "grade": "间接覆盖",
+          "anchors": 5
+        },
+        {
+          "edge": "E-19-06",
+          "grade": "直接断言",
+          "anchors": 7
+        }
+      ]
+    },
+    {
+      "group": "bootstrap",
+      "scene": "quick",
+      "peer": "wait",
+      "first": 1,
+      "length": 4,
+      "edge": "E-11-05",
+      "key": "维度派发",
+      "value": "未执行",
+      "samples": [
+        {
+          "edge": "E-02-05",
+          "grade": "间接覆盖",
+          "anchors": 3
+        },
+        {
+          "edge": "E-11-01",
+          "grade": "间接覆盖",
+          "anchors": 5
+        },
+        {
+          "edge": "E-11-08",
+          "grade": "仅源码推导",
+          "anchors": 4
+        },
+        {
+          "edge": "E-11-05",
+          "grade": "间接覆盖",
+          "anchors": 6
+        }
+      ]
+    },
+    {
+      "group": "bootstrap",
+      "scene": "skip",
+      "peer": "wait",
+      "first": 6,
+      "length": 7,
+      "edge": "E-02-08",
+      "key": "task.result.reason",
+      "value": "ai-unavailable",
+      "samples": [
+        {
+          "edge": "E-02-05",
+          "grade": "间接覆盖",
+          "anchors": 3
+        },
+        {
+          "edge": "E-11-01",
+          "grade": "间接覆盖",
+          "anchors": 5
+        },
+        {
+          "edge": "E-11-08",
+          "grade": "仅源码推导",
+          "anchors": 4
+        },
+        {
+          "edge": "E-11-05",
+          "grade": "间接覆盖",
+          "anchors": 5
+        },
+        {
+          "edge": "E-02-07",
+          "grade": "仅源码推导",
+          "anchors": 3
+        },
+        {
+          "edge": "E-13-02",
+          "grade": "仅源码推导",
+          "anchors": 3
+        },
+        {
+          "edge": "E-02-08",
+          "grade": "仅源码推导",
+          "anchors": 5
+        }
+      ]
+    },
+    {
+      "group": "bootstrap",
+      "scene": "failed",
+      "peer": "http",
+      "first": 8,
+      "length": 9,
+      "edge": "E-19-07",
+      "key": "job.status",
+      "value": "failed",
+      "samples": [
+        {
+          "edge": "E-07-03",
+          "grade": "仅源码推导",
+          "anchors": 5
+        },
+        {
+          "edge": "E-07-05",
+          "grade": "间接覆盖",
+          "anchors": 3
+        },
+        {
+          "edge": "E-10-02",
+          "grade": "直接断言",
+          "anchors": 4
+        },
+        {
+          "edge": "E-11-01",
+          "grade": "间接覆盖",
+          "anchors": 5
+        },
+        {
+          "edge": "E-11-08",
+          "grade": "仅源码推导",
+          "anchors": 4
+        },
+        {
+          "edge": "E-11-05",
+          "grade": "间接覆盖",
+          "anchors": 5
+        },
+        {
+          "edge": "E-19-05",
+          "grade": "间接覆盖",
+          "anchors": 4
+        },
+        {
+          "edge": "E-19-07",
+          "grade": "间接覆盖",
+          "anchors": 5
+        },
+        {
+          "edge": "E-19-07",
+          "grade": "直接断言",
+          "anchors": 6
+        }
+      ]
+    },
+    {
+      "group": "bootstrap",
+      "scene": "refused",
+      "peer": "http",
+      "first": 3,
+      "length": 3,
+      "edge": "E-10-03",
+      "key": "重置",
+      "value": "未进入",
+      "samples": [
+        {
+          "edge": "E-07-03",
+          "grade": "仅源码推导",
+          "anchors": 5
+        },
+        {
+          "edge": "E-07-05",
+          "grade": "间接覆盖",
+          "anchors": 3
+        },
+        {
+          "edge": "E-10-03",
+          "grade": "直接断言",
+          "anchors": 6
+        }
+      ]
+    },
+    {
+      "group": "cancel",
+      "scene": "late",
+      "peer": "normal",
+      "first": 2,
+      "length": 6,
+      "edge": "E-19-10",
+      "key": "completed / failed / cancelled",
+      "value": "0 / 0 / 2",
+      "samples": [
+        {
+          "edge": "E-19-05",
+          "grade": "间接覆盖",
+          "anchors": 6
+        },
+        {
+          "edge": "E-19-03",
+          "grade": "间接覆盖",
+          "anchors": 4
+        },
+        {
+          "edge": "E-19-03",
+          "grade": "直接断言",
+          "anchors": 8
+        },
+        {
+          "edge": "E-19-10",
+          "grade": "直接断言",
+          "anchors": 6
+        },
+        {
+          "edge": "E-19-10",
+          "grade": "直接断言",
+          "anchors": 7
+        },
+        {
+          "edge": "E-19-10",
+          "grade": "直接断言",
+          "anchors": 6
+        }
+      ]
+    },
+    {
+      "group": "cancel",
+      "scene": "normal",
+      "peer": "late",
+      "first": 2,
+      "length": 5,
+      "edge": "E-19-02",
+      "key": "completed / failed / cancelled",
+      "value": "2 / 0 / 0",
+      "samples": [
+        {
+          "edge": "E-19-05",
+          "grade": "间接覆盖",
+          "anchors": 6
+        },
+        {
+          "edge": "E-19-01",
+          "grade": "仅源码推导",
+          "anchors": 3
+        },
+        {
+          "edge": "E-13-07",
+          "grade": "间接覆盖",
+          "anchors": 6
+        },
+        {
+          "edge": "E-19-02",
+          "grade": "直接断言",
+          "anchors": 5
+        },
+        {
+          "edge": "E-19-02",
+          "grade": "间接覆盖",
+          "anchors": 5
+        }
+      ]
+    },
+    {
+      "group": "cancel",
+      "scene": "leave",
+      "peer": "late",
+      "first": 2,
+      "length": 5,
+      "edge": "E-19-02",
+      "key": "取消请求",
+      "value": "未发送",
+      "samples": [
+        {
+          "edge": "E-19-05",
+          "grade": "间接覆盖",
+          "anchors": 6
+        },
+        {
+          "edge": "E-19-05",
+          "grade": "仅源码推导",
+          "anchors": 4
+        },
+        {
+          "edge": "E-13-07",
+          "grade": "间接覆盖",
+          "anchors": 6
+        },
+        {
+          "edge": "E-19-02",
+          "grade": "直接断言",
+          "anchors": 5
+        },
+        {
+          "edge": "E-19-02",
+          "grade": "间接覆盖",
+          "anchors": 5
+        }
+      ]
+    },
+    {
+      "group": "rescan",
+      "scene": "body",
+      "peer": "added",
+      "first": 2,
+      "length": 5,
+      "edge": "E-12-05",
+      "key": "changedFiles",
+      "value": "[]",
+      "samples": [
+        {
+          "edge": "E-12-01",
+          "grade": "间接覆盖",
+          "anchors": 5
+        },
+        {
+          "edge": "E-12-06",
+          "grade": "仅源码推导",
+          "anchors": 3
+        },
+        {
+          "edge": "E-12-08",
+          "grade": "仅源码推导",
+          "anchors": 4
+        },
+        {
+          "edge": "E-12-09",
+          "grade": "仅源码推导",
+          "anchors": 3
+        },
+        {
+          "edge": "E-12-05",
+          "grade": "仅源码推导",
+          "anchors": 5
+        }
+      ]
+    },
+    {
+      "group": "rescan",
+      "scene": "added",
+      "peer": "body",
+      "first": 2,
+      "length": 5,
+      "edge": "E-12-05",
+      "key": "added",
+      "value": "retry.ts",
+      "samples": [
+        {
+          "edge": "E-12-01",
+          "grade": "间接覆盖",
+          "anchors": 5
+        },
+        {
+          "edge": "E-12-06",
+          "grade": "仅源码推导",
+          "anchors": 3
+        },
+        {
+          "edge": "E-12-08",
+          "grade": "仅源码推导",
+          "anchors": 4
+        },
+        {
+          "edge": "E-12-09",
+          "grade": "仅源码推导",
+          "anchors": 3
+        },
+        {
+          "edge": "E-12-05",
+          "grade": "仅源码推导",
+          "anchors": 5
+        }
+      ]
+    },
+    {
+      "group": "rescan",
+      "scene": "deleted",
+      "peer": "added",
+      "first": 2,
+      "length": 5,
+      "edge": "E-12-05",
+      "key": "deleted",
+      "value": "store.ts",
+      "samples": [
+        {
+          "edge": "E-12-01",
+          "grade": "间接覆盖",
+          "anchors": 5
+        },
+        {
+          "edge": "E-12-06",
+          "grade": "仅源码推导",
+          "anchors": 3
+        },
+        {
+          "edge": "E-12-08",
+          "grade": "仅源码推导",
+          "anchors": 4
+        },
+        {
+          "edge": "E-12-09",
+          "grade": "仅源码推导",
+          "anchors": 3
+        },
+        {
+          "edge": "E-12-05",
+          "grade": "仅源码推导",
+          "anchors": 5
+        }
+      ]
+    },
+    {
+      "group": "schedule",
+      "scene": "skip",
+      "peer": "wait",
+      "first": 3,
+      "length": 4,
+      "edge": "E-J2-05",
+      "key": "传给派发器",
+      "value": "[] · 未调用",
+      "samples": [
+        {
+          "edge": "E-12-04",
+          "grade": "直接断言",
+          "anchors": 5
+        },
+        {
+          "edge": "E-12-04",
+          "grade": "直接断言",
+          "anchors": 6
+        },
+        {
+          "edge": "E-J2-03",
+          "grade": "仅源码推导",
+          "anchors": 5
+        },
+        {
+          "edge": "E-J2-05",
+          "grade": "仅源码推导",
+          "anchors": 4
+        }
+      ]
+    },
+    {
+      "group": "schedule",
+      "scene": "wait",
+      "peer": "skip",
+      "first": 3,
+      "length": 4,
+      "edge": "E-J2-05",
+      "key": "传给派发器",
+      "value": "api · ui",
+      "samples": [
+        {
+          "edge": "E-12-04",
+          "grade": "直接断言",
+          "anchors": 5
+        },
+        {
+          "edge": "E-12-04",
+          "grade": "直接断言",
+          "anchors": 6
+        },
+        {
+          "edge": "E-J2-04",
+          "grade": "仅源码推导",
+          "anchors": 5
+        },
+        {
+          "edge": "E-J2-05",
+          "grade": "仅源码推导",
+          "anchors": 4
+        }
+      ]
+    },
+    {
+      "group": "batch",
+      "scene": "zero",
+      "peer": "one",
+      "first": 3,
+      "length": 4,
+      "edge": "E-14-08",
+      "key": "successCount",
+      "value": "0",
+      "samples": [
+        {
+          "edge": "E-14-07",
+          "grade": "间接覆盖",
+          "anchors": 5
+        },
+        {
+          "edge": "E-14-07",
+          "grade": "仅源码推导",
+          "anchors": 3
+        },
+        {
+          "edge": "E-14-08",
+          "grade": "直接断言",
+          "anchors": 5
+        },
+        {
+          "edge": "E-14-08",
+          "grade": "直接断言",
+          "anchors": 5
+        }
+      ]
+    },
+    {
+      "group": "batch",
+      "scene": "one",
+      "peer": "zero",
+      "first": 3,
+      "length": 4,
+      "edge": "E-14-09",
+      "key": "successCount",
+      "value": "1",
+      "samples": [
+        {
+          "edge": "E-14-07",
+          "grade": "间接覆盖",
+          "anchors": 5
+        },
+        {
+          "edge": "E-14-07",
+          "grade": "仅源码推导",
+          "anchors": 3
+        },
+        {
+          "edge": "E-14-09",
+          "grade": "直接断言",
+          "anchors": 6
+        },
+        {
+          "edge": "E-14-09",
+          "grade": "直接断言",
+          "anchors": 6
+        }
+      ]
+    },
+    {
+      "group": "batch",
+      "scene": "both",
+      "peer": "one",
+      "first": 3,
+      "length": 4,
+      "edge": "E-14-07",
+      "key": "successCount",
+      "value": "2",
+      "samples": [
+        {
+          "edge": "E-14-07",
+          "grade": "间接覆盖",
+          "anchors": 5
+        },
+        {
+          "edge": "E-14-07",
+          "grade": "仅源码推导",
+          "anchors": 3
+        },
+        {
+          "edge": "E-14-07",
+          "grade": "直接断言",
+          "anchors": 5
+        },
+        {
+          "edge": "E-14-07",
+          "grade": "直接断言",
+          "anchors": 6
+        }
+      ]
+    },
+    {
+      "group": "strict",
+      "scene": "lost",
+      "peer": "ok",
+      "first": 3,
+      "length": 3,
+      "edge": "E-22-03",
+      "key": "PUBLIC_CAS_PREPARED",
+      "value": "未写入",
+      "samples": [
+        {
+          "edge": "E-10-06",
+          "grade": "直接断言",
+          "anchors": 6
+        },
+        {
+          "edge": "E-22-02",
+          "grade": "仅源码推导",
+          "anchors": 3
+        },
+        {
+          "edge": "E-22-03",
+          "grade": "直接断言",
+          "anchors": 9
+        }
+      ]
+    },
+    {
+      "group": "strict",
+      "scene": "ok",
+      "peer": "lost",
+      "first": 3,
+      "length": 5,
+      "edge": "E-22-05",
+      "key": "执行结果",
+      "value": "FINALIZED",
+      "samples": [
+        {
+          "edge": "E-10-06",
+          "grade": "直接断言",
+          "anchors": 6
+        },
+        {
+          "edge": "E-22-02",
+          "grade": "仅源码推导",
+          "anchors": 3
+        },
+        {
+          "edge": "E-22-03",
+          "grade": "间接覆盖",
+          "anchors": 5
+        },
+        {
+          "edge": "E-22-04",
+          "grade": "直接断言",
+          "anchors": 4
+        },
+        {
+          "edge": "E-22-05",
+          "grade": "直接断言",
+          "anchors": 7
+        }
+      ]
+    },
+    {
+      "group": "search",
+      "scene": "hit",
+      "peer": "absent",
+      "first": 2,
+      "length": 2,
+      "edge": "E-21-02",
+      "key": "编号核验",
+      "value": "首项命中 se-1",
+      "samples": [
+        {
+          "edge": "E-21-02",
+          "grade": "直接断言",
+          "anchors": 6
+        },
+        {
+          "edge": "E-21-02",
+          "grade": "直接断言",
+          "anchors": 6
+        }
+      ]
+    },
+    {
+      "group": "search",
+      "scene": "absent",
+      "peer": "hit",
+      "first": 2,
+      "length": 2,
+      "edge": "E-21-02",
+      "key": "编号核验",
+      "value": "不含 se-5",
+      "samples": [
+        {
+          "edge": "E-21-02",
+          "grade": "直接断言",
+          "anchors": 6
+        },
+        {
+          "edge": "E-21-02",
+          "grade": "直接断言",
+          "anchors": 3
+        }
+      ]
+    },
+    {
+      "group": "search",
+      "scene": "empty",
+      "peer": "absent",
+      "first": 2,
+      "length": 2,
+      "edge": "E-21-06",
+      "key": "total",
+      "value": "0",
+      "samples": [
+        {
+          "edge": "E-21-02",
+          "grade": "直接断言",
+          "anchors": 6
+        },
+        {
+          "edge": "E-21-06",
+          "grade": "直接断言",
+          "anchors": 4
+        }
+      ]
+    },
+    {
+      "group": "semantic",
+      "scene": "sparse",
+      "peer": "vector",
+      "first": 2,
+      "length": 2,
+      "edge": "E-16-04",
+      "key": "actualMode",
+      "value": "auto(sparse-rrf,conf=0.82)",
+      "samples": [
+        {
+          "edge": "E-16-03",
+          "grade": "仅源码推导",
+          "anchors": 2
+        },
+        {
+          "edge": "E-16-04",
+          "grade": "直接断言",
+          "anchors": 6
+        }
+      ]
+    },
+    {
+      "group": "semantic",
+      "scene": "vector",
+      "peer": "sparse",
+      "first": 2,
+      "length": 2,
+      "edge": "E-16-04",
+      "key": "vectorUsed",
+      "value": "true",
+      "samples": [
+        {
+          "edge": "E-16-03",
+          "grade": "仅源码推导",
+          "anchors": 2
+        },
+        {
+          "edge": "E-16-04",
+          "grade": "直接断言",
+          "anchors": 6
+        }
+      ]
+    },
+    {
+      "group": "semantic",
+      "scene": "legacy",
+      "peer": "sparse",
+      "first": 2,
+      "length": 3,
+      "edge": "E-16-06",
+      "key": "totalResults",
+      "value": "0",
+      "samples": [
+        {
+          "edge": "E-16-03",
+          "grade": "仅源码推导",
+          "anchors": 2
+        },
+        {
+          "edge": "E-16-05",
+          "grade": "间接覆盖",
+          "anchors": 3
+        },
+        {
+          "edge": "E-16-06",
+          "grade": "直接断言",
+          "anchors": 9
+        }
+      ]
+    }
+  ],
+  "roundTrips": [
+    {
+      "width": 1440,
+      "entry": "A-59b655bae6b8",
+      "late": {
+        "x": 782,
+        "y": 480,
+        "list": false,
+        "id": "E-19-10",
+        "visible": true
+      },
+      "strict": {
+        "x": 642,
+        "y": 480,
+        "list": false,
+        "id": "E-22-03",
+        "visible": true
+      },
+      "batch": {
+        "x": 605,
+        "y": 481,
+        "list": false,
+        "id": "E-14-08",
+        "visible": true
+      },
+      "restored": "#/flows/cancel/late/E-19-10?against=normal&at=4&proof=test"
+    },
+    {
+      "width": 390,
+      "entry": "A-b14c904f2941",
+      "late": {
+        "x": 19,
+        "y": 387,
+        "list": true,
+        "id": "E-19-10",
+        "visible": true
+      },
+      "strict": {
+        "x": 19,
+        "y": 387,
+        "list": true,
+        "id": "E-22-03",
+        "visible": true
+      },
+      "batch": {
+        "x": 19,
+        "y": 376,
+        "list": true,
+        "id": "E-14-08",
+        "visible": true
+      },
+      "restored": "#/flows/cancel/late/E-19-10?against=normal&at=4&proof=test"
+    }
+  ],
+  "images": [
+    {
+      "path": "proof/flows/1440-light.jpg",
+      "hash": "f84e189dc6f3759a68ab42c3921edbd1f85f888048257e3aac99f09d15fc22fd",
+      "width": 1440,
+      "height": 900,
+      "theme": "light"
+    },
+    {
+      "path": "proof/flows/1440-dark.jpg",
+      "hash": "3607330a60558ed1c2dc588faee15006bba0934b291c6da508016851d0c931e6",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark"
+    },
+    {
+      "path": "proof/flows/390-light.jpg",
+      "hash": "3bf710116c16f54a28634484040fbc437e4ad868c93718b21919a6907e2851b6",
+      "width": 390,
+      "height": 844,
+      "theme": "light"
+    },
+    {
+      "path": "proof/flows/390-dark.jpg",
+      "hash": "9601fad4dde72951007b8b7b32412b2f2b438fbae85043fbd8522c7a0ef16b56",
+      "width": 390,
+      "height": 844,
+      "theme": "dark"
+    },
+    {
+      "path": "proof/flows/865-light.jpg",
+      "hash": "104461591f31e990bf5026eee3ca6684c568cb65092329fe3c4df7b17e6cf0b0",
+      "width": 865,
+      "height": 900,
+      "theme": "light"
+    },
+    {
+      "path": "proof/flows/865-dark.jpg",
+      "hash": "1743018ce96e8e969a27862d8350cb030d7c8e77b76e5f779d27719c42af30a1",
+      "width": 865,
+      "height": 900,
+      "theme": "dark"
+    },
+    {
+      "path": "proof/flows/1280-light.jpg",
+      "hash": "cb081db037eaa5c514dee2d170062dd2b8c8750546416348e38b1d9326db27da",
+      "width": 1280,
+      "height": 720,
+      "theme": "light"
+    },
+    {
+      "path": "proof/flows/1280-dark.jpg",
+      "hash": "82571f8cbd3f0be4120f94e0542c45f8e39c0b2008a414dfc89490d9940bd98d",
+      "width": 1280,
+      "height": 720,
+      "theme": "dark"
+    }
+  ],
+  "status": "pass"
+}

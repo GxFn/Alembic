@@ -34,7 +34,7 @@ async function openDoc(p, url, id) {
   await p.waitForSelector('#diagram[data-ready=yes]');
   await tick(p);
 }
-async function shown(p, id) {
+export async function shown(p, id) {
   await p.waitForFunction(
     (id) =>
       document.querySelector('#diagram')?.dataset.current === id &&

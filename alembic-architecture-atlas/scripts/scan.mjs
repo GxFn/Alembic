@@ -87,7 +87,7 @@ function commandContext(call) {
   }
   return command(call);
 }
-function callbackContext(call) {
+function callbackContext(call, fullName = false) {
   const callee = call.expression;
   const arg = call.arguments[0];
   const label = arg && ts.isStringLiteralLike(arg) ? arg.text : null;
@@ -110,10 +110,10 @@ function callbackContext(call) {
     head = head.expression;
   }
   if (ts.isIdentifier(head) && ['it', 'test', 'describe'].includes(head.text) && label) {
-    return head.text + ' ' + label.slice(0, 60);
+    return head.text + ' ' + (fullName ? label : label.slice(0, 60));
   }
 }
-export function context(node) {
+export function context(node, fullName = false) {
   for (let a = node; a; a = a.parent) {
     if (ts.isFunctionLike(a) || ts.isClassDeclaration(a)) {
       if (a.name) {
@@ -126,7 +126,7 @@ export function context(node) {
         return a.parent.name.getText();
       }
       if (ts.isCallExpression(a.parent)) {
-        const label = callbackContext(a.parent);
+        const label = callbackContext(a.parent, fullName);
         if (label) {
           return label;
         }

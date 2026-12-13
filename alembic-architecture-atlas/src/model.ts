@@ -131,7 +131,8 @@ export const base = (f: string) =>
   f.startsWith('@') ? f.split('/').slice(1).join('/') : f.split('/').at(-1)!;
 export const $ = <T extends HTMLElement = HTMLElement>(s: string, p: ParentNode = document) =>
   p.querySelector<T>(s)!;
-export const $$ = (s: string, p: ParentNode = document) => Array.from(p.querySelectorAll<HTMLElement>(s));
+export const $$ = <T extends HTMLElement = HTMLElement>(s: string, p: ParentNode = document) =>
+  Array.from(p.querySelectorAll<T>(s));
 export const btn = (id: string, name: Icon, label: string, show = false) =>
   `<button type="button" data-act="${id}" title="${label}" aria-label="${label}">${ico(name)}${show ? label : ''}</button>`;
 export const hash = () => new URLSearchParams(location.hash.split('?')[1]);
@@ -247,6 +248,7 @@ export type Doc = {
   };
 };
 export type Data = {
+  flows: import('./flows').Flow[];
   slices: Record<string, Record<number, string>>;
   entries: {
     kind: string;

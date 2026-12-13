@@ -1,0 +1,1861 @@
+{
+  "baselineCommit": "515db00eec92c5912753133a61e89832be0c5c80",
+  "groups": 8,
+  "scenes": 25,
+  "steps": 111,
+  "links": [
+    {
+      "key": "bootstrap/wait/1",
+      "title": "解析命令",
+      "edge": "E-02-05",
+      "caseRef": null,
+      "entry": "A-59b655bae6b8",
+      "grade": "间接覆盖",
+      "limit": "用例只检查源码出现开关。两种实参由 CLI 赋值语句推导。",
+      "anchors": [
+        "bin/cli.ts:758-774",
+        "bin/cli.ts:735-745",
+        "test/unit/GenerateWorkflow.test.ts:117-117"
+      ],
+      "fingerprint": "323c40a518e51f1b55a7babf1a3927dea45d91a3c607f70f4924064cfa4bba4d"
+    },
+    {
+      "key": "bootstrap/wait/2",
+      "title": "普通全量",
+      "edge": "E-11-01",
+      "caseRef": null,
+      "entry": "A-59b655bae6b8",
+      "grade": "间接覆盖",
+      "limit": "仅断言清理服务涉及的 SQL，不能外推到用户项目。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/GenerateWorkflow.ts:68-77",
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:126-141",
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:156-171",
+        "lib/recipe-pipeline/generate/GenerateWorkflow.ts:11-21",
+        "test/unit/CleanupService.test.ts:55-55"
+      ],
+      "fingerprint": "32274e68d790be945ae6284b1afb9a36e332f09b01dc41de2cf23944b418c0b3"
+    },
+    {
+      "key": "bootstrap/wait/3",
+      "title": "创建会话",
+      "edge": "E-11-08",
+      "caseRef": null,
+      "entry": "A-59b655bae6b8",
+      "grade": "仅源码推导",
+      "limit": "固定维度数量用于讲解，不来自现场扫描。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:303-317",
+        "lib/recipe-pipeline/generate/execution/TaskManagerDispatch.ts:23-52",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:261-277",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:58-76"
+      ],
+      "fingerprint": "1d20f02e7c54abf7a525d9469e499985a86cd909669db5ffae83dee9c5764113"
+    },
+    {
+      "key": "bootstrap/wait/4",
+      "title": "安排填充",
+      "edge": "E-11-05",
+      "caseRef": null,
+      "entry": "A-59b655bae6b8",
+      "grade": "间接覆盖",
+      "limit": "静态断言覆盖开关，执行顺序按调用代码核对。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:309-356",
+        "lib/recipe-pipeline/generate/execution/TaskManagerDispatch.ts:55-72",
+        "lib/project-facts/ProjectContextPresenters.ts:33-49",
+        "lib/project-facts/ProjectContextPresenters.ts:23-38",
+        "test/unit/GenerateWorkflow.test.ts:117-117"
+      ],
+      "fingerprint": "e2431de12812526267bf4cc4400f8afdc369206bd3134917f6c05bed528f1c00"
+    },
+    {
+      "key": "bootstrap/wait/5",
+      "title": "终端等待",
+      "edge": "E-02-07",
+      "caseRef": "wait/1",
+      "entry": "A-59b655bae6b8",
+      "grade": "仅源码推导",
+      "limit": "没有与两个条件完全一致的 CLI 进程断言。",
+      "anchors": [
+        "bin/cli.ts:835-866",
+        "lib/recipe-pipeline/generate/execution/TaskManagerDispatch.ts:36-51",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:167-196"
+      ],
+      "fingerprint": "bca32f0bd88493337c240212ef4a62553ba3379f6d6c495022a81eb40632ee77"
+    },
+    {
+      "key": "bootstrap/wait/6",
+      "title": "汇总维度",
+      "edge": "E-02-08",
+      "caseRef": null,
+      "entry": "A-59b655bae6b8",
+      "grade": "间接覆盖",
+      "limit": "用例直接验证有失败时的会话状态。1 加 1 的组合是本例指定的计数。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:126-128",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:571-575",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:615-650",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:58-76",
+        "test/unit/GenerateTaskManager.test.ts:181-181"
+      ],
+      "fingerprint": "f8fb894ef474b2935b09abe75a6c1e7249b48d6c3956a1ae83ba10a087d491e2"
+    },
+    {
+      "key": "bootstrap/wait/7",
+      "title": "终端退出",
+      "edge": "E-02-08",
+      "caseRef": "wait/2",
+      "entry": "A-59b655bae6b8",
+      "grade": "间接覆盖",
+      "limit": "断言检查失败摘要，没有断言 CLI 的退出码和最终输出。",
+      "anchors": [
+        "bin/cli.ts:861-888",
+        "bin/cli.ts:907-917",
+        "bin/cli.ts:735-744",
+        "test/unit/GenerateTaskManager.test.ts:183-192"
+      ],
+      "fingerprint": "5300fa0d53a814b3392284a49e1d528d79117f2cc626d38a57354774b19d5d02"
+    },
+    {
+      "key": "bootstrap/http/1",
+      "title": "提交请求",
+      "edge": "E-07-03",
+      "caseRef": null,
+      "entry": "A-b14c904f2941",
+      "grade": "仅源码推导",
+      "limit": "未找到对请求栈和微任务时点的直接联测。",
+      "anchors": [
+        "lib/http/routes/jobs.ts:289-300",
+        "lib/daemon/jobs/DaemonJobRunner.ts:62-76",
+        "lib/daemon/jobs/DaemonJobRunner.ts:87-97",
+        "lib/daemon/jobs/DaemonJobRunner.ts:110-121",
+        "lib/http/routes/jobs.ts:43-53"
+      ],
+      "fingerprint": "65277f7ad65cd84415ec5fd9952927684ea255388f91c33f3847a12dbd01cf2d"
+    },
+    {
+      "key": "bootstrap/http/2",
+      "title": "交还控制权",
+      "edge": "E-07-05",
+      "caseRef": "accepted/1",
+      "entry": "A-b14c904f2941",
+      "grade": "间接覆盖",
+      "limit": "直接检查查询地址拼接；受理码和响应字段取自生产路由。",
+      "anchors": [
+        "lib/http/routes/jobs.ts:301-312",
+        "lib/http/routes/jobs.ts:135-160",
+        "test/unit/JobsRoute.test.ts:26-28"
+      ],
+      "fingerprint": "b55d5f7b1e8d41699f113af12e853cca68816dd5ad5776032cfacf6abf31b807"
+    },
+    {
+      "key": "bootstrap/http/3",
+      "title": "选择计划",
+      "edge": "E-10-02",
+      "caseRef": "plan/0",
+      "entry": "A-b14c904f2941",
+      "grade": "直接断言",
+      "limit": "替身核实预算、执行维度和 full 模式，未运行真实模型。",
+      "anchors": [
+        "lib/daemon/jobs/DaemonJobRunner.ts:137-149",
+        "lib/recipe-pipeline/RecipePipelineFacade.ts:54-71",
+        "lib/daemon/jobs/DaemonJobWorkflowTypes.ts:13-27",
+        "test/unit/DaemonJobRunnerPlanGate.test.ts:586-599"
+      ],
+      "fingerprint": "100b8f2368cf083fd9d85e5e90f3aa0d0add38e779059c3bec3811e658054ad8"
+    },
+    {
+      "key": "bootstrap/http/4",
+      "title": "普通全量",
+      "edge": "E-11-01",
+      "caseRef": null,
+      "entry": "A-b14c904f2941",
+      "grade": "间接覆盖",
+      "limit": "仅断言清理服务涉及的 SQL，不能外推到用户项目。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/GenerateWorkflow.ts:68-77",
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:126-141",
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:156-171",
+        "lib/recipe-pipeline/generate/GenerateWorkflow.ts:11-21",
+        "test/unit/CleanupService.test.ts:55-55"
+      ],
+      "fingerprint": "32274e68d790be945ae6284b1afb9a36e332f09b01dc41de2cf23944b418c0b3"
+    },
+    {
+      "key": "bootstrap/http/5",
+      "title": "创建会话",
+      "edge": "E-11-08",
+      "caseRef": null,
+      "entry": "A-b14c904f2941",
+      "grade": "仅源码推导",
+      "limit": "固定维度数量用于讲解，不来自现场扫描。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:303-317",
+        "lib/recipe-pipeline/generate/execution/TaskManagerDispatch.ts:23-52",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:261-277",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:58-76"
+      ],
+      "fingerprint": "1d20f02e7c54abf7a525d9469e499985a86cd909669db5ffae83dee9c5764113"
+    },
+    {
+      "key": "bootstrap/http/6",
+      "title": "安排填充",
+      "edge": "E-11-05",
+      "caseRef": null,
+      "entry": "A-b14c904f2941",
+      "grade": "间接覆盖",
+      "limit": "静态断言覆盖开关，执行顺序按调用代码核对。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:309-356",
+        "lib/recipe-pipeline/generate/execution/TaskManagerDispatch.ts:55-72",
+        "lib/project-facts/ProjectContextPresenters.ts:33-49",
+        "lib/project-facts/ProjectContextPresenters.ts:23-38",
+        "test/unit/GenerateWorkflow.test.ts:117-117"
+      ],
+      "fingerprint": "e2431de12812526267bf4cc4400f8afdc369206bd3134917f6c05bed528f1c00"
+    },
+    {
+      "key": "bootstrap/http/7",
+      "title": "关联任务",
+      "edge": "E-19-05",
+      "caseRef": null,
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "间接覆盖",
+      "limit": "夹具用重扫验证同一关联分支，不是 HTTP 首扫实录。",
+      "anchors": [
+        "lib/daemon/jobs/DaemonJobRunner.ts:168-208",
+        "lib/daemon/jobs/DaemonJobRunner.ts:901-932",
+        "lib/http/routes/jobs.ts:135-160",
+        "test/unit/DaemonJobRunnerPlanGate.test.ts:369-372"
+      ],
+      "fingerprint": "ca5ebe1bc6f8f4637d7ea5f36ea3b27b92b960c8d14411d3e57a70f6a8569174"
+    },
+    {
+      "key": "bootstrap/http/8",
+      "title": "汇总维度",
+      "edge": "E-19-06",
+      "caseRef": null,
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "间接覆盖",
+      "limit": "用例直接验证有失败时的会话状态。1 加 1 的组合是本例指定的计数。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:126-128",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:571-575",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:615-650",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:58-76",
+        "test/unit/GenerateTaskManager.test.ts:181-181"
+      ],
+      "fingerprint": "f8fb894ef474b2935b09abe75a6c1e7249b48d6c3956a1ae83ba10a087d491e2"
+    },
+    {
+      "key": "bootstrap/http/9",
+      "title": "查询终态",
+      "edge": "E-19-06",
+      "caseRef": null,
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "直接断言",
+      "limit": "分类器断言使用 14 个完成项。本例 1 个完成项命中同一正数分支，整次请求未执行。",
+      "anchors": [
+        "lib/daemon/jobs/DaemonJobRunner.ts:1038-1053",
+        "lib/daemon/jobs/bootstrapStatusClassification.ts:18-32",
+        "lib/daemon/jobs/DaemonJobRunner.ts:1006-1017",
+        "lib/http/routes/jobs.ts:624-659",
+        "lib/http/routes/jobs.ts:562-583",
+        "lib/http/routes/jobs.ts:135-160",
+        "test/unit/BootstrapStatusClassification.test.ts:14-16"
+      ],
+      "fingerprint": "dd4657ff13faffa18865af39e058cf0286954606d4cc08cddda683d735de0abf"
+    },
+    {
+      "key": "bootstrap/quick/1",
+      "title": "解析命令",
+      "edge": "E-02-05",
+      "caseRef": "wait/0",
+      "entry": "A-59b655bae6b8",
+      "grade": "间接覆盖",
+      "limit": "用例只检查源码出现开关。两种实参由 CLI 赋值语句推导。",
+      "anchors": [
+        "bin/cli.ts:758-774",
+        "bin/cli.ts:735-745",
+        "test/unit/GenerateWorkflow.test.ts:117-117"
+      ],
+      "fingerprint": "323c40a518e51f1b55a7babf1a3927dea45d91a3c607f70f4924064cfa4bba4d"
+    },
+    {
+      "key": "bootstrap/quick/2",
+      "title": "普通全量",
+      "edge": "E-11-01",
+      "caseRef": null,
+      "entry": "A-59b655bae6b8",
+      "grade": "间接覆盖",
+      "limit": "仅断言清理服务涉及的 SQL，不能外推到用户项目。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/GenerateWorkflow.ts:68-77",
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:126-141",
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:156-171",
+        "lib/recipe-pipeline/generate/GenerateWorkflow.ts:11-21",
+        "test/unit/CleanupService.test.ts:55-55"
+      ],
+      "fingerprint": "32274e68d790be945ae6284b1afb9a36e332f09b01dc41de2cf23944b418c0b3"
+    },
+    {
+      "key": "bootstrap/quick/3",
+      "title": "创建会话",
+      "edge": "E-11-08",
+      "caseRef": null,
+      "entry": "A-59b655bae6b8",
+      "grade": "仅源码推导",
+      "limit": "固定维度数量用于讲解，不来自现场扫描。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:303-317",
+        "lib/recipe-pipeline/generate/execution/TaskManagerDispatch.ts:23-52",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:261-277",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:58-76"
+      ],
+      "fingerprint": "1d20f02e7c54abf7a525d9469e499985a86cd909669db5ffae83dee9c5764113"
+    },
+    {
+      "key": "bootstrap/quick/4",
+      "title": "不派发填充",
+      "edge": "E-11-05",
+      "caseRef": "reset/2",
+      "entry": "A-59b655bae6b8",
+      "grade": "间接覆盖",
+      "limit": "只断言两份源码出现跳过开关，不能证明初始报告代表运行进度。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:336-363",
+        "lib/project-facts/ProjectContextPresenters.ts:33-39",
+        "bin/cli.ts:842-854",
+        "bin/cli.ts:899-916",
+        "lib/recipe-pipeline/generate/GenerateWorkflow.ts:11-21",
+        "test/unit/GenerateWorkflow.test.ts:117-117"
+      ],
+      "fingerprint": "34a492c1ab9d539b3edb86a9ddb0326bc1010f69acb2c9bd5a3394276a9a4c80"
+    },
+    {
+      "key": "bootstrap/skip/1",
+      "title": "解析命令",
+      "edge": "E-02-05",
+      "caseRef": null,
+      "entry": "A-59b655bae6b8",
+      "grade": "间接覆盖",
+      "limit": "用例只检查源码出现开关。两种实参由 CLI 赋值语句推导。",
+      "anchors": [
+        "bin/cli.ts:758-774",
+        "bin/cli.ts:735-745",
+        "test/unit/GenerateWorkflow.test.ts:117-117"
+      ],
+      "fingerprint": "323c40a518e51f1b55a7babf1a3927dea45d91a3c607f70f4924064cfa4bba4d"
+    },
+    {
+      "key": "bootstrap/skip/2",
+      "title": "普通全量",
+      "edge": "E-11-01",
+      "caseRef": null,
+      "entry": "A-59b655bae6b8",
+      "grade": "间接覆盖",
+      "limit": "仅断言清理服务涉及的 SQL，不能外推到用户项目。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/GenerateWorkflow.ts:68-77",
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:126-141",
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:156-171",
+        "lib/recipe-pipeline/generate/GenerateWorkflow.ts:11-21",
+        "test/unit/CleanupService.test.ts:55-55"
+      ],
+      "fingerprint": "32274e68d790be945ae6284b1afb9a36e332f09b01dc41de2cf23944b418c0b3"
+    },
+    {
+      "key": "bootstrap/skip/3",
+      "title": "创建会话",
+      "edge": "E-11-08",
+      "caseRef": null,
+      "entry": "A-59b655bae6b8",
+      "grade": "仅源码推导",
+      "limit": "固定维度数量用于讲解，不来自现场扫描。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:303-317",
+        "lib/recipe-pipeline/generate/execution/TaskManagerDispatch.ts:23-52",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:261-277",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:58-76"
+      ],
+      "fingerprint": "1d20f02e7c54abf7a525d9469e499985a86cd909669db5ffae83dee9c5764113"
+    },
+    {
+      "key": "bootstrap/skip/4",
+      "title": "安排填充",
+      "edge": "E-11-05",
+      "caseRef": null,
+      "entry": "A-59b655bae6b8",
+      "grade": "间接覆盖",
+      "limit": "静态断言覆盖开关，执行顺序按调用代码核对。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:309-356",
+        "lib/recipe-pipeline/generate/execution/TaskManagerDispatch.ts:55-72",
+        "lib/project-facts/ProjectContextPresenters.ts:33-49",
+        "lib/project-facts/ProjectContextPresenters.ts:23-38",
+        "test/unit/GenerateWorkflow.test.ts:117-117"
+      ],
+      "fingerprint": "e2431de12812526267bf4cc4400f8afdc369206bd3134917f6c05bed528f1c00"
+    },
+    {
+      "key": "bootstrap/skip/5",
+      "title": "终端等待",
+      "edge": "E-02-07",
+      "caseRef": "wait/1",
+      "entry": "A-59b655bae6b8",
+      "grade": "仅源码推导",
+      "limit": "没有与两个条件完全一致的 CLI 进程断言。",
+      "anchors": [
+        "bin/cli.ts:835-866",
+        "lib/recipe-pipeline/generate/execution/TaskManagerDispatch.ts:36-51",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:167-196"
+      ],
+      "fingerprint": "bca32f0bd88493337c240212ef4a62553ba3379f6d6c495022a81eb40632ee77"
+    },
+    {
+      "key": "bootstrap/skip/6",
+      "title": "检查执行能力",
+      "edge": "E-13-02",
+      "caseRef": "ai/0",
+      "entry": "A-59b655bae6b8",
+      "grade": "仅源码推导",
+      "limit": "未找到同时覆盖准备器和终端展示的直接测试。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/execution/AiDimensionPipeline.ts:26-39",
+        "lib/recipe-pipeline/generate/execution/AiDimensionPreparation.ts:238-249",
+        "lib/recipe-pipeline/generate/execution/AiDimensionPipeline.ts:21-39"
+      ],
+      "fingerprint": "7df8f7ba88fe4261c1dbd52a1b358c5fa85742db3d2605402c59b07200ddc299"
+    },
+    {
+      "key": "bootstrap/skip/7",
+      "title": "检查计数",
+      "edge": "E-02-08",
+      "caseRef": null,
+      "entry": "A-59b655bae6b8",
+      "grade": "仅源码推导",
+      "limit": "按四个生产分支推导。其他失败类型的测试不能证明这组输出已实际出现。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/runtime/GenerateEventEmitter.ts:61-79",
+        "lib/recipe-pipeline/generate/runtime/GenerateEventEmitter.ts:188-202",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:473-489",
+        "bin/cli.ts:875-888",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:167-197"
+      ],
+      "fingerprint": "625cc88554c8dfdaccbc1acc4844f99bd343489258a3f8cb4a82758d3c402b24"
+    },
+    {
+      "key": "bootstrap/failed/1",
+      "title": "提交请求",
+      "edge": "E-07-03",
+      "caseRef": null,
+      "entry": "A-b14c904f2941",
+      "grade": "仅源码推导",
+      "limit": "未找到对请求栈和微任务时点的直接联测。",
+      "anchors": [
+        "lib/http/routes/jobs.ts:289-300",
+        "lib/daemon/jobs/DaemonJobRunner.ts:62-76",
+        "lib/daemon/jobs/DaemonJobRunner.ts:87-97",
+        "lib/daemon/jobs/DaemonJobRunner.ts:110-121",
+        "lib/http/routes/jobs.ts:43-53"
+      ],
+      "fingerprint": "65277f7ad65cd84415ec5fd9952927684ea255388f91c33f3847a12dbd01cf2d"
+    },
+    {
+      "key": "bootstrap/failed/2",
+      "title": "交还控制权",
+      "edge": "E-07-05",
+      "caseRef": "accepted/1",
+      "entry": "A-b14c904f2941",
+      "grade": "间接覆盖",
+      "limit": "直接检查查询地址拼接；受理码和响应字段取自生产路由。",
+      "anchors": [
+        "lib/http/routes/jobs.ts:301-312",
+        "lib/http/routes/jobs.ts:135-160",
+        "test/unit/JobsRoute.test.ts:26-28"
+      ],
+      "fingerprint": "b55d5f7b1e8d41699f113af12e853cca68816dd5ad5776032cfacf6abf31b807"
+    },
+    {
+      "key": "bootstrap/failed/3",
+      "title": "选择计划",
+      "edge": "E-10-02",
+      "caseRef": "plan/0",
+      "entry": "A-b14c904f2941",
+      "grade": "直接断言",
+      "limit": "替身核实预算、执行维度和 full 模式，未运行真实模型。",
+      "anchors": [
+        "lib/daemon/jobs/DaemonJobRunner.ts:137-149",
+        "lib/recipe-pipeline/RecipePipelineFacade.ts:54-71",
+        "lib/daemon/jobs/DaemonJobWorkflowTypes.ts:13-27",
+        "test/unit/DaemonJobRunnerPlanGate.test.ts:586-599"
+      ],
+      "fingerprint": "100b8f2368cf083fd9d85e5e90f3aa0d0add38e779059c3bec3811e658054ad8"
+    },
+    {
+      "key": "bootstrap/failed/4",
+      "title": "普通全量",
+      "edge": "E-11-01",
+      "caseRef": null,
+      "entry": "A-b14c904f2941",
+      "grade": "间接覆盖",
+      "limit": "仅断言清理服务涉及的 SQL，不能外推到用户项目。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/GenerateWorkflow.ts:68-77",
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:126-141",
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:156-171",
+        "lib/recipe-pipeline/generate/GenerateWorkflow.ts:11-21",
+        "test/unit/CleanupService.test.ts:55-55"
+      ],
+      "fingerprint": "32274e68d790be945ae6284b1afb9a36e332f09b01dc41de2cf23944b418c0b3"
+    },
+    {
+      "key": "bootstrap/failed/5",
+      "title": "创建会话",
+      "edge": "E-11-08",
+      "caseRef": null,
+      "entry": "A-b14c904f2941",
+      "grade": "仅源码推导",
+      "limit": "固定维度数量用于讲解，不来自现场扫描。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:303-317",
+        "lib/recipe-pipeline/generate/execution/TaskManagerDispatch.ts:23-52",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:261-277",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:58-76"
+      ],
+      "fingerprint": "1d20f02e7c54abf7a525d9469e499985a86cd909669db5ffae83dee9c5764113"
+    },
+    {
+      "key": "bootstrap/failed/6",
+      "title": "安排填充",
+      "edge": "E-11-05",
+      "caseRef": null,
+      "entry": "A-b14c904f2941",
+      "grade": "间接覆盖",
+      "limit": "静态断言覆盖开关，执行顺序按调用代码核对。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:309-356",
+        "lib/recipe-pipeline/generate/execution/TaskManagerDispatch.ts:55-72",
+        "lib/project-facts/ProjectContextPresenters.ts:33-49",
+        "lib/project-facts/ProjectContextPresenters.ts:23-38",
+        "test/unit/GenerateWorkflow.test.ts:117-117"
+      ],
+      "fingerprint": "e2431de12812526267bf4cc4400f8afdc369206bd3134917f6c05bed528f1c00"
+    },
+    {
+      "key": "bootstrap/failed/7",
+      "title": "关联任务",
+      "edge": "E-19-05",
+      "caseRef": null,
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "间接覆盖",
+      "limit": "夹具用重扫验证同一关联分支，不是 HTTP 首扫实录。",
+      "anchors": [
+        "lib/daemon/jobs/DaemonJobRunner.ts:168-208",
+        "lib/daemon/jobs/DaemonJobRunner.ts:901-932",
+        "lib/http/routes/jobs.ts:135-160",
+        "test/unit/DaemonJobRunnerPlanGate.test.ts:369-372"
+      ],
+      "fingerprint": "ca5ebe1bc6f8f4637d7ea5f36ea3b27b92b960c8d14411d3e57a70f6a8569174"
+    },
+    {
+      "key": "bootstrap/failed/8",
+      "title": "汇总维度",
+      "edge": "E-19-07",
+      "caseRef": null,
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "间接覆盖",
+      "limit": "测试中有一个失败项。两个失败项仍然满足 failedTasks 大于零，计数为推演值。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:571-575",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:615-650",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:58-76",
+        "test/unit/GenerateTaskManager.test.ts:181-181",
+        "test/unit/GenerateTaskManager.test.ts:183-192"
+      ],
+      "fingerprint": "f8fb894ef474b2935b09abe75a6c1e7249b48d6c3956a1ae83ba10a087d491e2"
+    },
+    {
+      "key": "bootstrap/failed/9",
+      "title": "查询终态",
+      "edge": "E-19-07",
+      "caseRef": "partial/1",
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "直接断言",
+      "limit": "分类器直接断言零完成项映射到 failed。后续存储和读取按调用代码核实。",
+      "anchors": [
+        "lib/daemon/jobs/DaemonJobRunner.ts:1038-1053",
+        "lib/daemon/jobs/bootstrapStatusClassification.ts:18-32",
+        "lib/daemon/jobs/DaemonJobRunner.ts:979-988",
+        "lib/http/routes/jobs.ts:650-659",
+        "lib/http/routes/jobs.ts:135-160",
+        "test/unit/BootstrapStatusClassification.test.ts:20-22"
+      ],
+      "fingerprint": "dd4657ff13faffa18865af39e058cf0286954606d4cc08cddda683d735de0abf"
+    },
+    {
+      "key": "bootstrap/refused/1",
+      "title": "提交请求",
+      "edge": "E-07-03",
+      "caseRef": null,
+      "entry": "A-b14c904f2941",
+      "grade": "仅源码推导",
+      "limit": "未找到对请求栈和微任务时点的直接联测。",
+      "anchors": [
+        "lib/http/routes/jobs.ts:289-300",
+        "lib/daemon/jobs/DaemonJobRunner.ts:62-76",
+        "lib/daemon/jobs/DaemonJobRunner.ts:87-97",
+        "lib/daemon/jobs/DaemonJobRunner.ts:110-121",
+        "lib/http/routes/jobs.ts:43-53"
+      ],
+      "fingerprint": "65277f7ad65cd84415ec5fd9952927684ea255388f91c33f3847a12dbd01cf2d"
+    },
+    {
+      "key": "bootstrap/refused/2",
+      "title": "交还控制权",
+      "edge": "E-07-05",
+      "caseRef": "accepted/1",
+      "entry": "A-b14c904f2941",
+      "grade": "间接覆盖",
+      "limit": "直接检查查询地址拼接；受理码和响应字段取自生产路由。",
+      "anchors": [
+        "lib/http/routes/jobs.ts:301-312",
+        "lib/http/routes/jobs.ts:135-160",
+        "test/unit/JobsRoute.test.ts:26-28"
+      ],
+      "fingerprint": "b55d5f7b1e8d41699f113af12e853cca68816dd5ad5776032cfacf6abf31b807"
+    },
+    {
+      "key": "bootstrap/refused/3",
+      "title": "规划失败",
+      "edge": "E-10-03",
+      "caseRef": "plan/1",
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "直接断言",
+      "limit": "模拟规划失败，分别检查未执行生成和任务持久状态。未验证真实提供方。",
+      "anchors": [
+        "lib/recipe-pipeline/plan/PlanSelectionGate.ts:149-168",
+        "lib/recipe-pipeline/RecipePipelineFacade.ts:52-68",
+        "lib/daemon/jobs/DaemonJobRunner.ts:248-263",
+        "lib/daemon/jobs/DaemonJobWorkflowTypes.ts:13-27",
+        "test/unit/DaemonJobRunnerPlanGate.test.ts:453-453",
+        "test/unit/DaemonJobRunnerPlanGate.test.ts:454-457"
+      ],
+      "fingerprint": "027dd5ca1184584d96339d4307d5b0a1a081822071002c9ae312c64266fbcfa4"
+    },
+    {
+      "key": "cancel/late/1",
+      "title": "初始会话",
+      "edge": "E-19-05",
+      "caseRef": null,
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "间接覆盖",
+      "limit": "测试在相同前置状态下取消。此处只引用其起点，会话与持久作业各有状态。",
+      "anchors": [
+        "lib/daemon/jobs/DaemonJobRunner.ts:168-187",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:88-116",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:432-449",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:58-76",
+        "test/unit/GenerateTaskManager.test.ts:47-55",
+        "test/unit/GenerateTaskManager.test.ts:64-71"
+      ],
+      "fingerprint": "ca2138a803fdd494febc66626e9b74947b03572d8607b9c977776b15ea03aada"
+    },
+    {
+      "key": "cancel/late/2",
+      "title": "提交取消",
+      "edge": "E-19-03",
+      "caseRef": "cancel/0",
+      "entry": "A-f2e37d0e066d",
+      "grade": "间接覆盖",
+      "limit": "断言匹配时调用 abortSession，未直接验证取消 HTTP 响应。",
+      "anchors": [
+        "lib/http/routes/jobs.ts:440-457",
+        "lib/daemon/jobs/DaemonJobRunner.ts:331-365",
+        "lib/http/routes/jobs.ts:131-133",
+        "test/unit/DaemonJobRunner.test.ts:218-218"
+      ],
+      "fingerprint": "e4532cebfa9a51e182e36d4a0b3d691d2441075f84928d2bdcf015d92bbf1261"
+    },
+    {
+      "key": "cancel/late/3",
+      "title": "中止会话",
+      "edge": "E-19-03",
+      "caseRef": null,
+      "entry": "A-f2e37d0e066d",
+      "grade": "直接断言",
+      "limit": "两任务夹具直接断言两项取消和空结果。作业写回与会话计数来自不同检查层。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:315-366",
+        "lib/daemon/jobs/DaemonJobRunner.ts:360-380",
+        "lib/daemon/jobs/DaemonJobRunner.ts:943-962",
+        "lib/http/routes/jobs.ts:440-457",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:58-76",
+        "test/unit/GenerateTaskManager.test.ts:49-60",
+        "test/unit/GenerateTaskManager.test.ts:64-71",
+        "test/unit/GenerateTaskManager.test.ts:72-85"
+      ],
+      "fingerprint": "02bf57f39ce5178593bf962f964580ee5d7abf79e5728adc356d031f46a49679"
+    },
+    {
+      "key": "cancel/late/4",
+      "title": "A 结果到达",
+      "edge": "E-19-10",
+      "caseRef": "cancel/2",
+      "entry": "A-f2e37d0e066d",
+      "grade": "直接断言",
+      "limit": "取消后调用 A 完成，最终状态仍 aborted，任务结果仍为空。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:473-489",
+        "test/unit/GenerateTaskManager.test.ts:47-60",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:58-76",
+        "test/unit/GenerateTaskManager.test.ts:62-62",
+        "test/unit/GenerateTaskManager.test.ts:63-63",
+        "test/unit/GenerateTaskManager.test.ts:72-85"
+      ],
+      "fingerprint": "f8fb894ef474b2935b09abe75a6c1e7249b48d6c3956a1ae83ba10a087d491e2"
+    },
+    {
+      "key": "cancel/late/5",
+      "title": "B 结果到达",
+      "edge": "E-19-10",
+      "caseRef": "cancel/2",
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "直接断言",
+      "limit": "两次迟到完成和一次迟到填充之后，计数仍为 0、0、2，两个 result 均为空。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:432-444",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:473-489",
+        "lib/daemon/jobs/DaemonJobRunner.ts:923-933",
+        "test/unit/GenerateTaskManager.test.ts:47-60",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:58-76",
+        "test/unit/GenerateTaskManager.test.ts:64-71",
+        "test/unit/GenerateTaskManager.test.ts:72-85"
+      ],
+      "fingerprint": "ca2138a803fdd494febc66626e9b74947b03572d8607b9c977776b15ea03aada"
+    },
+    {
+      "key": "cancel/late/6",
+      "title": "独立回读",
+      "edge": "E-19-10",
+      "caseRef": "cancel/2",
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "直接断言",
+      "limit": "另一个路由夹具输入已取消的任务与较晚的完成摘要。仅证明响应投影，不是前面两次回调的真实网络记录。",
+      "anchors": [
+        "lib/daemon/jobs/DaemonJobRunner.ts:943-951",
+        "lib/http/routes/jobs.ts:624-659",
+        "lib/http/routes/jobs.ts:576-584",
+        "lib/http/routes/jobs.ts:135-160",
+        "test/unit/JobsRoute.test.ts:524-524",
+        "test/unit/JobsRoute.test.ts:525-532"
+      ],
+      "fingerprint": "0f60daaeec3310d4c1d61a0a7d8453858ff5034673012500a4cd02260802053e"
+    },
+    {
+      "key": "cancel/normal/1",
+      "title": "初始会话",
+      "edge": "E-19-05",
+      "caseRef": null,
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "间接覆盖",
+      "limit": "测试在相同前置状态下取消。此处只引用其起点，会话与持久作业各有状态。",
+      "anchors": [
+        "lib/daemon/jobs/DaemonJobRunner.ts:168-187",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:88-116",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:432-449",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:58-76",
+        "test/unit/GenerateTaskManager.test.ts:47-55",
+        "test/unit/GenerateTaskManager.test.ts:64-71"
+      ],
+      "fingerprint": "ca2138a803fdd494febc66626e9b74947b03572d8607b9c977776b15ea03aada"
+    },
+    {
+      "key": "cancel/normal/2",
+      "title": "继续观察",
+      "edge": "E-19-01",
+      "caseRef": null,
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "仅源码推导",
+      "limit": "这是对照前提，不是发往服务器的另一种指令。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:473-489",
+        "lib/daemon/jobs/DaemonJobRunner.ts:137-147",
+        "lib/http/routes/jobs.ts:135-160"
+      ],
+      "fingerprint": "ff087411c95934469ebc97e83a9542910355ca208b802985720b1b67320c8a39"
+    },
+    {
+      "key": "cancel/normal/3",
+      "title": "A 结果到达",
+      "edge": "E-13-07",
+      "caseRef": null,
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "间接覆盖",
+      "limit": "用例检查 A 完成后的效率统计。这里只关注两次结果共同的 created 字段，没有回读知识库。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:473-489",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:523-526",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:119-128",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:58-76",
+        "test/unit/GenerateTaskManager.test.ts:88-99",
+        "test/unit/GenerateTaskManager.test.ts:114-122"
+      ],
+      "fingerprint": "f8fb894ef474b2935b09abe75a6c1e7249b48d6c3956a1ae83ba10a087d491e2"
+    },
+    {
+      "key": "cancel/normal/4",
+      "title": "B 结果到达",
+      "edge": "E-19-02",
+      "caseRef": null,
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "直接断言",
+      "limit": "直接断言两项正常结束后会话为 completed。后台任务状态另由服务写回。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:432-444",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:473-489",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:615-651",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:58-76",
+        "test/unit/GenerateTaskManager.test.ts:144-144"
+      ],
+      "fingerprint": "f8fb894ef474b2935b09abe75a6c1e7249b48d6c3956a1ae83ba10a087d491e2"
+    },
+    {
+      "key": "cancel/normal/5",
+      "title": "独立回读",
+      "edge": "E-19-02",
+      "caseRef": null,
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "间接覆盖",
+      "limit": "此测试用一个维度验证持久作业完成。两个维度来自本组独立的任务管理器夹具。",
+      "anchors": [
+        "lib/daemon/jobs/DaemonJobRunner.ts:923-951",
+        "lib/daemon/jobs/DaemonJobRunner.ts:1006-1023",
+        "lib/http/routes/jobs.ts:576-584",
+        "lib/http/routes/jobs.ts:135-160",
+        "test/unit/DaemonJobRunnerPlanGate.test.ts:409-421"
+      ],
+      "fingerprint": "ca5ebe1bc6f8f4637d7ea5f36ea3b27b92b960c8d14411d3e57a70f6a8569174"
+    },
+    {
+      "key": "cancel/leave/1",
+      "title": "初始会话",
+      "edge": "E-19-05",
+      "caseRef": null,
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "间接覆盖",
+      "limit": "测试在相同前置状态下取消。此处只引用其起点，会话与持久作业各有状态。",
+      "anchors": [
+        "lib/daemon/jobs/DaemonJobRunner.ts:168-187",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:88-116",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:432-449",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:58-76",
+        "test/unit/GenerateTaskManager.test.ts:47-55",
+        "test/unit/GenerateTaskManager.test.ts:64-71"
+      ],
+      "fingerprint": "ca2138a803fdd494febc66626e9b74947b03572d8607b9c977776b15ea03aada"
+    },
+    {
+      "key": "cancel/leave/2",
+      "title": "停止观察",
+      "edge": "E-19-05",
+      "caseRef": null,
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "仅源码推导",
+      "limit": "以服务端入口为界，未模拟浏览器断线协议。",
+      "anchors": [
+        "lib/daemon/jobs/DaemonJobRunner.ts:110-121",
+        "lib/http/routes/jobs.ts:268-287",
+        "lib/http/routes/jobs.ts:440-457",
+        "lib/http/routes/jobs.ts:131-133"
+      ],
+      "fingerprint": "65277f7ad65cd84415ec5fd9952927684ea255388f91c33f3847a12dbd01cf2d"
+    },
+    {
+      "key": "cancel/leave/3",
+      "title": "A 结果到达",
+      "edge": "E-13-07",
+      "caseRef": null,
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "间接覆盖",
+      "limit": "用例检查 A 完成后的效率统计。这里只关注两次结果共同的 created 字段，没有回读知识库。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:473-489",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:523-526",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:119-128",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:58-76",
+        "test/unit/GenerateTaskManager.test.ts:88-99",
+        "test/unit/GenerateTaskManager.test.ts:114-122"
+      ],
+      "fingerprint": "f8fb894ef474b2935b09abe75a6c1e7249b48d6c3956a1ae83ba10a087d491e2"
+    },
+    {
+      "key": "cancel/leave/4",
+      "title": "B 结果到达",
+      "edge": "E-19-02",
+      "caseRef": null,
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "直接断言",
+      "limit": "直接断言两项正常结束后会话为 completed。后台任务状态另由服务写回。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:432-444",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:473-489",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:615-651",
+        "lib/recipe-pipeline/generate/runtime/GenerateTaskManager.ts:58-76",
+        "test/unit/GenerateTaskManager.test.ts:144-144"
+      ],
+      "fingerprint": "f8fb894ef474b2935b09abe75a6c1e7249b48d6c3956a1ae83ba10a087d491e2"
+    },
+    {
+      "key": "cancel/leave/5",
+      "title": "独立回读",
+      "edge": "E-19-02",
+      "caseRef": null,
+      "entry": "A-36e9fbdb7e2f",
+      "grade": "间接覆盖",
+      "limit": "此测试用一个维度验证持久作业完成。两个维度来自本组独立的任务管理器夹具。",
+      "anchors": [
+        "lib/daemon/jobs/DaemonJobRunner.ts:923-951",
+        "lib/daemon/jobs/DaemonJobRunner.ts:1006-1023",
+        "lib/http/routes/jobs.ts:576-584",
+        "lib/http/routes/jobs.ts:135-160",
+        "test/unit/DaemonJobRunnerPlanGate.test.ts:409-421"
+      ],
+      "fingerprint": "ca5ebe1bc6f8f4637d7ea5f36ea3b27b92b960c8d14411d3e57a70f6a8569174"
+    },
+    {
+      "key": "rescan/body/1",
+      "title": "保留快照",
+      "edge": "E-12-01",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "间接覆盖",
+      "limit": "意图测试覆盖增量清理与跳过填充，命令实参和路径表是推演前提。",
+      "anchors": [
+        "bin/cli.ts:948-957",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:232-269",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:291-309",
+        "bin/cli.ts:948-957",
+        "test/unit/KnowledgeRescanIntent.test.ts:15-22"
+      ],
+      "fingerprint": "b13b0191ccfd26c627c08a87adcb6ae2a21f0edef1dbabdf4d0aeb5f49982280"
+    },
+    {
+      "key": "rescan/body/2",
+      "title": "计算路径差集",
+      "edge": "E-12-06",
+      "caseRef": "scan/0",
+      "entry": "A-b86991b3fa5b",
+      "grade": "仅源码推导",
+      "limit": "用两版固定文件表按源码计算，未运行真实扫描。",
+      "anchors": [
+        "lib/project-facts/ProjectContextWorkflowFacts.ts:277-285",
+        "lib/project-facts/ProjectContextWorkflowFacts.ts:817-866",
+        "lib/project-facts/ProjectContextWorkflowFacts.ts:817-823"
+      ],
+      "fingerprint": "c11ad10bfb60b5de182056df2672dba1620eb2959df18494e01b763b2985a99a"
+    },
+    {
+      "key": "rescan/body/3",
+      "title": "核对旧知识",
+      "edge": "E-12-08",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "仅源码推导",
+      "limit": "不能从同名文件推断条目一定健康或一定衰减。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:315-343",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:381-398",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:475-485",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:475-482"
+      ],
+      "fingerprint": "cfa900701dc6b79e542bc077f02f4177688e275d46fe9408e9f55e6e6d224012"
+    },
+    {
+      "key": "rescan/body/4",
+      "title": "送入计划",
+      "edge": "E-12-09",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "仅源码推导",
+      "limit": "公共合同在本仓调用处止步，不推定其他仓库的内部实现。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:511-530",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:571-579",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:511-530"
+      ],
+      "fingerprint": "cfa900701dc6b79e542bc077f02f4177688e275d46fe9408e9f55e6e6d224012"
+    },
+    {
+      "key": "rescan/body/5",
+      "title": "检查派发",
+      "edge": "E-12-05",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "仅源码推导",
+      "limit": "只证明这条普通命令不会调度内部维度，不排除审计、维护等其他操作。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:690-695",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:772-777",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:822-845",
+        "bin/cli.ts:995-1008",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:690-694"
+      ],
+      "fingerprint": "c7a6380f65d32217a7000a9360684dd6543ffaca8177c2b63b517adc840fe6f6"
+    },
+    {
+      "key": "rescan/added/1",
+      "title": "保留快照",
+      "edge": "E-12-01",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "间接覆盖",
+      "limit": "意图测试覆盖增量清理与跳过填充，命令实参和路径表是推演前提。",
+      "anchors": [
+        "bin/cli.ts:948-957",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:232-269",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:291-309",
+        "bin/cli.ts:948-957",
+        "test/unit/KnowledgeRescanIntent.test.ts:15-22"
+      ],
+      "fingerprint": "b13b0191ccfd26c627c08a87adcb6ae2a21f0edef1dbabdf4d0aeb5f49982280"
+    },
+    {
+      "key": "rescan/added/2",
+      "title": "计算路径差集",
+      "edge": "E-12-06",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "仅源码推导",
+      "limit": "用两版固定文件表按源码计算，未运行真实扫描。",
+      "anchors": [
+        "lib/project-facts/ProjectContextWorkflowFacts.ts:277-285",
+        "lib/project-facts/ProjectContextWorkflowFacts.ts:817-866",
+        "lib/project-facts/ProjectContextWorkflowFacts.ts:817-823"
+      ],
+      "fingerprint": "c11ad10bfb60b5de182056df2672dba1620eb2959df18494e01b763b2985a99a"
+    },
+    {
+      "key": "rescan/added/3",
+      "title": "核对旧知识",
+      "edge": "E-12-08",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "仅源码推导",
+      "limit": "不能从同名文件推断条目一定健康或一定衰减。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:315-343",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:381-398",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:475-485",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:475-482"
+      ],
+      "fingerprint": "cfa900701dc6b79e542bc077f02f4177688e275d46fe9408e9f55e6e6d224012"
+    },
+    {
+      "key": "rescan/added/4",
+      "title": "送入计划",
+      "edge": "E-12-09",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "仅源码推导",
+      "limit": "公共合同在本仓调用处止步，不推定其他仓库的内部实现。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:511-530",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:571-579",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:511-530"
+      ],
+      "fingerprint": "cfa900701dc6b79e542bc077f02f4177688e275d46fe9408e9f55e6e6d224012"
+    },
+    {
+      "key": "rescan/added/5",
+      "title": "检查派发",
+      "edge": "E-12-05",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "仅源码推导",
+      "limit": "只证明这条普通命令不会调度内部维度，不排除审计、维护等其他操作。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:690-695",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:772-777",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:822-845",
+        "bin/cli.ts:995-1008",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:690-694"
+      ],
+      "fingerprint": "c7a6380f65d32217a7000a9360684dd6543ffaca8177c2b63b517adc840fe6f6"
+    },
+    {
+      "key": "rescan/deleted/1",
+      "title": "保留快照",
+      "edge": "E-12-01",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "间接覆盖",
+      "limit": "意图测试覆盖增量清理与跳过填充，命令实参和路径表是推演前提。",
+      "anchors": [
+        "bin/cli.ts:948-957",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:232-269",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:291-309",
+        "bin/cli.ts:948-957",
+        "test/unit/KnowledgeRescanIntent.test.ts:15-22"
+      ],
+      "fingerprint": "b13b0191ccfd26c627c08a87adcb6ae2a21f0edef1dbabdf4d0aeb5f49982280"
+    },
+    {
+      "key": "rescan/deleted/2",
+      "title": "计算路径差集",
+      "edge": "E-12-06",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "仅源码推导",
+      "limit": "用两版固定文件表按源码计算，未运行真实扫描。",
+      "anchors": [
+        "lib/project-facts/ProjectContextWorkflowFacts.ts:277-285",
+        "lib/project-facts/ProjectContextWorkflowFacts.ts:817-866",
+        "lib/project-facts/ProjectContextWorkflowFacts.ts:817-823"
+      ],
+      "fingerprint": "c11ad10bfb60b5de182056df2672dba1620eb2959df18494e01b763b2985a99a"
+    },
+    {
+      "key": "rescan/deleted/3",
+      "title": "核对旧知识",
+      "edge": "E-12-08",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "仅源码推导",
+      "limit": "不能从同名文件推断条目一定健康或一定衰减。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:315-343",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:381-398",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:475-485",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:475-482"
+      ],
+      "fingerprint": "cfa900701dc6b79e542bc077f02f4177688e275d46fe9408e9f55e6e6d224012"
+    },
+    {
+      "key": "rescan/deleted/4",
+      "title": "送入计划",
+      "edge": "E-12-09",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "仅源码推导",
+      "limit": "公共合同在本仓调用处止步，不推定其他仓库的内部实现。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:511-530",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:571-579",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:511-530"
+      ],
+      "fingerprint": "cfa900701dc6b79e542bc077f02f4177688e275d46fe9408e9f55e6e6d224012"
+    },
+    {
+      "key": "rescan/deleted/5",
+      "title": "检查派发",
+      "edge": "E-12-05",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "仅源码推导",
+      "limit": "只证明这条普通命令不会调度内部维度，不排除审计、维护等其他操作。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:690-695",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:772-777",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:822-845",
+        "bin/cli.ts:995-1008",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:690-694"
+      ],
+      "fingerprint": "c7a6380f65d32217a7000a9360684dd6543ffaca8177c2b63b517adc840fe6f6"
+    },
+    {
+      "key": "schedule/skip/1",
+      "title": "统计覆盖",
+      "edge": "E-12-04",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "直接断言",
+      "limit": "直接断言未选维度、覆盖数和缺口，测试调用公共计划接口。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:511-530",
+        "test/unit/KnowledgeRescanPlan.test.ts:84-92",
+        "test/unit/KnowledgeRescanPlan.test.ts:99-99",
+        "test/unit/KnowledgeRescanPlan.test.ts:100-100",
+        "test/unit/KnowledgeRescanPlan.test.ts:101-101"
+      ],
+      "fingerprint": "3b871818215683586e35051448c88d837cb5309758146d6af1b188a768b859f8"
+    },
+    {
+      "key": "schedule/skip/2",
+      "title": "拆分执行目的",
+      "edge": "E-12-04",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "直接断言",
+      "limit": "直接断言两个执行维度和各自的 verify-only、produce、skip 模式。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:571-590",
+        "test/unit/KnowledgeRescanPlan.test.ts:84-92",
+        "test/unit/KnowledgeRescanPlan.test.ts:102-102",
+        "test/unit/KnowledgeRescanPlan.test.ts:103-103",
+        "test/unit/KnowledgeRescanPlan.test.ts:104-104",
+        "test/unit/KnowledgeRescanPlan.test.ts:105-111"
+      ],
+      "fingerprint": "3b871818215683586e35051448c88d837cb5309758146d6af1b188a768b859f8"
+    },
+    {
+      "key": "schedule/skip/3",
+      "title": "决定是否派发",
+      "edge": "E-J2-03",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "仅源码推导",
+      "limit": "按生产门槛推演给定计划的消费方式。计划测试没有执行派发器。",
+      "anchors": [
+        "bin/cli.ts:944-957",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:690-695",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:772-777",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:822-835",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:690-694"
+      ],
+      "fingerprint": "c7a6380f65d32217a7000a9360684dd6543ffaca8177c2b63b517adc840fe6f6"
+    },
+    {
+      "key": "schedule/skip/4",
+      "title": "读取初始报告",
+      "edge": "E-J2-05",
+      "caseRef": "report/0",
+      "entry": "A-b86991b3fa5b",
+      "grade": "仅源码推导",
+      "limit": "只推到初始报告及轮询入口，不预测后续等待时长。",
+      "anchors": [
+        "lib/project-facts/ProjectContextPresenters.ts:89-101",
+        "lib/project-facts/ProjectContextPresenters.ts:130-139",
+        "bin/cli.ts:995-1017",
+        "bin/cli.ts:948-957"
+      ],
+      "fingerprint": "3d15bd7d6cb9edf9e3b536c13a80f068584b27a499f592e066a779468eeebac1"
+    },
+    {
+      "key": "schedule/wait/1",
+      "title": "统计覆盖",
+      "edge": "E-12-04",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "直接断言",
+      "limit": "直接断言未选维度、覆盖数和缺口，测试调用公共计划接口。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:511-530",
+        "test/unit/KnowledgeRescanPlan.test.ts:84-92",
+        "test/unit/KnowledgeRescanPlan.test.ts:99-99",
+        "test/unit/KnowledgeRescanPlan.test.ts:100-100",
+        "test/unit/KnowledgeRescanPlan.test.ts:101-101"
+      ],
+      "fingerprint": "3b871818215683586e35051448c88d837cb5309758146d6af1b188a768b859f8"
+    },
+    {
+      "key": "schedule/wait/2",
+      "title": "拆分执行目的",
+      "edge": "E-12-04",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "直接断言",
+      "limit": "直接断言两个执行维度和各自的 verify-only、produce、skip 模式。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:571-590",
+        "test/unit/KnowledgeRescanPlan.test.ts:84-92",
+        "test/unit/KnowledgeRescanPlan.test.ts:102-102",
+        "test/unit/KnowledgeRescanPlan.test.ts:103-103",
+        "test/unit/KnowledgeRescanPlan.test.ts:104-104",
+        "test/unit/KnowledgeRescanPlan.test.ts:105-111"
+      ],
+      "fingerprint": "3b871818215683586e35051448c88d837cb5309758146d6af1b188a768b859f8"
+    },
+    {
+      "key": "schedule/wait/3",
+      "title": "决定是否派发",
+      "edge": "E-J2-04",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "仅源码推导",
+      "limit": "按生产门槛推演给定计划的消费方式。计划测试没有执行派发器。",
+      "anchors": [
+        "bin/cli.ts:944-957",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:690-695",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:772-777",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:822-835",
+        "lib/recipe-pipeline/generate/incremental/IncrementalRescanWorkflow.ts:690-694"
+      ],
+      "fingerprint": "c7a6380f65d32217a7000a9360684dd6543ffaca8177c2b63b517adc840fe6f6"
+    },
+    {
+      "key": "schedule/wait/4",
+      "title": "读取初始报告",
+      "edge": "E-J2-05",
+      "caseRef": null,
+      "entry": "A-b86991b3fa5b",
+      "grade": "仅源码推导",
+      "limit": "只推到初始报告及轮询入口，不预测后续等待时长。",
+      "anchors": [
+        "lib/project-facts/ProjectContextPresenters.ts:89-101",
+        "lib/project-facts/ProjectContextPresenters.ts:130-139",
+        "bin/cli.ts:995-1017",
+        "bin/cli.ts:948-957"
+      ],
+      "fingerprint": "3d15bd7d6cb9edf9e3b536c13a80f068584b27a499f592e066a779468eeebac1"
+    },
+    {
+      "key": "batch/zero/1",
+      "title": "确认请求",
+      "edge": "E-14-07",
+      "caseRef": null,
+      "entry": "A-309cbd10765e",
+      "grade": "间接覆盖",
+      "limit": "成功夹具断言 HTTP 200 与两次调用。这里没有推断所有请求都受理。",
+      "anchors": [
+        "lib/http/routes/knowledge.ts:481-489",
+        "lib/shared/schemas/http-requests.ts:26-31",
+        "lib/shared/schemas/http-requests.ts:64-64",
+        "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts:258-258",
+        "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts:259-259"
+      ],
+      "fingerprint": "f41acc92011a772778d5929244985786057150d301e0c9d1db3e5c84be7a9269"
+    },
+    {
+      "key": "batch/zero/2",
+      "title": "并发结算",
+      "edge": "E-14-07",
+      "caseRef": null,
+      "entry": "A-309cbd10765e",
+      "grade": "仅源码推导",
+      "limit": "没有控制并发时序的断言。调用次数可在本例下一步核实。",
+      "anchors": [
+        "lib/http/routes/knowledge.ts:491-508",
+        "lib/shared/knowledge-write-receipt.ts:19-47",
+        "lib/shared/knowledge-write-receipt.ts:4-47"
+      ],
+      "fingerprint": "f2f301a3ec7c6e01cc68ae436f38c6391cd1202f01a80be355a981982afbd639"
+    },
+    {
+      "key": "batch/zero/3",
+      "title": "核实回执",
+      "edge": "E-14-08",
+      "caseRef": "batch/1",
+      "entry": "A-309cbd10765e",
+      "grade": "直接断言",
+      "limit": "A、B 代表夹具中两项。断言检查计数与回执边界，不代表底层存储状态。",
+      "anchors": [
+        "lib/http/routes/knowledge.ts:491-508",
+        "lib/http/routes/knowledge.ts:710-727",
+        "lib/shared/knowledge-write-receipt.ts:4-47",
+        "test/unit/KnowledgeWriteReceiptBoundary.test.ts:163-172",
+        "test/unit/KnowledgeWriteReceiptBoundary.test.ts:173-173"
+      ],
+      "fingerprint": "da9b60cdc8e3b35baeb683d2939fb96953ce72a61191e5d094c8dba7c26fa1b9"
+    },
+    {
+      "key": "batch/zero/4",
+      "title": "读取整批响应",
+      "edge": "E-14-08",
+      "caseRef": "batch/1",
+      "entry": "A-309cbd10765e",
+      "grade": "直接断言",
+      "limit": "确认标记与成功数分开断言。顶层 success 见路由构造。未知数为零时额外字段省略。",
+      "anchors": [
+        "lib/http/routes/knowledge.ts:509-528",
+        "lib/http/routes/knowledge.ts:720-730",
+        "lib/shared/schemas/http-requests.ts:26-31",
+        "lib/shared/schemas/http-requests.ts:64-64",
+        "test/unit/KnowledgeWriteReceiptBoundary.test.ts:163-172"
+      ],
+      "fingerprint": "d6949aef7df6196796f7f7d6968896441bdce7dc2bd327765558ef29970a6c22"
+    },
+    {
+      "key": "batch/one/1",
+      "title": "确认请求",
+      "edge": "E-14-07",
+      "caseRef": null,
+      "entry": "A-309cbd10765e",
+      "grade": "间接覆盖",
+      "limit": "成功夹具断言 HTTP 200 与两次调用。这里没有推断所有请求都受理。",
+      "anchors": [
+        "lib/http/routes/knowledge.ts:481-489",
+        "lib/shared/schemas/http-requests.ts:26-31",
+        "lib/shared/schemas/http-requests.ts:64-64",
+        "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts:258-258",
+        "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts:259-259"
+      ],
+      "fingerprint": "f41acc92011a772778d5929244985786057150d301e0c9d1db3e5c84be7a9269"
+    },
+    {
+      "key": "batch/one/2",
+      "title": "并发结算",
+      "edge": "E-14-07",
+      "caseRef": null,
+      "entry": "A-309cbd10765e",
+      "grade": "仅源码推导",
+      "limit": "没有控制并发时序的断言。调用次数可在本例下一步核实。",
+      "anchors": [
+        "lib/http/routes/knowledge.ts:491-508",
+        "lib/shared/knowledge-write-receipt.ts:19-47",
+        "lib/shared/knowledge-write-receipt.ts:4-47"
+      ],
+      "fingerprint": "f2f301a3ec7c6e01cc68ae436f38c6391cd1202f01a80be355a981982afbd639"
+    },
+    {
+      "key": "batch/one/3",
+      "title": "核实回执",
+      "edge": "E-14-09",
+      "caseRef": "batch/0",
+      "entry": "A-309cbd10765e",
+      "grade": "直接断言",
+      "limit": "A、B 代表夹具中两项。断言检查计数与回执边界，不代表底层存储状态。",
+      "anchors": [
+        "lib/http/routes/knowledge.ts:491-508",
+        "lib/http/routes/knowledge.ts:710-727",
+        "lib/shared/knowledge-write-receipt.ts:4-47",
+        "test/unit/KnowledgeWriteReceiptBoundary.test.ts:110-126",
+        "test/unit/KnowledgeWriteReceiptBoundary.test.ts:127-129",
+        "test/unit/KnowledgeWriteReceiptBoundary.test.ts:134-134"
+      ],
+      "fingerprint": "da9b60cdc8e3b35baeb683d2939fb96953ce72a61191e5d094c8dba7c26fa1b9"
+    },
+    {
+      "key": "batch/one/4",
+      "title": "读取整批响应",
+      "edge": "E-14-09",
+      "caseRef": "batch/0",
+      "entry": "A-309cbd10765e",
+      "grade": "直接断言",
+      "limit": "确认标记与成功数分开断言。顶层 success 见路由构造。未知数为零时额外字段省略。",
+      "anchors": [
+        "lib/http/routes/knowledge.ts:509-528",
+        "lib/http/routes/knowledge.ts:720-730",
+        "lib/shared/schemas/http-requests.ts:26-31",
+        "lib/shared/schemas/http-requests.ts:64-64",
+        "test/unit/KnowledgeWriteReceiptBoundary.test.ts:110-126",
+        "test/unit/KnowledgeWriteReceiptBoundary.test.ts:132-132"
+      ],
+      "fingerprint": "d6949aef7df6196796f7f7d6968896441bdce7dc2bd327765558ef29970a6c22"
+    },
+    {
+      "key": "batch/both/1",
+      "title": "确认请求",
+      "edge": "E-14-07",
+      "caseRef": null,
+      "entry": "A-309cbd10765e",
+      "grade": "间接覆盖",
+      "limit": "成功夹具断言 HTTP 200 与两次调用。这里没有推断所有请求都受理。",
+      "anchors": [
+        "lib/http/routes/knowledge.ts:481-489",
+        "lib/shared/schemas/http-requests.ts:26-31",
+        "lib/shared/schemas/http-requests.ts:64-64",
+        "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts:258-258",
+        "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts:259-259"
+      ],
+      "fingerprint": "f41acc92011a772778d5929244985786057150d301e0c9d1db3e5c84be7a9269"
+    },
+    {
+      "key": "batch/both/2",
+      "title": "并发结算",
+      "edge": "E-14-07",
+      "caseRef": null,
+      "entry": "A-309cbd10765e",
+      "grade": "仅源码推导",
+      "limit": "没有控制并发时序的断言。调用次数可在本例下一步核实。",
+      "anchors": [
+        "lib/http/routes/knowledge.ts:491-508",
+        "lib/shared/knowledge-write-receipt.ts:19-47",
+        "lib/shared/knowledge-write-receipt.ts:4-47"
+      ],
+      "fingerprint": "f2f301a3ec7c6e01cc68ae436f38c6391cd1202f01a80be355a981982afbd639"
+    },
+    {
+      "key": "batch/both/3",
+      "title": "核实回执",
+      "edge": "E-14-07",
+      "caseRef": null,
+      "entry": "A-309cbd10765e",
+      "grade": "直接断言",
+      "limit": "A、B 代表夹具中两项。断言检查计数与回执边界，不代表底层存储状态。",
+      "anchors": [
+        "lib/http/routes/knowledge.ts:491-508",
+        "lib/http/routes/knowledge.ts:710-727",
+        "lib/shared/knowledge-write-receipt.ts:4-47",
+        "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts:259-259",
+        "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts:261-271"
+      ],
+      "fingerprint": "868cc6aa7c090c50ffad8d41ee4bbf10054ae44fcf8f1e466aea1a8727711067"
+    },
+    {
+      "key": "batch/both/4",
+      "title": "读取整批响应",
+      "edge": "E-14-07",
+      "caseRef": null,
+      "entry": "A-309cbd10765e",
+      "grade": "直接断言",
+      "limit": "确认标记与成功数分开断言。顶层 success 见路由构造。未知数为零时额外字段省略。",
+      "anchors": [
+        "lib/http/routes/knowledge.ts:509-528",
+        "lib/http/routes/knowledge.ts:720-730",
+        "lib/shared/schemas/http-requests.ts:26-31",
+        "lib/shared/schemas/http-requests.ts:64-64",
+        "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts:260-260",
+        "test/unit/KnowledgeRouteEntrypointSafetyAo3.test.ts:261-271"
+      ],
+      "fingerprint": "f41acc92011a772778d5929244985786057150d301e0c9d1db3e5c84be7a9269"
+    },
+    {
+      "key": "strict/lost/1",
+      "title": "进入严格流程",
+      "edge": "E-10-06",
+      "caseRef": null,
+      "entry": "A-b14c904f2941",
+      "grade": "直接断言",
+      "limit": "门面测试检查普通计划未调用和严格参数转交。集成夹具从执行函数进入。",
+      "anchors": [
+        "lib/recipe-pipeline/RecipePipelineFacade.ts:28-53",
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:126-139",
+        "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts:187-212",
+        "lib/recipe-pipeline/RecipePipelineFacade.ts:28-47",
+        "test/unit/RecipePipelineFacadeStrict.test.ts:38-38",
+        "test/unit/RecipePipelineFacadeStrict.test.ts:39-48"
+      ],
+      "fingerprint": "5e9fa6d0ab64fc563915048dde1137c050c263256a324abaafda67b0ef67b8c4"
+    },
+    {
+      "key": "strict/lost/2",
+      "title": "提交私有候选",
+      "edge": "E-22-02",
+      "caseRef": null,
+      "entry": "A-b14c904f2941",
+      "grade": "仅源码推导",
+      "limit": "观察通过上游检查的分支。测试未逐项断言所有前置状态。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts:277-296",
+        "lib/recipe-pipeline/generate/strict/StrictPrivateCorpusRuntime.ts:778-795",
+        "lib/recipe-pipeline/generate/strict/StrictPrivateCorpusRuntime.ts:778-790"
+      ],
+      "fingerprint": "1707e6a50316453641339def92f019e9dd6b6a190b56473e7fc4292cd59b5ff4"
+    },
+    {
+      "key": "strict/lost/3",
+      "title": "检查发布回执",
+      "edge": "E-22-03",
+      "caseRef": "cas/1",
+      "entry": "A-b14c904f2941",
+      "grade": "直接断言",
+      "limit": "断言同时覆盖抛错、两条日志缺席与私有库回读。外部环境恢复还取决于 setupAuthority、会话与恢复点，本例没有旧路由字节断言。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/strict/StrictPrivateCorpusRuntime.ts:794-805",
+        "lib/shared/knowledge-write-receipt.ts:19-47",
+        "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts:153-179",
+        "lib/shared/knowledge-write-receipt.ts:4-47",
+        "test/integration/StrictRecipePipelineFacade.integration.test.ts:78-85",
+        "test/integration/StrictRecipePipelineFacade.integration.test.ts:87-96",
+        "test/integration/StrictRecipePipelineFacade.integration.test.ts:111-111",
+        "test/integration/StrictRecipePipelineFacade.integration.test.ts:112-112",
+        "test/integration/StrictRecipePipelineFacade.integration.test.ts:126-130"
+      ],
+      "fingerprint": "c0824e1a632ee15f24196b4f035fd13736e98ef2bfd9ea921993aaca44854f23"
+    },
+    {
+      "key": "strict/ok/1",
+      "title": "进入严格流程",
+      "edge": "E-10-06",
+      "caseRef": null,
+      "entry": "A-b14c904f2941",
+      "grade": "直接断言",
+      "limit": "门面测试检查普通计划未调用和严格参数转交。集成夹具从执行函数进入。",
+      "anchors": [
+        "lib/recipe-pipeline/RecipePipelineFacade.ts:28-53",
+        "lib/recipe-pipeline/generate/ColdStartWorkflow.ts:126-139",
+        "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts:187-212",
+        "lib/recipe-pipeline/RecipePipelineFacade.ts:28-47",
+        "test/unit/RecipePipelineFacadeStrict.test.ts:38-38",
+        "test/unit/RecipePipelineFacadeStrict.test.ts:39-48"
+      ],
+      "fingerprint": "5e9fa6d0ab64fc563915048dde1137c050c263256a324abaafda67b0ef67b8c4"
+    },
+    {
+      "key": "strict/ok/2",
+      "title": "提交私有候选",
+      "edge": "E-22-02",
+      "caseRef": null,
+      "entry": "A-b14c904f2941",
+      "grade": "仅源码推导",
+      "limit": "观察通过上游检查的分支。测试未逐项断言所有前置状态。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts:277-296",
+        "lib/recipe-pipeline/generate/strict/StrictPrivateCorpusRuntime.ts:778-795",
+        "lib/recipe-pipeline/generate/strict/StrictPrivateCorpusRuntime.ts:778-790"
+      ],
+      "fingerprint": "1707e6a50316453641339def92f019e9dd6b6a190b56473e7fc4292cd59b5ff4"
+    },
+    {
+      "key": "strict/ok/3",
+      "title": "检查发布回执",
+      "edge": "E-22-03",
+      "caseRef": null,
+      "entry": "A-b14c904f2941",
+      "grade": "间接覆盖",
+      "limit": "最终状态与后续日志间接覆盖封存。这里的局部判断直接见源码。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/strict/StrictPrivateCorpusRuntime.ts:794-810",
+        "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts:730-748",
+        "lib/shared/knowledge-write-receipt.ts:4-47",
+        "test/integration/StrictRecipePipelineFacade.integration.test.ts:145-160",
+        "test/integration/StrictRecipePipelineFacade.integration.test.ts:211-220"
+      ],
+      "fingerprint": "c0824e1a632ee15f24196b4f035fd13736e98ef2bfd9ea921993aaca44854f23"
+    },
+    {
+      "key": "strict/ok/4",
+      "title": "核对公开路由",
+      "edge": "E-22-04",
+      "caseRef": null,
+      "entry": "A-b14c904f2941",
+      "grade": "直接断言",
+      "limit": "日志顺序可查。旧值匹配条件取自比较函数。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts:902-920",
+        "lib/recipe-pipeline/generate/strict/PublicRouteCas.ts:55-88",
+        "lib/recipe-pipeline/generate/strict/StrictProductionJournal.ts:21-39",
+        "test/integration/StrictRecipePipelineFacade.integration.test.ts:211-220"
+      ],
+      "fingerprint": "368dba453bb9c74431c678097d100d751bce396cf6d9008e068a0cc70c75fe91"
+    },
+    {
+      "key": "strict/ok/5",
+      "title": "切换并封账",
+      "edge": "E-22-05",
+      "caseRef": null,
+      "entry": "A-b14c904f2941",
+      "grade": "直接断言",
+      "limit": "集成测试断言日志与报告。另一用例单独检查写回哈希，未按关键词查询。",
+      "anchors": [
+        "lib/recipe-pipeline/generate/strict/PublicRouteCas.ts:65-88",
+        "lib/recipe-pipeline/generate/strict/StrictColdStartOrchestrator.ts:913-942",
+        "lib/recipe-pipeline/generate/strict/StrictProductionJournal.ts:21-39",
+        "test/integration/StrictRecipePipelineFacade.integration.test.ts:145-160",
+        "test/integration/StrictRecipePipelineFacade.integration.test.ts:211-220",
+        "test/unit/StrictResetAndPublicCas.test.ts:249-249",
+        "test/unit/StrictResetAndPublicCas.test.ts:250-250"
+      ],
+      "fingerprint": "fb59d78406c1bf7e1ecaacd0bba92219b0588d0f36ba0db5ee63bb7fb1720dc7"
+    },
+    {
+      "key": "search/hit/1",
+      "title": "构建索引",
+      "edge": "E-21-02",
+      "caseRef": null,
+      "entry": null,
+      "grade": "直接断言",
+      "limit": "断言直接检查索引数量和指定编号。容器工厂只用来对照宿主接线。此组从集成测试的引擎入口进入。",
+      "anchors": [
+        "test/integration/SearchPipeline.test.ts:206-230",
+        "lib/injection/modules/KnowledgeRetrievalModule.ts:23-39",
+        "test/integration/SearchPipeline.test.ts:124-151",
+        "test/integration/SearchPipeline.test.ts:225-225",
+        "test/integration/SearchPipeline.test.ts:227-227",
+        "test/integration/SearchPipeline.test.ts:230-230"
+      ],
+      "fingerprint": "913b8e9ebeae77c66fb788a767cd017138523cf8e6a37a2a2304150768d9901e"
+    },
+    {
+      "key": "search/hit/2",
+      "title": "查询与验号",
+      "edge": "E-21-02",
+      "caseRef": null,
+      "entry": null,
+      "grade": "直接断言",
+      "limit": "直接检查目标编号与首项。未检查所有命中项，也没有 HTTP 请求。",
+      "anchors": [
+        "test/integration/SearchPipeline.test.ts:240-246",
+        "test/integration/SearchPipeline.test.ts:157-167",
+        "test/integration/SearchPipeline.test.ts:242-242",
+        "test/integration/SearchPipeline.test.ts:243-243",
+        "test/integration/SearchPipeline.test.ts:244-244",
+        "test/integration/SearchPipeline.test.ts:245-245"
+      ],
+      "fingerprint": "78fde30e9db7f22c7fc425c1402f70dd4e5bfc20a6535ec91a5a20db56e2da07"
+    },
+    {
+      "key": "search/absent/1",
+      "title": "构建索引",
+      "edge": "E-21-02",
+      "caseRef": null,
+      "entry": null,
+      "grade": "直接断言",
+      "limit": "断言直接检查索引数量和指定编号。容器工厂只用来对照宿主接线。此组从集成测试的引擎入口进入。",
+      "anchors": [
+        "test/integration/SearchPipeline.test.ts:206-230",
+        "lib/injection/modules/KnowledgeRetrievalModule.ts:23-39",
+        "test/integration/SearchPipeline.test.ts:124-151",
+        "test/integration/SearchPipeline.test.ts:225-225",
+        "test/integration/SearchPipeline.test.ts:227-227",
+        "test/integration/SearchPipeline.test.ts:230-230"
+      ],
+      "fingerprint": "913b8e9ebeae77c66fb788a767cd017138523cf8e6a37a2a2304150768d9901e"
+    },
+    {
+      "key": "search/absent/2",
+      "title": "查询与验号",
+      "edge": "E-21-02",
+      "caseRef": null,
+      "entry": null,
+      "grade": "直接断言",
+      "limit": "直接断言结果缺少这个编号。不能推断其他条目均未命中。",
+      "anchors": [
+        "test/integration/SearchPipeline.test.ts:257-261",
+        "test/integration/SearchPipeline.test.ts:206-217",
+        "test/integration/SearchPipeline.test.ts:260-260"
+      ],
+      "fingerprint": "78fde30e9db7f22c7fc425c1402f70dd4e5bfc20a6535ec91a5a20db56e2da07"
+    },
+    {
+      "key": "search/empty/1",
+      "title": "构建索引",
+      "edge": "E-21-02",
+      "caseRef": null,
+      "entry": null,
+      "grade": "直接断言",
+      "limit": "断言直接检查索引数量和指定编号。容器工厂只用来对照宿主接线。此组从集成测试的引擎入口进入。",
+      "anchors": [
+        "test/integration/SearchPipeline.test.ts:206-230",
+        "lib/injection/modules/KnowledgeRetrievalModule.ts:23-39",
+        "test/integration/SearchPipeline.test.ts:124-151",
+        "test/integration/SearchPipeline.test.ts:225-225",
+        "test/integration/SearchPipeline.test.ts:227-227",
+        "test/integration/SearchPipeline.test.ts:230-230"
+      ],
+      "fingerprint": "913b8e9ebeae77c66fb788a767cd017138523cf8e6a37a2a2304150768d9901e"
+    },
+    {
+      "key": "search/empty/2",
+      "title": "核对空集合",
+      "edge": "E-21-06",
+      "caseRef": null,
+      "entry": null,
+      "grade": "直接断言",
+      "limit": "直接断言引擎返回空集合。由此不能推断任何编号被删除或弃用。",
+      "anchors": [
+        "test/integration/SearchPipeline.test.ts:263-267",
+        "test/integration/SearchPipeline.test.ts:263-267",
+        "test/integration/SearchPipeline.test.ts:265-265",
+        "test/integration/SearchPipeline.test.ts:266-266"
+      ],
+      "fingerprint": "78fde30e9db7f22c7fc425c1402f70dd4e5bfc20a6535ec91a5a20db56e2da07"
+    },
+    {
+      "key": "semantic/sparse/1",
+      "title": "请求语义检索",
+      "edge": "E-16-03",
+      "caseRef": null,
+      "entry": "A-6a37b1ccbcde",
+      "grade": "仅源码推导",
+      "limit": "此处只展示三例共用的请求。各自的模式与使用字段见后续步骤。",
+      "anchors": [
+        "lib/http/routes/search.ts:197-216",
+        "test/unit/SearchRouteTelemetry.test.ts:74-78"
+      ],
+      "fingerprint": "522af739277929147920e2a36c97cdc5e546028b4616c42f3a025aa669fd8061"
+    },
+    {
+      "key": "semantic/sparse/2",
+      "title": "读取本次结果",
+      "edge": "E-16-04",
+      "caseRef": "index/2",
+      "entry": "A-6a37b1ccbcde",
+      "grade": "直接断言",
+      "limit": "真实路由消费测试替身的引擎与统计结果。核实字段投影，没有调用真实嵌入服务。",
+      "anchors": [
+        "lib/http/routes/search.ts:371-418",
+        "lib/http/routes/search.ts:209-216",
+        "lib/http/routes/search.ts:363-376",
+        "test/unit/SearchRouteTelemetry.test.ts:150-150",
+        "test/unit/SearchRouteTelemetry.test.ts:151-159",
+        "test/unit/SearchRouteTelemetry.test.ts:160-163"
+      ],
+      "fingerprint": "522af739277929147920e2a36c97cdc5e546028b4616c42f3a025aa669fd8061"
+    },
+    {
+      "key": "semantic/vector/1",
+      "title": "请求语义检索",
+      "edge": "E-16-03",
+      "caseRef": null,
+      "entry": "A-6a37b1ccbcde",
+      "grade": "仅源码推导",
+      "limit": "此处只展示三例共用的请求。各自的模式与使用字段见后续步骤。",
+      "anchors": [
+        "lib/http/routes/search.ts:197-216",
+        "test/unit/SearchRouteTelemetry.test.ts:74-78"
+      ],
+      "fingerprint": "522af739277929147920e2a36c97cdc5e546028b4616c42f3a025aa669fd8061"
+    },
+    {
+      "key": "semantic/vector/2",
+      "title": "读取本次结果",
+      "edge": "E-16-04",
+      "caseRef": null,
+      "entry": "A-6a37b1ccbcde",
+      "grade": "直接断言",
+      "limit": "真实路由消费测试替身的引擎与统计结果。核实字段投影，没有调用真实嵌入服务。",
+      "anchors": [
+        "lib/http/routes/search.ts:371-418",
+        "lib/http/routes/search.ts:209-216",
+        "lib/http/routes/search.ts:363-376",
+        "test/unit/SearchRouteTelemetry.test.ts:81-81",
+        "test/unit/SearchRouteTelemetry.test.ts:82-97",
+        "test/unit/SearchRouteTelemetry.test.ts:102-112"
+      ],
+      "fingerprint": "522af739277929147920e2a36c97cdc5e546028b4616c42f3a025aa669fd8061"
+    },
+    {
+      "key": "semantic/legacy/1",
+      "title": "请求语义检索",
+      "edge": "E-16-03",
+      "caseRef": null,
+      "entry": "A-6a37b1ccbcde",
+      "grade": "仅源码推导",
+      "limit": "此处只展示三例共用的请求。各自的模式与使用字段见后续步骤。",
+      "anchors": [
+        "lib/http/routes/search.ts:197-216",
+        "test/unit/SearchRouteTelemetry.test.ts:74-78"
+      ],
+      "fingerprint": "522af739277929147920e2a36c97cdc5e546028b4616c42f3a025aa669fd8061"
+    },
+    {
+      "key": "semantic/legacy/2",
+      "title": "主引擎抛错",
+      "edge": "E-16-05",
+      "caseRef": "fallback/0",
+      "entry": "A-6a37b1ccbcde",
+      "grade": "间接覆盖",
+      "limit": "用例指定异常和两个空集合，最后检查实际模式。",
+      "anchors": [
+        "lib/http/routes/search.ts:217-244",
+        "test/unit/SearchRouteTelemetry.test.ts:268-275",
+        "test/unit/SearchRouteTelemetry.test.ts:281-292"
+      ],
+      "fingerprint": "522af739277929147920e2a36c97cdc5e546028b4616c42f3a025aa669fd8061"
+    },
+    {
+      "key": "semantic/legacy/3",
+      "title": "合并兼容结果",
+      "edge": "E-16-06",
+      "caseRef": null,
+      "entry": "A-6a37b1ccbcde",
+      "grade": "直接断言",
+      "limit": "直接断言 HTTP 状态、兼容模式与计数。零条来自夹具输入，不能外推到其他查询。",
+      "anchors": [
+        "lib/http/routes/search.ts:224-264",
+        "lib/http/routes/search.ts:285-296",
+        "lib/http/routes/search.ts:346-354",
+        "lib/http/routes/search.ts:439-468",
+        "test/unit/SearchRouteTelemetry.test.ts:268-275",
+        "test/unit/SearchRouteTelemetry.test.ts:279-279",
+        "test/unit/SearchRouteTelemetry.test.ts:280-280",
+        "test/unit/SearchRouteTelemetry.test.ts:281-292",
+        "test/unit/SearchRouteTelemetry.test.ts:295-300"
+      ],
+      "fingerprint": "522af739277929147920e2a36c97cdc5e546028b4616c42f3a025aa669fd8061"
+    }
+  ]
+}

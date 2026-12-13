@@ -1,5 +1,5 @@
 {
-  "signature": "4fc6be74870ab107c8f3d7f3923751c41290d93ac2fdb6366ae86bfed1815524",
+  "signature": "53ef38e54ed260fffa67bf66ee7282ab08293e2f17e97bb59dfc65a5e40ce912",
   "conditions": [
     {
       "document": "02",
@@ -491,7 +491,7 @@
       ],
       "hit": {
         "x": 698,
-        "y": 480,
+        "y": 481,
         "list": false,
         "id": "E-06-08",
         "visible": true
@@ -1013,7 +1013,7 @@
       "test": null,
       "hit": {
         "x": 456,
-        "y": 481,
+        "y": 480,
         "list": false,
         "id": "E-12-06",
         "visible": true
@@ -1035,7 +1035,7 @@
       "test": null,
       "hit": {
         "x": 655,
-        "y": 481,
+        "y": 480,
         "list": false,
         "id": "E-12-02",
         "visible": true
@@ -1056,7 +1056,7 @@
       "test": null,
       "hit": {
         "x": 456,
-        "y": 481,
+        "y": 480,
         "list": false,
         "id": "E-12-06",
         "visible": true
@@ -1081,7 +1081,7 @@
       ],
       "hit": {
         "x": 870,
-        "y": 480,
+        "y": 481,
         "list": false,
         "id": "E-12-04",
         "visible": true
@@ -1106,7 +1106,7 @@
       ],
       "hit": {
         "x": 883,
-        "y": 480,
+        "y": 481,
         "list": false,
         "id": "E-12-04",
         "visible": true
@@ -1127,7 +1127,7 @@
       "test": null,
       "hit": {
         "x": 421,
-        "y": 480,
+        "y": 481,
         "list": false,
         "id": "E-12-03",
         "visible": true
@@ -1260,7 +1260,7 @@
       ],
       "hit": {
         "x": 681,
-        "y": 481,
+        "y": 480,
         "list": false,
         "id": "E-14-01",
         "visible": true
@@ -1285,7 +1285,7 @@
       ],
       "hit": {
         "x": 898,
-        "y": 480,
+        "y": 481,
         "list": false,
         "id": "E-14-03",
         "visible": true
@@ -1310,7 +1310,7 @@
       ],
       "hit": {
         "x": 723,
-        "y": 480,
+        "y": 481,
         "list": false,
         "id": "E-14-04",
         "visible": true
@@ -1334,7 +1334,7 @@
       ],
       "hit": {
         "x": 1116,
-        "y": 481,
+        "y": 480,
         "list": false,
         "id": "E-14-06",
         "visible": true
@@ -1359,7 +1359,7 @@
       ],
       "hit": {
         "x": 414,
-        "y": 480,
+        "y": 481,
         "list": false,
         "id": "E-14-09",
         "visible": true
@@ -1384,7 +1384,7 @@
       ],
       "hit": {
         "x": 605,
-        "y": 480,
+        "y": 481,
         "list": false,
         "id": "E-14-08",
         "visible": true
@@ -1405,7 +1405,7 @@
       "test": null,
       "hit": {
         "x": 456,
-        "y": 481,
+        "y": 480,
         "list": false,
         "id": "E-14-07",
         "visible": true
@@ -2632,7 +2632,7 @@
       ],
       "hit": {
         "x": 898,
-        "y": 480,
+        "y": 481,
         "list": false,
         "id": "E-14-03",
         "visible": true
@@ -2658,7 +2658,7 @@
       ],
       "hit": {
         "x": 605,
-        "y": 480,
+        "y": 481,
         "list": false,
         "id": "E-14-08",
         "visible": true
@@ -2976,7 +2976,7 @@
       ],
       "hit": {
         "x": 41,
-        "y": 440,
+        "y": 439,
         "list": true,
         "id": "E-14-08",
         "visible": true
@@ -3109,7 +3109,7 @@
       ],
       "hit": {
         "x": 19,
-        "y": 387,
+        "y": 388,
         "list": true,
         "id": "E-14-03",
         "visible": true
@@ -3187,7 +3187,7 @@
       ],
       "hit": {
         "x": 19,
-        "y": 388,
+        "y": 387,
         "list": true,
         "id": "E-22-03",
         "visible": true
@@ -3198,7 +3198,7 @@
   "images": {
     "entry": {
       "path": "proof/reading/after/entry.jpg",
-      "hash": "70cd17e5502b42660677eb084834440f593357214071ee0b565c4c37662ce142",
+      "hash": "07551cbb28204e372872c2d18ad4bf32d7074b02aba941c54e13d1740fa98301",
       "size": {
         "width": 1440,
         "height": 900
@@ -3207,7 +3207,7 @@
     },
     "files": {
       "path": "proof/reading/after/files.jpg",
-      "hash": "099dbd9193896e48db1f94fc1ae3dce4fbfd5e3cada239ae1bf8ea7b76b4b03c",
+      "hash": "fd708c722e9ba51ef648fa9a5af4bbfb22893fb6d7c9a021b55029feb06bed01",
       "size": {
         "width": 1440,
         "height": 900
@@ -3216,7 +3216,7 @@
     },
     "return": {
       "path": "proof/reading/after/return.jpg",
-      "hash": "eee65eb4e65de9a14519fc3eb6dc2d68edf822882321c5fafc886c6ebc69ac8a",
+      "hash": "bfb85b0d5b7ac87263f397e3abeab2f206551997e7616320134bc673dfb86e2b",
       "size": {
         "width": 1440,
         "height": 900
@@ -3225,7 +3225,7 @@
     },
     "return720": {
       "path": "proof/reading/after/return720.jpg",
-      "hash": "6febdb88b86e7c88e7db8fb85b8543ffc2dde2d767ebd8814e8f255006e38719",
+      "hash": "d73b5d19d8c65cb5c25014d735ca805fe8e28f1e1e550f9bc886dc8fa64273e0",
       "size": {
         "width": 1280,
         "height": 720
@@ -3234,7 +3234,7 @@
     },
     "mobile": {
       "path": "proof/reading/after/mobile.jpg",
-      "hash": "f8d10f92c09c583438eb734c7c84b55360f4bcea014d800cc21deaea39c46b4f",
+      "hash": "85102b388bcd217b94751d9048a40251255c63150e5ec5bfaaa6bec5bfd5852e",
       "size": {
         "width": 390,
         "height": 844
@@ -4734,6 +4734,44 @@
     {
       "width": 1440,
       "before": [
+        161,
+        528
+      ],
+      "normal": [
+        301,
+        528
+      ],
+      "modified": [
+        301,
+        427.984375
+      ],
+      "meta": [
+        301,
+        528
+      ]
+    },
+    {
+      "width": 1280,
+      "before": [
+        246,
+        528
+      ],
+      "normal": [
+        386,
+        528
+      ],
+      "modified": [
+        386,
+        427.984375
+      ],
+      "meta": [
+        386,
+        528
+      ]
+    },
+    {
+      "width": 865,
+      "before": [
         138,
         528
       ],
@@ -4751,59 +4789,21 @@
       ]
     },
     {
-      "width": 1280,
-      "before": [
-        222,
-        528
-      ],
-      "normal": [
-        362,
-        528
-      ],
-      "modified": [
-        362,
-        427.984375
-      ],
-      "meta": [
-        362,
-        528
-      ]
-    },
-    {
-      "width": 865,
-      "before": [
-        114,
-        528
-      ],
-      "normal": [
-        254,
-        528
-      ],
-      "modified": [
-        254,
-        427.984375
-      ],
-      "meta": [
-        254,
-        528
-      ]
-    },
-    {
       "width": 390,
       "before": [
-        249,
+        273,
         246
       ],
       "normal": [
-        389,
+        413,
         246
       ],
       "modified": [
-        389,
+        413,
         199.390625
       ],
       "meta": [
-        389,
+        413,
         246
       ]
     }
@@ -4812,7 +4812,7 @@
   "uniqueEntries": 207,
   "mobile": {
     "x": 99.32499694824219,
-    "y": 327.74688720703125,
+    "y": 327.54376220703125,
     "width": 191.34999084472656,
     "height": 65.3499755859375
   }

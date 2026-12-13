@@ -13,7 +13,7 @@ npm run dev
 
 终端会打印本机空闲端口。访问输出的地址，服务仅绑定本机环回地址。可用 `PORT` 指定端口，编辑正典后重新构建并刷新。已构建的 `dist/` 只含五个静态文件，可整体移到另一台机器用本地静态 HTTP 服务打开。若同时携带 `scripts/serve.mjs` 并保持目录结构，直接运行 `node scripts/serve.mjs` 即可，无需安装依赖。浏览器用 fetch 加载图谱数据，请勿双击 HTML。内容含经筛选的本地源码片段，交付范围按源码权限管理。
 
-本轮变化见 [阅读设计与验收](plans/reading-review.md)。[五组等尺寸截图](proof/reading/compare.html) 可直接离线切换。上一版已[保留归档](plans/archive/README.md)。
+本轮新增 [业务推演](plans/flows-review.md)。从首页或相关专题打开，直接地址为 `#/flows`。上一轮见 [阅读设计与验收](plans/reading-review.md)。[五组等尺寸截图](proof/reading/compare.html) 可直接离线切换。上一版已[保留归档](plans/archive/README.md)。
 
 ## 第一次读
 
@@ -23,6 +23,15 @@ npm run dev
 4. [设计原则](maps/principles/README.md)　用失败分支解释架构取舍。
 
 从 [CLI 样板](maps/02/README.md) 切到 [文件图](maps/02/file-dependencies.md)，检索 `runGenerateWorkflow`，选择导入成员查看在哪个函数使用。点节点查看相邻关系，进入全库探索，再点另一个文件继续。全库模式的「全图」显示当前文件的全部直接关系，避免把 445 个文件挤在一屏。专题页的「全图」包括该专题所有选定文件。跨进程启动、容器按名取值和事件回调不伪造 import。
+
+## 从发起任务到知识可见
+
+1. 从「业务推演」的首扫组比较 `coldstart --wait` 与 `POST /api/v1/jobs/bootstrap`。再把对照改成「HTTP 零成功」，查看同为 `completed_with_errors` 时，`summary.completed` 如何影响后台终态。
+2. 在「取消与迟到」选 A 的回调，互换两例。上轨看调用者，下轨看会话和结果。左右方向键逐步查看，Home 和 End 跳到两端。手机可点时间轴右侧的前后箭头。
+3. 点「查证」切换源码、断言与合同。从原图、声明、处理函数或独立行段点「返回推演」。链接保留两侧情境、具体步骤和页签。同一 E 编号出现多次时，`at` 区分第几次回调。
+4. 推演页使用 ⌘ K 或 Ctrl K 搜索问题、字段或编号，试试 `ai-unavailable`、`E-14-08` 与 `KNOWLEDGE_WRITE_RECEIPT_UNAVAILABLE`。按 Esc 返回。
+
+[步骤台账](plans/flows.json) 按每个时刻标出依据和限制。[浏览器回执](proof/flows/report.json) 记录实际点选路径。测试来自产品基线的静态阅读，推演不会执行产品操作。
 
 ## 查证一个容易误解的结论
 
@@ -54,7 +63,7 @@ npm run dev
 | `npm run check:structure` | 文件、路由、图源、符号、边号、断言、链接及台账一致性 |
 | `npm run check:current` | 对照跟踪路径库存、逐文件锁和每篇依赖指纹 |
 | `npm run build` | 从 Markdown、JSON 图源和 AST 生成静态站点，打包本地 ELK 与图标 |
-| `npm run check:browser` | 基于当前 dist 启动独立临时 Chrome，生成逐图及逐条件回执和五组对照图。保留 proof/reading/before 内的历史样本 |
+| `npm run check:browser` | 基于当前 dist 启动独立临时 Chrome，生成逐图、逐条件和推演回执，更新五组对照图与八张推演截图。保留 proof/reading/before 内的历史样本 |
 | `npm run check:diagrams` | 检查已有回执是否匹配当前正典、源码、阅读器、浏览器用例与截图 |
 | `npm run check` | 联合执行以上检查，包含构建后真实浏览器验收 |
 | `npm run refresh:ledger` | 仅在已复审且指纹匹配时更新可派生的台账和 Markdown 离线表 |

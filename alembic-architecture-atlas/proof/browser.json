@@ -1,5 +1,5 @@
 {
-  "signature": "4fc6be74870ab107c8f3d7f3923751c41290d93ac2fdb6366ae86bfed1815524",
+  "signature": "53ef38e54ed260fffa67bf66ee7282ab08293e2f17e97bb59dfc65a5e40ce912",
   "status": "pass",
   "views": [
     {
@@ -3314,17 +3314,19 @@
     "同向类型与动态引用分别显示",
     "跨中心文件的邻接边可以从证据返回原图",
     "情境总表检索与条件定位",
-    "移动端步骤列表查证和代码横向滚动容器"
+    "移动端步骤列表查证和代码横向滚动容器",
+    "业务推演全部步骤与证据、双轨互换和原图回跳"
   ],
   "screenshots": {
-    "proof/home.jpg": "578fabf1634f4b0bdad9560980110a886bbc48c4eb6e1df7c1556e46df14d423",
-    "proof/story.jpg": "7dacff74f3a9d63511794d75751b9f8c7f08241505ea87c446b7c2d4ecac230e",
-    "proof/files.jpg": "40630f471f6f5688140f2babce2d53d3a2be3bfb129ba940177f3c7adacef3ce",
-    "proof/mobile.jpg": "f0cb0c77e319dcd5756584cc8c270720dd3982d7968aee03b28f93e1cb13a600",
-    "proof/mobile-home.jpg": "0c418583e7d31600689714e2eca1605a2aa1a6a2f1cce1f9eadea1881c2579e0",
-    "proof/tablet.jpg": "3f29e32fe3197b6387538cac4b5e9e4ddeeef3a47fbcf6cc3535227b813d8c03"
+    "proof/home.jpg": "15ad0d1f3a895f36fcc850b16aa112c7cc5bf40e5c1e550eafcf9111a7b561b3",
+    "proof/story.jpg": "abdd3dc8289113b4fa9bdef8d2eabdd6603b6d48375fac1f08345f00189784d1",
+    "proof/files.jpg": "50dcb785b996476b3913973b5e4c573b950248d5dad6a01458832da19bfe2de7",
+    "proof/mobile.jpg": "1315c9ae7a70bd29043b141ac9f2c36789341e02ccc6c88c3fb0a4688ec91202",
+    "proof/mobile-home.jpg": "02b143257a8e2e8ce1a800ecb2c7e4c01ffbcfc4117628660001c202f6389778",
+    "proof/tablet.jpg": "66145036064854e5862a38df31f1f2ddb35e006d7e49fa6bb67a2dbea274d09b"
   },
   "issues": [],
   "browser": "158.0.8127.109",
-  "reading": "8b2ff563de667418a49e92ae98dfd50dc32bc58dd4ed32b5c024e3f7f5ba106c"
+  "reading": "ee10c34c3571f31ae627d5957c5418948be1f818c6fd9b2a945f2663d4cbce3b",
+  "flows": "eaa7cab5832e56fdadd77d9c09d53a1c12712c45653c6aabb670c91cdd94142a"
 }

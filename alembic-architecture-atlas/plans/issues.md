@@ -33,6 +33,15 @@
 |P22|[初始化汇总](../../lib/cli/SetupService.ts#L209)将未抛错的步骤默认记为 ok。向量步骤[返回 skipped 或 warning](../../lib/cli/SetupService.ts#L745)时可能一并计入。|用户看到「全部成功」时仍需检查实际向量状态。用服务未注册、已存在索引和运行时异常三个输入分别验证。|
 
 
+## 业务推演复核 · 2026-12-13
+
+|编号|可复核的位置与现象|判读范围与建议|
+|---|---|---|
+|P23|[presentProjectContextColdStartResponse](../../lib/project-facts/ProjectContextPresenters.ts#L33) 对 `autoSkills`、`bootstrapCandidates` 给出固定的 `status: 'filling'` 和 `created: 0`。[ColdStartWorkflow](../../lib/recipe-pipeline/generate/ColdStartWorkflow.ts#L336) 在 `skipAsyncFill` 为真时跳过派发，仍可返回这份初始报告。|初始报告无法证明有填充任务在运行。P02 说明命令开关，P11 是重扫的另一种展示逻辑。建议组合检查跳过派发、仍有维度和实际候选数量。|
+|P24|[knowledge 路由 batch-publish](../../lib/http/routes/knowledge.ts#L509) 正常返回时填写 `success: true` 和 `publication.confirmed: true`。[unknownWriteSummary](../../lib/http/routes/knowledge.ts#L720) 在全部缺回执时给出 `partial: false`。[零成功断言](../../test/unit/KnowledgeWriteReceiptBoundary.test.ts#L163) 同时要求 `published: []`、`successCount: 0`、`unknownCount: 2`。|这是控制器确认语义。消费方若据此宣告两项都可见，会误读结果。按编号回读未知项，并分别展示已获回执、未知数与检索刷新结果。|
+
+P03 的轮询计数、P11 的重扫展示、P12 的执行条件缺失、P13 的路径差集和 P20 的兼容计数仍适用。本次只记录证据。没有运行 CLI、写库、修补产品实现或替产品作出恢复决定。
+
 ## 计数口径
 
 P06、P07、P08 合计 8 处字面量引用未能映射到跟踪源码。这些位置全部属于脚本和测试。另有 [CLI 依赖探测](../../bin/cli.ts#L1725) 与 [Skill 钩子加载](../../lib/service/skills/SkillHooks.ts#L417) 使用变量路径，单列在文件索引的解析边界，不计入字面量边。索引不执行这些表达式。
