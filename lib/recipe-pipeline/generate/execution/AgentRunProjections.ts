@@ -25,13 +25,25 @@ export interface ToolCallRecord {
   [key: string]: unknown;
 }
 
+// 仅约束宿主实际读取的字段，其他策略附加信息保留为 unknown。
+interface DimensionArtifact extends Partial<GenerateDimensionAnalysisReport> {
+  [key: string]: unknown;
+}
+interface PhaseResult {
+  reply?: string;
+  action?: string;
+  artifact?: DimensionArtifact;
+  toolCalls?: ToolCallRecord[];
+  [key: string]: unknown;
+}
+
 export interface AgentResultLike {
   reply?: string;
   status?: AgentRunResult['status'];
   toolCalls?: ToolCallRecord[];
   tokenUsage?: { input: number; output: number };
   // Agent phase results are dynamic because strategies can attach different artifacts.
-  phases?: Record<string, { reply?: string; artifact?: Record<string, any>; [key: string]: any }>;
+  phases?: Record<string, PhaseResult>;
   degraded?: boolean;
   diagnostics?: AgentDiagnostics | null;
   efficiency?: AgentEfficiencySummary | null;
@@ -67,10 +79,10 @@ export interface GenerateDimensionProducerResult {
 
 export interface GenerateDimensionProjection {
   analyzeResult?: { reply?: string; [key: string]: unknown };
-  gateResult?: { action?: string; artifact?: Record<string, any>; [key: string]: unknown };
+  gateResult?: { action?: string; artifact?: DimensionArtifact; [key: string]: unknown };
   produceResult?: { reply?: string; toolCalls?: ToolCallRecord[]; [key: string]: unknown };
   analysisText: string;
-  artifact: Record<string, any>;
+  artifact: DimensionArtifact;
   runtimeToolCalls: ToolCallRecord[];
   combinedTokenUsage: { input: number; output: number };
   efficiency: AgentEfficiencySummary | null;
@@ -341,28 +353,27 @@ export function projectGenerateDimensionAgentOutput({
   const combinedTokenUsage = runResult?.tokenUsage || { input: 0, output: 0 };
   const efficiency =
     runResult?.efficiency || extractEfficiencyFromDiagnostics(runResult?.diagnostics) || null;
-  const rawReferencedFiles =
-    artifact.referencedFiles?.length > 0
-      ? artifact.referencedFiles
-      : [
-          ...new Set(
-            runtimeToolCalls.flatMap((tc: ToolCallRecord) => {
-              const a = tc?.args || tc?.params || {};
-              const files: string[] = [];
-              if (typeof a.filePath === 'string' && a.filePath.trim()) {
-                files.push(a.filePath.trim());
-              }
-              if (Array.isArray(a.filePaths)) {
-                for (const f of a.filePaths) {
-                  if (typeof f === 'string' && f.trim()) {
-                    files.push(f.trim());
-                  }
+  const rawReferencedFiles = artifact.referencedFiles?.length
+    ? artifact.referencedFiles
+    : [
+        ...new Set(
+          runtimeToolCalls.flatMap((tc: ToolCallRecord) => {
+            const a = tc?.args || tc?.params || {};
+            const files: string[] = [];
+            if (typeof a.filePath === 'string' && a.filePath.trim()) {
+              files.push(a.filePath.trim());
+            }
+            if (Array.isArray(a.filePaths)) {
+              for (const f of a.filePaths) {
+                if (typeof f === 'string' && f.trim()) {
+                  files.push(f.trim());
                 }
               }
-              return files;
-            })
-          ),
-        ];
+            }
+            return files;
+          })
+        ),
+      ];
   const referencedFilesNormalization = normalizeProjectScopeSourceRefsForRuntime(
     rawReferencedFiles,
     projectScopeSourceIdentities

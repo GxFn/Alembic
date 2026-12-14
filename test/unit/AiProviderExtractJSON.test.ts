@@ -2,6 +2,10 @@
  * AiProvider.extractJSON / _repairTruncatedArray 单元测试
  * 验证截断 JSON 回收能力 — 特别是代码字段含未转义引号的场景
  */
+import { z } from 'zod';
+
+const parsedItems = z.array(z.record(z.string(), z.unknown()));
+
 import { AiProvider } from '@alembic/agent/ai';
 
 // 构建一个最小实例（不需要真正的 chat 能力）
@@ -10,7 +14,7 @@ function makeProvider() {
 }
 
 describe('AiProvider.extractJSON', () => {
-  let provider;
+  let provider: ReturnType<typeof makeProvider>;
   beforeAll(() => {
     provider = makeProvider();
   });
@@ -32,7 +36,7 @@ describe('AiProvider.extractJSON', () => {
 
   test('尾部截断 — 基本场景', () => {
     const json = '[{"title":"A","code":"x"},{"title":"B","code":"y"},{"title":"C","co';
-    const result = provider.extractJSON(json, '[', ']');
+    const result = parsedItems.parse(provider.extractJSON(json, '[', ']'));
     expect(Array.isArray(result)).toBe(true);
     expect(result.length).toBe(2);
     expect(result[0].title).toBe('A');
@@ -41,7 +45,7 @@ describe('AiProvider.extractJSON', () => {
 
   test('尾部截断 — 在字符串中间断裂', () => {
     const json = '[{"title":"Complete","summary":"good item"},{"title":"Incom';
-    const result = provider.extractJSON(json, '[', ']');
+    const result = parsedItems.parse(provider.extractJSON(json, '[', ']'));
     expect(Array.isArray(result)).toBe(true);
     expect(result.length).toBe(1);
     expect(result[0].title).toBe('Complete');
@@ -50,7 +54,7 @@ describe('AiProvider.extractJSON', () => {
   test('尾部截断 — 代码字段含花括号', () => {
     const json =
       '[{"title":"ViewSetup","code":"func viewDidLoad() {\\n    super.viewDidLoad()\\n    setupUI()\\n}"},{"title":"Truncated","code":"func x() {';
-    const result = provider.extractJSON(json, '[', ']');
+    const result = parsedItems.parse(provider.extractJSON(json, '[', ']'));
     expect(Array.isArray(result)).toBe(true);
     expect(result.length).toBe(1);
     expect(result[0].title).toBe('ViewSetup');
@@ -59,7 +63,7 @@ describe('AiProvider.extractJSON', () => {
   test('尾部截断 — 嵌套数组 (headers/tags)', () => {
     const json =
       '[{"title":"A","headers":["#import <UIKit/UIKit.h>"],"tags":["ios","ui"]},{"title":"B","headers":["#import <Found';
-    const result = provider.extractJSON(json, '[', ']');
+    const result = parsedItems.parse(provider.extractJSON(json, '[', ']'));
     expect(Array.isArray(result)).toBe(true);
     expect(result.length).toBe(1);
     expect(result[0].title).toBe('A');
@@ -72,7 +76,7 @@ describe('AiProvider.extractJSON', () => {
     // obj2 的 code 值里有一个未转义的 " — 破坏了字符串边界追踪
     const obj2start = '{"title":"BadItem","code":"let s = "hello"';
     const json = `[${obj1},${obj2start}`;
-    const result = provider.extractJSON(json, '[', ']');
+    const result = parsedItems.parse(provider.extractJSON(json, '[', ']'));
     // 至少字符级路径或正则回退应该回收 obj1
     expect(Array.isArray(result)).toBe(true);
     expect(result.length).toBeGreaterThanOrEqual(1);
@@ -87,7 +91,7 @@ describe('AiProvider.extractJSON', () => {
       );
     }
     const complete = `[${items.join(',')},{"title":"Item5","summary":"de`;
-    const result = provider.extractJSON(complete, '[', ']');
+    const result = parsedItems.parse(provider.extractJSON(complete, '[', ']'));
     expect(Array.isArray(result)).toBe(true);
     expect(result.length).toBe(5);
     expect(result[4].title).toBe('Item4');
@@ -107,7 +111,7 @@ describe('AiProvider.extractJSON', () => {
 
   test('尾逗号修复', () => {
     const json = '[{"title":"A",},{"title":"B",},]';
-    const result = provider.extractJSON(json, '[', ']');
+    const result = parsedItems.parse(provider.extractJSON(json, '[', ']'));
     expect(Array.isArray(result)).toBe(true);
     expect(result.length).toBe(2);
   });
@@ -131,7 +135,7 @@ describe('AiProvider.extractJSON', () => {
 
     const truncated = `[${recipe1},${recipe2},{"title":"BDBilibiliVideoCell {`;
 
-    const result = provider.extractJSON(truncated, '[', ']');
+    const result = parsedItems.parse(provider.extractJSON(truncated, '[', ']'));
     expect(Array.isArray(result)).toBe(true);
     expect(result.length).toBe(2);
     expect(result[0].title).toBe('BDBilibiliVideoPlayerView Init');

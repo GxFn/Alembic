@@ -37,10 +37,11 @@ function createMockRepo() {
   return {
     create: vi.fn(),
     findById: vi.fn(),
-    find: vi.fn((_filter?: { status?: string }) => []),
+    find: vi.fn((_filter?: { status?: string }): ProposalRecord[] => []),
     findExpiredObserving: vi.fn(() => []),
     findActive: vi.fn(() => []),
-    findByTarget: vi.fn(() => []),
+    findByTarget: vi.fn((): ProposalRecord[] => []),
+    deleteByTargetRecipeId: vi.fn(),
     startObserving: vi.fn(() => true),
     markExecuted: vi.fn(() => true),
     markRejected: vi.fn(() => true),

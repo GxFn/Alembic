@@ -1,16 +1,16 @@
-import AppRuntime from '../../lib/Bootstrap.js';
+import { createTestBootstrap } from '../fixtures/factory.js';
 
 describe('Integration: Complete Gateway Flow', () => {
-  let appRuntime;
-  let components;
+  type TestRuntime = Awaited<ReturnType<typeof createTestBootstrap>>;
+  let bootstrap: TestRuntime['bootstrap'];
+  let components: TestRuntime['components'];
 
   beforeAll(async () => {
-    appRuntime = new AppRuntime({ env: 'test' });
-    components = await appRuntime.initialize();
+    ({ bootstrap, components } = await createTestBootstrap());
   });
 
   afterAll(async () => {
-    await appRuntime.shutdown();
+    await bootstrap.shutdown();
   });
 
   describe('Full request flow', () => {
@@ -49,7 +49,7 @@ describe('Integration: Complete Gateway Flow', () => {
       });
 
       expect(result.success).toBe(true);
-      expect(result.data.recipeId).toBe('123');
+      expect(result.data).toMatchObject({ recipeId: '123' });
     });
 
     test('passes complete candidate data to the registered handler', async () => {

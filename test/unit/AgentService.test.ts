@@ -49,9 +49,7 @@ describe('AgentService', () => {
   });
 
   test('does not allow message metadata to select the runtime profile', async () => {
-    let capturedMessage: AgentMessage | null = null;
-    const execute = vi.fn().mockImplementation(async (message: AgentMessage) => {
-      capturedMessage = message;
+    const execute = vi.fn(async (_message: AgentMessage) => {
       return {
         reply: 'ok',
         toolCalls: [],
@@ -69,6 +67,8 @@ describe('AgentService', () => {
       expect.objectContaining({ id: 'chat', basePreset: 'chat', kind: 'compiled-agent-profile' }),
       expect.any(Object)
     );
+    expect(execute).toHaveBeenCalledOnce();
+    const capturedMessage = execute.mock.calls[0][0];
     expect(capturedMessage?.metadata).not.toHaveProperty('mode');
     expect(capturedMessage?.metadata).not.toHaveProperty('preset');
     expect(capturedMessage?.metadata).not.toHaveProperty('profile');

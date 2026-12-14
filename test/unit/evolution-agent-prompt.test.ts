@@ -120,7 +120,7 @@ describe('buildEvolverPrompt', () => {
     expect(prompt).toContain('35/100');
     expect(prompt).toContain('decay');
     expect(prompt).toContain('Trigger: ✅');
-    expect(prompt).toContain('20%'); // symbolsAlive 0.2
+    expect(prompt).toContain('符号存活: 0.2');
     expect(prompt).toContain('符号存活率低于阈值');
   });
 

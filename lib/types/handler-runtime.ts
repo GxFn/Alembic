@@ -24,7 +24,7 @@ import type {
  * lightweight ServiceContainer interface in agent tools.
  */
 export interface McpServiceContainer {
-  get<T = any>(name: string): T;
+  get<T = unknown>(name: string): T;
   getServiceNames?(): string[];
   singletons?: Record<string, unknown>;
 }

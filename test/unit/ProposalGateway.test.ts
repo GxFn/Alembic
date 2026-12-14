@@ -57,17 +57,23 @@ function createMockProposalRepo(opts: { hasDuplicate?: boolean } = {}) {
 
 function createMockLifecycle() {
   return {
-    transition: vi.fn(async () => ({ success: true })),
+    transition: vi.fn(
+      async (): Promise<{ success: boolean; error?: string }> => ({ success: true })
+    ),
   };
 }
 
 function createMockKnowledgeRepo() {
   return {
-    findById: vi.fn(async (id: string) => ({
-      id,
-      title: `Recipe ${id}`,
-      stats: {},
-    })),
+    findById: vi.fn(
+      async (
+        id: string
+      ): Promise<{ id: string; title: string; stats: Record<string, unknown> } | null> => ({
+        id,
+        title: `Recipe ${id}`,
+        stats: {},
+      })
+    ),
     updateStats: vi.fn(async () => {}),
   };
 }

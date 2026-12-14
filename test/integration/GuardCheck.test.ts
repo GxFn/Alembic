@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 /**
  * Integration: GuardCheckEngine — Guard 规则检查引擎
  *
@@ -13,12 +14,18 @@ import { detectLanguage, GuardCheckEngine } from '@alembic/core/guard';
 import { createTestBootstrap } from '../fixtures/factory.js';
 
 describe('Integration: GuardCheckEngine', () => {
-  let bootstrap, components, db, engine;
+  type TestRuntime = Awaited<ReturnType<typeof createTestBootstrap>>;
+  let bootstrap: TestRuntime['bootstrap'];
+  let components: TestRuntime['components'];
+  let db: ReturnType<TestRuntime['components']['db']['getDb']>;
+  let engine: GuardCheckEngine;
 
   beforeAll(async () => {
     ({ bootstrap, components } = await createTestBootstrap());
     db = components.db.getDb();
-    engine = new GuardCheckEngine(db);
+    engine = new GuardCheckEngine(
+      components.db as ConstructorParameters<typeof GuardCheckEngine>[0]
+    );
   });
 
   afterAll(async () => {
@@ -43,7 +50,8 @@ describe('Integration: GuardCheckEngine', () => {
       ['README.md', 'markdown'],
       [null, 'unknown'],
     ])('detectLanguage(%s) → %s', (filePath, expected) => {
-      expect(detectLanguage(filePath)).toBe(expected);
+      // 显式覆盖 JavaScript 调用方传入 null 的边界。
+      expect(Reflect.apply(detectLanguage, undefined, [filePath])).toBe(expected);
     });
   });
 
@@ -60,6 +68,7 @@ describe('Integration: GuardCheckEngine', () => {
       const violations = engine.checkCode(code, 'objc');
       const found = violations.find((v) => v.ruleId === 'no-main-thread-sync');
       expect(found).toBeDefined();
+      assert.ok(found);
       expect(found.severity).toBe('error');
       expect(found.reasoning).toBeDefined();
       expect(found.reasoning.whatViolated).toBe('no-main-thread-sync');
@@ -72,6 +81,7 @@ describe('Integration: GuardCheckEngine', () => {
       const violations = engine.checkCode(code, 'objc');
       const found = violations.find((v) => v.ruleId === 'objc-dealloc-async');
       expect(found).toBeDefined();
+      assert.ok(found);
       expect(found.severity).toBe('error');
     });
 
@@ -81,6 +91,7 @@ describe('Integration: GuardCheckEngine', () => {
       const violations = engine.checkCode(code, 'objc');
       const found = violations.find((v) => v.ruleId === 'objc-block-retain-cycle');
       expect(found).toBeDefined();
+      assert.ok(found);
       expect(found.severity).toBe('warning');
     });
 
@@ -128,6 +139,7 @@ describe('Integration: GuardCheckEngine', () => {
       const violations = engine.checkCode(code, 'swift');
       const found = violations.find((v) => v.ruleId === 'main-thread-sync-swift');
       expect(found).toBeDefined();
+      assert.ok(found);
       expect(found.severity).toBe('error');
     });
 
@@ -154,6 +166,7 @@ describe('Integration: GuardCheckEngine', () => {
       const violations = engine.checkCode(code, 'javascript');
       const found = violations.find((v) => v.ruleId === 'js-no-eval');
       expect(found).toBeDefined();
+      assert.ok(found);
       expect(found.severity).toBe('error');
     });
 
@@ -169,6 +182,7 @@ describe('Integration: GuardCheckEngine', () => {
       const violations = engine.checkCode(code, 'javascript');
       const found = violations.find((v) => v.ruleId === 'js-no-console-log');
       expect(found).toBeDefined();
+      assert.ok(found);
       expect(found.severity).toBe('info');
     });
 
@@ -177,6 +191,7 @@ describe('Integration: GuardCheckEngine', () => {
       const violations = engine.checkCode(code, 'javascript');
       const found = violations.find((v) => v.ruleId === 'js-no-debugger');
       expect(found).toBeDefined();
+      assert.ok(found);
       expect(found.severity).toBe('error');
     });
 
@@ -203,6 +218,7 @@ describe('Integration: GuardCheckEngine', () => {
       const violations = engine.checkCode(code, 'python');
       const found = violations.find((v) => v.ruleId === 'py-no-exec');
       expect(found).toBeDefined();
+      assert.ok(found);
       expect(found.severity).toBe('error');
     });
 
@@ -239,6 +255,7 @@ describe('Integration: GuardCheckEngine', () => {
       const violations = engine.checkCode(code, 'objc');
       const found = violations.find((v) => v.ruleId === 'objc-kvo-missing-remove');
       expect(found).toBeDefined();
+      assert.ok(found);
       expect(found.severity).toBe('warning');
     });
 
@@ -305,6 +322,7 @@ describe('Integration: GuardCheckEngine', () => {
         (v) => v.ruleId === 'objc-cross-file-duplicate-category'
       );
       expect(found).toBeDefined();
+      assert.ok(found);
       expect(found.locations.length).toBe(2);
     });
 
@@ -363,6 +381,7 @@ describe('Integration: GuardCheckEngine', () => {
       const rules = engine.getRules('swift');
       const found = rules.find((r) => r.id === 'custom-no-todo');
       expect(found).toBeDefined();
+      assert.ok(found);
       expect(found.source).toBe('database');
     });
 
@@ -371,6 +390,7 @@ describe('Integration: GuardCheckEngine', () => {
       const violations = engine.checkCode(code, 'swift');
       const found = violations.find((v) => v.ruleId === 'custom-no-todo');
       expect(found).toBeDefined();
+      assert.ok(found);
       expect(found.message).toContain('TODO');
     });
 

@@ -75,7 +75,7 @@ describe('OpenAI 连通性', () => {
           toolChoice: 'required',
         });
         expect(result).toBeDefined();
-        console.log(`  [OpenAI tools] content: "${result.content?.substring(0, 80)}"`);
+        console.log(`  [OpenAI tools] content: "${result.text?.substring(0, 80)}"`);
         console.log(`  [OpenAI tools] functionCalls: ${result.functionCalls?.length ?? 0}`);
         if (result.functionCalls && result.functionCalls.length > 0) {
           expect(result.functionCalls[0].name).toBe('get_weather');
@@ -131,7 +131,7 @@ describe('DeepSeek 连通性', () => {
         toolSchemas: SIMPLE_TOOLS,
       });
       expect(result).toBeDefined();
-      console.log(`  [DeepSeek tools] content: "${result.content?.substring(0, 80)}"`);
+      console.log(`  [DeepSeek tools] content: "${result.text?.substring(0, 80)}"`);
       console.log(`  [DeepSeek tools] functionCalls: ${result.functionCalls?.length ?? 0}`);
       console.log(
         `  [DeepSeek tools] reasoningContent: ${result.reasoningContent ? 'present' : 'none'}`
@@ -181,7 +181,7 @@ describe('Google Gemini 连通性', () => {
         toolChoice: 'required',
       });
       expect(result).toBeDefined();
-      console.log(`  [Gemini tools] content: "${result.content?.substring(0, 80)}"`);
+      console.log(`  [Gemini tools] content: "${result.text?.substring(0, 80)}"`);
       console.log(`  [Gemini tools] functionCalls: ${result.functionCalls?.length ?? 0}`);
       if (result.functionCalls && result.functionCalls.length > 0) {
         expect(result.functionCalls[0].name).toBe('get_weather');

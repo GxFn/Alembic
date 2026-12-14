@@ -17,6 +17,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import type { AppRuntimeComponents } from '../../lib/Bootstrap.js';
 
 // ═══════════════════════════════════════════════════════
 //  Bootstrap Helper
@@ -25,12 +26,28 @@ import path from 'node:path';
 /**
  * 创建测试用 Bootstrap 实例（内存 SQLite、静默日志）
  */
+function isReady(
+  components: AppRuntimeComponents
+): components is AppRuntimeComponents &
+  Required<Pick<AppRuntimeComponents, 'db' | 'auditStore' | 'auditLogger' | 'gateway'>> {
+  return Boolean(
+    components.db && components.auditStore && components.auditLogger && components.gateway
+  );
+}
 export async function createTestBootstrap() {
   // 动态 import 避免顶层加载问题
   const { AppRuntime } = await import('../../lib/Bootstrap.js');
   const appRuntime = new AppRuntime({ env: 'test' });
   const components = await appRuntime.initialize();
-  return { bootstrap: appRuntime, components };
+  // 集成夹具依赖普通启动完成后的服务。严格启动的延迟初始化不能冒充就绪。
+  if (!isReady(components)) {
+    await appRuntime.shutdown();
+    throw new Error('Expected a fully initialized test runtime');
+  }
+  return {
+    bootstrap: appRuntime,
+    components,
+  };
 }
 
 // ═══════════════════════════════════════════════════════
@@ -46,7 +63,14 @@ export async function createTestBootstrap() {
  * @param [options.initialCommit=true] — 是否创建初始提交
  * @returns }
  */
-export function createTempGitRepo(options = {}) {
+export function createTempGitRepo(
+  options: {
+    withRemote?: boolean;
+    remoteName?: string;
+    remoteUrl?: string;
+    initialCommit?: boolean;
+  } = {}
+) {
   const {
     withRemote = false,
     remoteName = 'origin',
@@ -56,7 +80,7 @@ export function createTempGitRepo(options = {}) {
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'asd-test-git-'));
 
-  const exec = (cmd) => execSync(cmd, { cwd: tmpDir, stdio: 'pipe', encoding: 'utf8' });
+  const exec = (cmd: string) => execSync(cmd, { cwd: tmpDir, stdio: 'pipe', encoding: 'utf8' });
 
   exec('git init');
   exec('git config user.email "test@alembic.dev"');
@@ -120,7 +144,7 @@ export function createExpiredToken(payload = {}, secret = DEFAULT_TOKEN_SECRET) 
 // ═══════════════════════════════════════════════════════
 
 let _portBase =
-  3050 + (parseInt(process.env.VITEST_POOL_ID || process.env.JEST_WORKER_ID, 10) || 0) * 100;
+  3050 + (parseInt(process.env.VITEST_POOL_ID || process.env.JEST_WORKER_ID || '0', 10) || 0) * 100;
 
 /** 获取下一个可用测试端口（避免与其他测试文件冲突） */
 export function getTestPort() {

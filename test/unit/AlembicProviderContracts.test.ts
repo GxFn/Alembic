@@ -305,7 +305,9 @@ describe('Alembic provider contracts', () => {
       expect(payload.reasonCode).toBeUndefined();
     }
 
-    expect([...observedFailureKinds]).toEqual(expect.arrayContaining(representativeFailureKinds));
+    expect([...observedFailureKinds]).toEqual(
+      expect.arrayContaining([...representativeFailureKinds])
+    );
     expect([...observedFailureKinds]).toEqual(
       expect.arrayContaining([...CORE_D25_REQUIRED_FAILURE_KINDS])
     );

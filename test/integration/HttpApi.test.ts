@@ -21,11 +21,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { computeRecipeSourceContentHash } from '@alembic/core';
 import { resolveDataRoot } from '@alembic/core/workspace';
+import { z } from 'zod';
 import AppRuntime from '../../lib/Bootstrap.js';
 import { HttpServer } from '../../lib/http/HttpServer.js';
 import { getServiceContainer } from '../../lib/injection/ServiceContainer.js';
 import { getTestPort } from '../fixtures/factory.js';
 
+const jsonObject = z.record(z.string(), z.unknown());
 const PORT = getTestPort();
 const BASE = `http://localhost:${PORT}/api/v1`;
 
@@ -69,7 +71,7 @@ describe('Integration: HTTP API Endpoints', () => {
   describe('Health Endpoints', () => {
     test('GET /health → 200 + healthy', async () => {
       const res = await fetch(`${BASE}/health`);
-      const body = await res.json();
+      const body = jsonObject.parse(await res.json());
 
       expect(res.status).toBe(200);
       expect(body.success).toBe(true);
@@ -80,7 +82,7 @@ describe('Integration: HTTP API Endpoints', () => {
     test('GET /health/ready → 200', async () => {
       const res = await fetch(`${BASE}/health/ready`);
       expect(res.status).toBe(200);
-      const body = await res.json();
+      const body = jsonObject.parse(await res.json());
       expect(body.success).toBe(true);
     });
   });
@@ -92,12 +94,12 @@ describe('Integration: HTTP API Endpoints', () => {
   describe('Auth Endpoints', () => {
     test('GET /auth/probe — returns request source metadata', async () => {
       const res = await fetch(`${BASE}/auth/probe`);
-      const body = await res.json();
+      const body = jsonObject.parse(await res.json());
 
       expect(res.status).toBe(200);
       expect(body.success).toBe(true);
-      expect(body.data.source).toBeDefined();
-      expect(body.data.mode).toBe('source');
+      expect(jsonObject.parse(body.data).source).toBeDefined();
+      expect(jsonObject.parse(body.data).mode).toBe('source');
     });
   });
 
@@ -109,20 +111,20 @@ describe('Integration: HTTP API Endpoints', () => {
     test('GET /knowledge → 200 + 列表', async () => {
       const res = await fetch(`${BASE}/knowledge`);
       expect(res.status).toBe(200);
-      const body = await res.json();
+      const body = jsonObject.parse(await res.json());
       expect(body.success).toBe(true);
     });
 
     test('GET /knowledge/stats → 200', async () => {
       const res = await fetch(`${BASE}/knowledge/stats`);
       expect(res.status).toBe(200);
-      const body = await res.json();
+      const body = jsonObject.parse(await res.json());
       expect(body.success).toBe(true);
     });
 
     test('GET /knowledge/:nonexistent → 404', async () => {
       const res = await fetch(`${BASE}/knowledge/nonexistent-id-999`);
-      const body = await res.json();
+      const body = jsonObject.parse(await res.json());
       // 可能返回 404 (NotFoundError) 或 500
       expect(res.status).toBeGreaterThanOrEqual(400);
       expect(body.success).toBe(false);
@@ -144,7 +146,7 @@ describe('Integration: HTTP API Endpoints', () => {
       });
 
       expect(res.status).toBe(410);
-      const body = await res.json();
+      const body = jsonObject.parse(await res.json());
       expect(body).toMatchObject({
         success: false,
         error: { code: 'RECIPE_CREATE_RETIRED' },
@@ -174,11 +176,11 @@ describe('Integration: HTTP API Endpoints', () => {
         database.prepare('SELECT * FROM knowledge_entries WHERE id = ?').get(id)
       );
       const auditCountBefore = database
-        .prepare('SELECT COUNT(*) AS count FROM audit_logs')
-        .get().count;
+        .prepare<[], { count: number }>('SELECT COUNT(*) AS count FROM audit_logs')
+        .get()?.count;
       const lifecycleCountBefore = database
-        .prepare('SELECT COUNT(*) AS count FROM lifecycle_transition_events')
-        .get().count;
+        .prepare<[], { count: number }>('SELECT COUNT(*) AS count FROM lifecycle_transition_events')
+        .get()?.count;
       const vectorGenerationBefore = await snapshotVectorGenerationState(dataRoot);
       const emittedEvents: unknown[] = [];
       const captureEvent = (event: unknown) => emittedEvents.push(event);
@@ -200,9 +202,9 @@ describe('Integration: HTTP API Endpoints', () => {
         eventBus.off('lifecycle:transition', captureEvent);
       }
 
-      const nativeBody = await nativeResponse.json();
-      const compatibilityBody = await compatibilityResponse.json();
-      const missingBody = await missingResponse.json();
+      const nativeBody = jsonObject.parse(await nativeResponse.json());
+      const compatibilityBody = jsonObject.parse(await compatibilityResponse.json());
+      const missingBody = jsonObject.parse(await missingResponse.json());
       expect(nativeResponse.status, JSON.stringify(nativeBody)).toBe(200);
       expect(nativeBody.data).toMatchObject({
         ready: true,
@@ -212,7 +214,7 @@ describe('Integration: HTTP API Endpoints', () => {
         violations: [],
         warnings: expect.any(Array),
       });
-      expect(Object.keys(nativeBody.data).sort()).toEqual(
+      expect(Object.keys(jsonObject.parse(nativeBody.data)).sort()).toEqual(
         [
           'ready',
           'schemaVersion',
@@ -233,7 +235,7 @@ describe('Integration: HTTP API Endpoints', () => {
         ]),
         warnings: expect.any(Array),
       });
-      expect(Object.keys(compatibilityBody.data).sort()).toEqual(
+      expect(Object.keys(jsonObject.parse(compatibilityBody.data)).sort()).toEqual(
         [
           'ready',
           'schemaVersion',
@@ -254,11 +256,16 @@ describe('Integration: HTTP API Endpoints', () => {
       expect(await Promise.all(markdownPaths.map((file) => fs.readFile(file)))).toEqual(
         markdownBefore
       );
-      expect(database.prepare('SELECT COUNT(*) AS count FROM audit_logs').get().count).toBe(
-        auditCountBefore
-      );
       expect(
-        database.prepare('SELECT COUNT(*) AS count FROM lifecycle_transition_events').get().count
+        database.prepare<[], { count: number }>('SELECT COUNT(*) AS count FROM audit_logs').get()
+          ?.count
+      ).toBe(auditCountBefore);
+      expect(
+        database
+          .prepare<[], { count: number }>(
+            'SELECT COUNT(*) AS count FROM lifecycle_transition_events'
+          )
+          .get()?.count
       ).toBe(lifecycleCountBefore);
       expect(emittedEvents).toEqual([]);
       expect(await snapshotVectorGenerationState(dataRoot)).toEqual(vectorGenerationBefore);
@@ -268,7 +275,7 @@ describe('Integration: HTTP API Endpoints', () => {
         `${BASE}/knowledge/${compatibility.id}/publish?confirmed=true`,
         { method: 'PATCH' }
       );
-      const publishBody = await publishResponse.json();
+      const publishBody = jsonObject.parse(await publishResponse.json());
       expect(publishResponse.status).toBe(400);
       expect(publishBody).toMatchObject({
         success: false,
@@ -305,9 +312,9 @@ describe('Integration: HTTP API Endpoints', () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ retrievalProfile: profileOnly }),
       });
-      const profileOnlyBody = await profileOnlyResponse.json();
+      const profileOnlyBody = jsonObject.parse(await profileOnlyResponse.json());
       expect(profileOnlyResponse.status, JSON.stringify(profileOnlyBody)).toBe(200);
-      expect(profileOnlyBody.data.retrievalProfile).toEqual(profileOnly);
+      expect(jsonObject.parse(profileOnlyBody.data).retrievalProfile).toEqual(profileOnly);
 
       const mixedProfile = retrievalProfile('mixed');
       const mixedResponse = await fetch(`${BASE}/knowledge/${created.id}`, {
@@ -321,7 +328,7 @@ describe('Integration: HTTP API Endpoints', () => {
       expect(mixedResponse.status).toBe(200);
 
       const getResponse = await fetch(`${BASE}/knowledge/${created.id}`);
-      const getBody = await getResponse.json();
+      const getBody = jsonObject.parse(await getResponse.json());
       expect(getBody.data).toMatchObject({
         description: 'Description updated with the profile.',
         lifecycle: lifecycleBefore,
@@ -330,8 +337,13 @@ describe('Integration: HTTP API Endpoints', () => {
 
       const database = container.get('database').getDb();
       const sqliteRow = database
-        .prepare('SELECT retrievalProfile, lifecycle FROM knowledge_entries WHERE id = ?')
+        .prepare<[string], { retrievalProfile: string; lifecycle: string }>(
+          'SELECT retrievalProfile, lifecycle FROM knowledge_entries WHERE id = ?'
+        )
         .get(created.id);
+      if (!sqliteRow) {
+        throw Error('Missing persisted retrieval profile');
+      }
       expect(JSON.parse(String(sqliteRow.retrievalProfile))).toEqual(mixedProfile);
       expect(sqliteRow.lifecycle).toBe(lifecycleBefore);
 
@@ -340,8 +352,8 @@ describe('Integration: HTTP API Endpoints', () => {
       expect(markdownBeforeInvalid).toContain(`_retrievalProfile: ${JSON.stringify(mixedProfile)}`);
       const sqliteBeforeInvalid = String(sqliteRow.retrievalProfile);
       const auditCountBefore = database
-        .prepare('SELECT COUNT(*) AS count FROM audit_logs')
-        .get().count;
+        .prepare<[], { count: number }>('SELECT COUNT(*) AS count FROM audit_logs')
+        .get()?.count;
       const eventBus = container.get('eventBus');
       const invalidUpdateEvents: unknown[] = [];
       const captureInvalidUpdate = (event: unknown) => invalidUpdateEvents.push(event);
@@ -355,7 +367,7 @@ describe('Integration: HTTP API Endpoints', () => {
             retrievalProfile: { ...mixedProfile, schemaVersion: 'unsupported-v999' },
           }),
         });
-        const invalidBody = await invalidResponse.json();
+        const invalidBody = jsonObject.parse(await invalidResponse.json());
         expect(invalidResponse.status).toBe(400);
         expect(invalidBody).toMatchObject({
           success: false,
@@ -366,13 +378,16 @@ describe('Integration: HTTP API Endpoints', () => {
       }
       expect(
         database
-          .prepare('SELECT retrievalProfile FROM knowledge_entries WHERE id = ?')
-          .get(created.id).retrievalProfile
+          .prepare<[string], { retrievalProfile: string }>(
+            'SELECT retrievalProfile FROM knowledge_entries WHERE id = ?'
+          )
+          .get(created.id)?.retrievalProfile
       ).toBe(sqliteBeforeInvalid);
       expect(await fs.readFile(markdownPath, 'utf8')).toBe(markdownBeforeInvalid);
-      expect(database.prepare('SELECT COUNT(*) AS count FROM audit_logs').get().count).toBe(
-        auditCountBefore
-      );
+      expect(
+        database.prepare<[], { count: number }>('SELECT COUNT(*) AS count FROM audit_logs').get()
+          ?.count
+      ).toBe(auditCountBefore);
       expect(invalidUpdateEvents).toEqual([]);
       expect((await knowledgeService.get(created.id)).lifecycle).toBe(lifecycleBefore);
     });
@@ -386,7 +401,7 @@ describe('Integration: HTTP API Endpoints', () => {
     test('GET /rules → 200', async () => {
       const res = await fetch(`${BASE}/rules`);
       expect(res.status).toBe(200);
-      const body = await res.json();
+      const body = jsonObject.parse(await res.json());
       expect(body.success).toBe(true);
     });
   });
@@ -418,11 +433,11 @@ describe('Integration: HTTP API Endpoints', () => {
   describe('404 Route Fallback', () => {
     test('GET /api/v1/nonexistent → 404', async () => {
       const res = await fetch(`${BASE}/nonexistent`);
-      const body = await res.json();
+      const body = jsonObject.parse(await res.json());
 
       expect(res.status).toBe(404);
       expect(body.success).toBe(false);
-      expect(body.error.code).toBe('NOT_FOUND');
+      expect(jsonObject.parse(body.error).code).toBe('NOT_FOUND');
     });
   });
 
@@ -433,18 +448,18 @@ describe('Integration: HTTP API Endpoints', () => {
   describe('Response Format Consistency', () => {
     test('成功响应包含 success=true', async () => {
       const res = await fetch(`${BASE}/health`);
-      const body = await res.json();
+      const body = jsonObject.parse(await res.json());
       expect(body.success).toBe(true);
     });
 
     test('错误响应包含 success=false + error 对象', async () => {
       const res = await fetch(`${BASE}/nonexistent`);
-      const body = await res.json();
+      const body = jsonObject.parse(await res.json());
 
       expect(body.success).toBe(false);
       expect(body.error).toBeDefined();
-      expect(body.error.code).toBeDefined();
-      expect(body.error.message).toBeDefined();
+      expect(jsonObject.parse(body.error).code).toBeDefined();
+      expect(jsonObject.parse(body.error).message).toBeDefined();
     });
   });
 

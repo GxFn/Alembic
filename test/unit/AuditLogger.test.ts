@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import os from 'node:os';
 import path from 'node:path';
 import { DatabaseConnection } from '@alembic/core/database';
@@ -7,9 +8,9 @@ import AuditStore from '../../lib/infrastructure/audit/AuditStore.js';
 const __dirname = import.meta.dirname;
 
 describe('AuditLogger & AuditStore', () => {
-  let db;
-  let auditStore;
-  let auditLogger;
+  let db: InstanceType<typeof DatabaseConnection>;
+  let auditStore: InstanceType<typeof AuditStore>;
+  let auditLogger: InstanceType<typeof AuditLogger>;
 
   beforeAll(async () => {
     const dbPath = path.join(os.tmpdir(), 'alembic-test-audit.db');
@@ -38,6 +39,7 @@ describe('AuditLogger & AuditStore', () => {
 
       const entry = await auditStore.findByRequestId('req-001');
       expect(entry).toBeDefined();
+      assert.ok(entry);
       expect(entry.actor).toBe('http-request');
     });
 
@@ -53,9 +55,10 @@ describe('AuditLogger & AuditStore', () => {
       });
 
       const entry = await auditStore.findByRequestId('req-002');
+      assert.ok(entry);
       expect(entry.result).toBe('failure');
       // Drizzle 返回 camelCase 属性名
-      expect(entry.errorMessage ?? entry.error_message).toBe('Permission denied');
+      expect(entry.errorMessage).toBe('Permission denied');
     });
   });
 

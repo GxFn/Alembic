@@ -38,7 +38,7 @@ it('registered evolution factories preserve promotion and patch truth through fi
     }
 
     // 经真实注册入口装配知识用例；只替换宿主通知端口，文件和 SQLite 使用真实实现。
-    const hook = vi.fn(async (): Promise<unknown> => undefined);
+    const hook = vi.fn(async (_name: string): Promise<unknown> => undefined);
     const changed: unknown[] = [];
     const eventBus = new EventBus();
     eventBus.on('knowledge:changed', (event) => changed.push(event));

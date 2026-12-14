@@ -180,7 +180,7 @@ function makeCoverageLedgerRepository() {
         ...rounds.get(Number(input.roundIndex)),
         ...input,
       };
-      rounds.set(Number(saved.roundIndex), saved);
+      rounds.set(Number(input.roundIndex), saved);
       return saved;
     }),
   };
@@ -272,6 +272,20 @@ function makeNamedDataRoot(name: string): string {
   return dataRoot;
 }
 
+// DeepMiningRoundGate 同时接收官方预算和运行时扩展的 K、轮次上限。
+function singleRoundScale(totalRecipeBudget: number) {
+  return { k: 1, maxRounds: 1, totalRecipeBudget };
+}
+
+const moduleRun = {
+  runId: 'module-run',
+  profileId: 'module-mining',
+  reply: '',
+  status: 'success' as const,
+  toolCalls: [],
+  usage: { inputTokens: 0, outputTokens: 0, iterations: 1, durationMs: 1 },
+  diagnostics: null,
+};
 beforeEach(() => {
   process.env.ALEMBIC_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'alembic-plan-gate-home-'));
   vi.mocked(buildProjectContextWorkflowFacts).mockResolvedValue(makeFacts());
@@ -286,6 +300,7 @@ beforeEach(() => {
   vi.mocked(buildPlanFactsProjection).mockResolvedValue(PLAN_SELECTION_FACTS as never);
   vi.mocked(runGenerateWorkflow).mockResolvedValue({ data: { ok: true } });
   vi.mocked(runModuleMining).mockResolvedValue({
+    ...moduleRun,
     phases: { moduleResults: { core: { recipes: [{ id: 'r1' }] } } },
     status: 'success',
   });
@@ -614,7 +629,9 @@ describe('DaemonJobRunner bootstrap plan gate', () => {
     vi.mocked(runPlanAgent).mockResolvedValue({
       dimensions: ['architecture', 'coding-standards'],
       generationStage: 'coldStart',
-      moduleBindings: [{ dimensions: ['architecture'], modulePath: 'lib/api', targetRecipes: 2 }],
+      moduleBindings: [
+        { dimensions: ['architecture'], modulePath: 'lib/api', priority: 1, targetRecipes: 2 },
+      ],
       scale: { contentMaxLines: 60, maxFiles: 200, totalRecipeBudget: 7 },
     });
 
@@ -886,7 +903,7 @@ describe('DaemonJobRunner deepMining plan gate', () => {
           targetRecipes: 1,
         },
       ],
-      scale: { k: 1, maxRounds: 1, totalRecipeBudget: 1 },
+      scale: singleRoundScale(1),
     });
     vi.mocked(runGenerateWorkflow).mockImplementationOnce(async (_ctx, args, options) => {
       expect(options).toEqual({ mode: 'incremental' });
@@ -991,7 +1008,7 @@ describe('DaemonJobRunner deepMining plan gate', () => {
           targetRecipes: 2,
         },
       ],
-      scale: { k: 1, maxRounds: 1, totalRecipeBudget: 2 },
+      scale: singleRoundScale(2),
     });
     vi.mocked(runGenerateWorkflow).mockImplementationOnce(async (_ctx, args) => {
       coverageLedgerRepository.upsertCell({
@@ -1107,7 +1124,7 @@ describe('DaemonJobRunner deepMining plan gate', () => {
           targetRecipes: 2,
         },
       ],
-      scale: { k: 1, maxRounds: 1, totalRecipeBudget: 2 },
+      scale: singleRoundScale(2),
     });
     vi.mocked(runGenerateWorkflow).mockImplementationOnce(async (_ctx, args) => {
       coverageLedgerRepository.upsertCell({
@@ -1216,7 +1233,7 @@ describe('DaemonJobRunner deepMining plan gate', () => {
           targetRecipes: 1,
         },
       ],
-      scale: { k: 1, maxRounds: 1, totalRecipeBudget: 1 },
+      scale: singleRoundScale(1),
     });
     vi.mocked(runGenerateWorkflow).mockImplementationOnce(async (_ctx, args) => {
       coverageLedgerRepository.upsertCell({
@@ -1955,6 +1972,7 @@ describe('DaemonJobRunner moduleMining plan gate', () => {
       scale: { contentMaxLines: 120, maxFiles: 500, totalRecipeBudget: 3 },
     });
     vi.mocked(runModuleMining).mockResolvedValue({
+      ...moduleRun,
       phases: {
         moduleResults: {
           'mod-1': { recipes: [{ id: 'r1' }] },
@@ -2088,6 +2106,7 @@ describe('DaemonJobRunner moduleMining plan gate', () => {
       scale: { contentMaxLines: 120, maxFiles: 500, totalRecipeBudget: 8 },
     });
     vi.mocked(runModuleMining).mockResolvedValueOnce({
+      ...moduleRun,
       phases: { moduleResults: { 'mod-2': { recipes: [{ id: 'r1' }] } } },
       status: 'success',
     });
@@ -2317,7 +2336,7 @@ describe('DaemonJobRunner moduleMining plan gate', () => {
         sourcePath: 'src/module-2/index.ts#L4-L8',
         status: 'active',
       });
-      return { phases: { moduleResults: {} }, status: 'success' };
+      return { ...moduleRun, phases: { moduleResults: {} }, status: 'success' };
     });
 
     await expect(
@@ -2415,7 +2434,10 @@ describe('DaemonJobRunner moduleMining plan gate', () => {
       ],
       scale: { contentMaxLines: 120, maxFiles: 500, totalRecipeBudget: 1 },
     });
-    vi.mocked(runModuleMining).mockResolvedValueOnce({ phases: { moduleResults: {} } });
+    vi.mocked(runModuleMining).mockResolvedValueOnce({
+      ...moduleRun,
+      phases: { moduleResults: {} },
+    });
 
     await expect(
       runDaemonJob({

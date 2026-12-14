@@ -40,10 +40,14 @@ function getCoordination(input: AgentRunInput) {
   };
 }
 
-type ChildInputFactory = (args: {
-  plannedInput: Record<string, unknown>;
-  parentInput: AgentRunInput;
-}) => AgentRunInput | Promise<AgentRunInput>;
+function plannedInput(dimId: string): AgentRunInput {
+  return {
+    profile: { id: 'generate-dimension' },
+    params: { dimId },
+    message: { role: 'internal', content: 'test' },
+    context: { source: 'bootstrap' },
+  };
+}
 
 describe('bootstrap session execution builder', () => {
   test('builds parent input with unskipped child plans and lazy runtime input factories', async () => {
@@ -118,9 +122,12 @@ describe('bootstrap session execution builder', () => {
       },
     });
 
-    const factory = (input.context.childInputFactories as Record<string, ChildInputFactory>).b;
+    const factory = input.context.childInputFactories?.b;
+    if (!factory) {
+      throw new Error('Missing b child factory');
+    }
     expect(factory).toBeTypeOf('function');
-    const runtimeInput = await factory({ plannedInput: {}, parentInput: input });
+    const runtimeInput = await factory({ plannedInput: plannedInput('b'), parentInput: input });
     expect(runtimeInput.params).toEqual({ dimId: 'b', runtime: true });
     expect(runtimeInput.message.metadata?.context).toMatchObject({
       pcvStageNodeMap: {
@@ -197,8 +204,11 @@ describe('bootstrap session execution builder', () => {
       emitProcessEvents,
     });
 
-    const factory = (input.context.childInputFactories as Record<string, ChildInputFactory>).a;
-    const runtimeInput = await factory({ plannedInput: {}, parentInput: input });
+    const factory = input.context.childInputFactories?.a;
+    if (!factory) {
+      throw new Error('Missing a child factory');
+    }
+    const runtimeInput = await factory({ plannedInput: plannedInput('a'), parentInput: input });
     emitProcessEvents.mockClear();
     runtimeInput.execution?.onProgress?.({
       type: 'agent_process_event',
@@ -292,8 +302,11 @@ describe('bootstrap session execution builder', () => {
       consumeTierResult,
     });
 
-    const factory = (input.context.childInputFactories as Record<string, ChildInputFactory>).a;
-    await factory({ plannedInput: {}, parentInput: input });
+    const factory = input.context.childInputFactories?.a;
+    if (!factory) {
+      throw new Error('Missing a child factory');
+    }
+    await factory({ plannedInput: plannedInput('a'), parentInput: input });
     const childInput = (input.context.childContexts as Record<string, AgentRunInput['context']>).a;
     const plannedChildInput = {
       profile: { id: 'generate-dimension' },
@@ -302,10 +315,17 @@ describe('bootstrap session execution builder', () => {
       context: childInput,
     } as AgentRunInput;
     const coordination = getCoordination(input);
+    const baseResult = {
+      runId: 'run-a',
+      profileId: 'generate-dimension',
+      toolCalls: [],
+      usage: { inputTokens: 0, outputTokens: 0, iterations: 0, durationMs: 0 },
+      diagnostics: null,
+    };
 
     await coordination.onChildResult({
       childInput: plannedChildInput,
-      result: { status: 'ok', reply: 'done' } as AgentRunResult,
+      result: { ...baseResult, status: 'success', reply: 'done' },
     });
     expect(consumeDimensionResult).toHaveBeenCalledWith(
       expect.objectContaining({ dimId: 'a', plan, analystScopeId: 'a:analyst' })
@@ -313,7 +333,7 @@ describe('bootstrap session execution builder', () => {
 
     await coordination.onChildResult({
       childInput: plannedChildInput,
-      result: { status: 'error', reply: 'failed' } as AgentRunResult,
+      result: { ...baseResult, status: 'error', reply: 'failed' },
     });
     expect(consumeDimensionError).toHaveBeenCalledWith({
       dimId: 'a',
@@ -322,7 +342,7 @@ describe('bootstrap session execution builder', () => {
 
     await coordination.onChildResult({
       childInput: plannedChildInput,
-      result: { status: 'timeout', reply: 'stage_timeout' } as AgentRunResult,
+      result: { ...baseResult, status: 'timeout', reply: 'stage_timeout' },
     });
     expect(consumeDimensionError).toHaveBeenCalledWith({
       dimId: 'a',
@@ -330,6 +350,7 @@ describe('bootstrap session execution builder', () => {
     });
 
     const successfulSubmit = {
+      durationMs: 1,
       tool: 'knowledge',
       args: {
         action: 'submit',
@@ -341,6 +362,8 @@ describe('bootstrap session execution builder', () => {
       childInput: plannedChildInput,
       result: {
         status: 'success',
+        runId: 'run-a',
+        profileId: 'generate-dimension',
         reply: '[run stopped: stage_timeout]',
         phases: {
           quality_gate: {
@@ -378,7 +401,7 @@ describe('bootstrap session execution builder', () => {
   });
 
   test('resolves child dimension ids, tier hints, and session abort checks', () => {
-    expect(getGenerateChildDimensionId({ params: { dimId: 'a' } } as AgentRunInput)).toBe('a');
+    expect(getGenerateChildDimensionId(plannedInput('a'))).toBe('a');
     expect(
       getGenerateChildDimensionId({ params: { dimId: 1 } } as unknown as AgentRunInput)
     ).toBeNull();
@@ -432,9 +455,12 @@ describe('bootstrap session execution builder', () => {
       consumeTierResult: vi.fn(),
     });
 
-    const factory = (input.context.childInputFactories as Record<string, ChildInputFactory>).a;
+    const factory = input.context.childInputFactories?.a;
+    if (!factory) {
+      throw new Error('Missing a child factory');
+    }
 
-    expect(() => factory({ plannedInput: {}, parentInput: input })).toThrow(
+    expect(() => factory({ plannedInput: plannedInput('a'), parentInput: input })).toThrow(
       'Bootstrap session cancelled'
     );
     expect(emitDimensionStart).not.toHaveBeenCalled();

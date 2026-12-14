@@ -69,7 +69,7 @@ describe('Error Classes', () => {
 
   describe('ConflictError', () => {
     test('should create conflict error', () => {
-      const error = new ConflictError('Resource already exists');
+      const error = new ConflictError('Resource already exists', {});
       expect(error.statusCode).toBe(409);
     });
   });

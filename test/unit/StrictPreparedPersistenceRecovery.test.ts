@@ -1,3 +1,4 @@
+import { computeRecipeSourceContentHash } from '@alembic/core';
 import {
   type CreateRecipeItem,
   createRecipeCandidateFingerprintProjectionV1,
@@ -15,7 +16,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 describe('strict prepared-id crash recovery', () => {
   it('recovers the exact prepared row after a post-create crash without allocating or creating again', async () => {
-    const item: CreateRecipeItem = {
+    const source = {
       title: 'Prepared persistence survives restart',
       description: 'Inspect the deterministic row before creating.',
       trigger: '@prepared-recovery',
@@ -30,15 +31,42 @@ describe('strict prepared-id crash recovery', () => {
         pattern: '',
       },
       usageGuide: 'Apply after a crash between durable create and readback.',
-      retrievalProfile: {
-        intents: [{ text: 'recover prepared recipe', priority: 'primary' }],
-        exclusions: [{ text: 'random replacement', reason: 'breaks lineage' }],
-      },
       scope: 'main',
       moduleName: 'main',
       dimensionId: 'reliability',
       sourceRefs: ['E-prepared'],
     };
+    const item = {
+      ...source,
+      retrievalProfile: {
+        schemaVersion: '1',
+        primaryLanguage: 'en',
+        summary: { primary: source.title, technicalEnglish: source.title },
+        concepts: [
+          {
+            term: 'prepared identifier',
+            language: 'en',
+            provenanceRefs: ['field:content.markdown'],
+          },
+        ],
+        scenarios: [
+          { text: 'recover prepared recipe', language: 'en', provenanceRefs: ['field:whenClause'] },
+        ],
+        exclusions: [
+          {
+            text: 'random replacement',
+            language: 'en',
+            provenanceRefs: ['field:dontClause'],
+          },
+        ],
+        provenance: {
+          evidenceRefs: source.sourceRefs,
+          sourceFieldRefs: ['field:content.markdown', 'field:whenClause', 'field:dontClause'],
+          sourceContentHash: computeRecipeSourceContentHash(source),
+          generator: 'prepared-test',
+        },
+      },
+    } satisfies CreateRecipeItem;
     const reviewed = createRecipeCandidateFingerprintProjectionV1({
       title: item.title ?? '',
       kind: item.kind ?? '',
@@ -52,7 +80,8 @@ describe('strict prepared-id crash recovery', () => {
       markdown: item.content?.markdown ?? '',
       usageGuide: item.usageGuide ?? '',
       retrievalProfile: item.retrievalProfile,
-      negativeIntents: ['random replacement'],
+      // 审阅投影与实际准备写入的排除项必须共用相同文本，否则指纹检查会先于崩溃点终止。
+      negativeIntents: item.retrievalProfile.exclusions.map(({ text }) => text),
       scopeId: item.scope ?? '',
       moduleId: item.moduleName ?? '',
       dimensionId: item.dimensionId ?? '',

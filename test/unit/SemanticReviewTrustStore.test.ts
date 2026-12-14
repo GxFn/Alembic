@@ -47,7 +47,7 @@ describe('SemanticReviewTrustStore', () => {
     );
     expect(
       (await fsp.stat(path.join(custodyRoot(dataRoot), 'approved-policies.json'))).mode & 0o777
-    ).toBe(0o644);
+    ).toBe(0o644 & ~process.umask());
   });
 
   it('fails closed when an enrolled private key is missing or has unsafe permissions', async () => {

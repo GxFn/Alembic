@@ -51,6 +51,8 @@ describe('AO4 gate floor', () => {
     const artifactDir = tempRoot('alembic-ao4-dashboard-dist-');
     writeFileSync(join(artifactDir, 'index.html'), '<!doctype html><title>Alembic</title>\n');
     const source = {
+      root: artifactDir,
+      relativePath: '../AlembicDashboard',
       commit: 'dashboard-commit-a',
       dirty: false,
       displayPath: '../AlembicDashboard',

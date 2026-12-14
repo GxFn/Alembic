@@ -26,6 +26,9 @@ describe('ToolContextFactory', () => {
     });
 
     const ctx = factory.create({
+      surface: 'runtime',
+      actor: { role: 'runtime', user: 'test' },
+      source: { kind: 'runtime', name: 'test' },
       args: { action: 'exec', params: { command: 'echo hello' } },
       toolId: 'terminal',
     } as ToolCallRequest);

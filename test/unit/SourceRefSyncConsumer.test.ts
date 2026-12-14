@@ -1,5 +1,5 @@
 import { RECIPE_PIPELINE_EVENTS } from '@alembic/core/knowledge';
-import { describe, expect, test, vi } from 'vitest';
+import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { registerSourceRefSyncOnGenerateCompletion } from '../../lib/recipe-pipeline/generate/execution/consumers/SourceRefSyncConsumer.js';
 
 /** 最小 EventBus 假件：记录 on/off 并支持手动触发。 */
@@ -56,6 +56,16 @@ const REPORT = {
 };
 
 describe('registerSourceRefSyncOnGenerateCompletion', () => {
+  // 首次加载宿主容器及 Core 属于夹具准备，不应挤占完成事件的等待时间。
+  // 沿用真实模块和 8 秒断言，不替换完成回调。
+  beforeAll(async () => {
+    await Promise.all([
+      import('../../lib/recipe-pipeline/sustain/driftBaseline.js'),
+      import('../../lib/injection/modules/InfraModule.js'),
+      import('@alembic/core/workspace'),
+    ]);
+  }, 30_000);
+
   test('runs reconcile(force) once for the matching session and detaches', async () => {
     const eventBus = makeEventBus();
     const reconcile = vi.fn().mockResolvedValue(REPORT);

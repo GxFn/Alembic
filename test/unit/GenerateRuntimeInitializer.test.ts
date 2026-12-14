@@ -1,10 +1,10 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { IncrementalPlan } from '@alembic/core/types';
 import type { EmbeddingExecutionContext, EmbeddingPort } from '@alembic/core/vector';
 import Database from 'better-sqlite3';
 import { describe, expect, test, vi } from 'vitest';
-import type { IncrementalPlan } from '../../#types/handler-runtime.js';
 import {
   type GenerateRuntimeContainer,
   initializeGenerateRuntime,
@@ -40,7 +40,10 @@ describe('initializeGenerateRuntime', () => {
     const db = new Database(':memory:');
     const root = mkdtempSync(join(tmpdir(), 'embedding-runtime-'));
     const embedQuery = vi.fn(async (_text: string, _context?: EmbeddingExecutionContext) => [1, 0]);
-    const embedDocuments = vi.fn(async (texts: readonly string[]) => texts.map(() => [1, 0]));
+    const embedDocuments = vi.fn(
+      async (texts: readonly string[], _context?: EmbeddingExecutionContext) =>
+        texts.map(() => [1, 0])
+    );
     const embedding: EmbeddingPort = {
       embedQuery,
       embedDocuments,
@@ -80,7 +83,13 @@ describe('initializeGenerateRuntime', () => {
       }
       const controller = new AbortController();
       await embed('document', { inputKind: 'document', abortSignal: controller.signal });
+      expect(embedDocuments).toHaveBeenCalledOnce();
+      expect(embedDocuments).toHaveBeenCalledWith(['document'], { signal: controller.signal });
+      expect(embedQuery).not.toHaveBeenCalled();
+      // 直接调用端口不会给记忆条目建索引。先用同一端口生成条目向量，再验证查询路径。
+      embedDocuments.mockClear();
       memory.add({ content: 'fixed vector space', type: 'fact' });
+      await memory.embedAllMemories();
       await memory.retrieve('vector', { abortSignal: controller.signal });
       expect(embedDocuments).toHaveBeenCalledOnce();
       expect(embedQuery).toHaveBeenCalledOnce();

@@ -2,7 +2,7 @@ import fsp from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { createProjectDescriptor } from '@alembic/core';
+import { computeRecipeSourceContentHash, createProjectDescriptor } from '@alembic/core';
 import { readAlembicMigrationBundleManifest } from '@alembic/core/database';
 import { WriteZone } from '@alembic/core/io';
 import { KnowledgeEntry, KnowledgeFileWriter } from '@alembic/core/knowledge';
@@ -77,7 +77,10 @@ describe('strict sealed corpus verification', () => {
 
   it('fails closed when sparse evidence does not conserve every ready member', async () => {
     const { input } = await fixture();
-    input.repository.search = async () => ({ data: [] });
+    input.repository.search = async () => ({
+      data: [],
+      pagination: { page: 1, pageSize: 1, total: 0, pages: 0 },
+    });
     await expect(verifyStrictSealedCorpus(input)).rejects.toThrow(
       'STRICT_SEALED_CORPUS_VERIFICATION_FAILED:sparse-member-conservation'
     );
@@ -246,7 +249,7 @@ function requiredFilePath(paths: ReadonlyMap<string, string>, recipeId: string):
 }
 
 function createEntry(id: string, title: string): KnowledgeEntry {
-  return new KnowledgeEntry({
+  const source = {
     id,
     title,
     description: `Description for ${title}`,
@@ -259,15 +262,29 @@ function createEntry(id: string, title: string): KnowledgeEntry {
     dontClause: `Do not ${id}`,
     usageGuide: `Use ${id}`,
     content: { markdown: `Canonical content for ${id}` },
-    retrievalProfile: {
-      summary: { primary: `Retrieve ${id}`, technicalEnglish: `Retrieve ${id}` },
-      exclusions: [],
-      provenance: { evidenceRefs: [`src/${id}.ts:1-4`] },
-    },
     reasoning: {
       confidence: 1,
       sources: [`src/${id}.ts:1-4`],
       whyStandard: `Strict fixture for ${id}`,
+    },
+  } as const;
+  return new KnowledgeEntry({
+    ...source,
+    retrievalProfile: {
+      schemaVersion: '1',
+      primaryLanguage: 'en',
+      summary: { primary: `Retrieve ${id}`, technicalEnglish: `Retrieve ${id}` },
+      concepts: [{ term: title, language: 'en', provenanceRefs: ['field:title'] }],
+      scenarios: [
+        { text: source.usageGuide, language: 'en', provenanceRefs: ['field:usageGuide'] },
+      ],
+      exclusions: [],
+      provenance: {
+        evidenceRefs: [...source.reasoning.sources],
+        sourceFieldRefs: ['field:title', 'field:usageGuide'],
+        sourceContentHash: computeRecipeSourceContentHash(source),
+        generator: 'strict-sealed-test',
+      },
     },
   });
 }

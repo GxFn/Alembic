@@ -715,6 +715,7 @@ describe('bootstrap projections', () => {
               },
               toolCalls: [
                 {
+                  durationMs: 1,
                   tool: 'knowledge',
                   args: {
                     action: 'submit',

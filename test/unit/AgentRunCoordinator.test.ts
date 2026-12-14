@@ -5,7 +5,7 @@ import {
   type AgentRunInput,
   AgentStageFactoryRegistry,
 } from '@alembic/agent/service';
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 function createCompiler() {
   return new AgentProfileCompiler({
@@ -60,19 +60,27 @@ function makeBootstrapSessionInput(): AgentRunInput {
 }
 
 describe('AgentRunCoordinator', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
   test('partitions bootstrap-session into isolated bootstrap-dimension child runs', async () => {
+    // 协调器报告本轮实际耗时。让两个子任务各消耗 7 ms，和每项上报的 4 ms 区分。
+    vi.useFakeTimers({ toFake: ['Date', 'performance'] });
     const coordinator = new AgentRunCoordinator();
     const profile = createCompiler().compile({ id: 'generate-session' });
-    const runChild = vi.fn(async (input: AgentRunInput) => ({
-      runId: `${input.params?.dimId}:run`,
-      profileId: input.profile.id || 'unknown',
-      reply: String(input.params?.dimId),
-      status: 'success' as const,
-      phases: { dimId: input.params?.dimId },
-      toolCalls: [],
-      usage: { inputTokens: 1, outputTokens: 2, iterations: 3, durationMs: 4 },
-      diagnostics: null,
-    }));
+    const runChild = vi.fn(async (input: AgentRunInput) => {
+      vi.advanceTimersByTime(7);
+      return {
+        runId: `${input.params?.dimId}:run`,
+        profileId: input.profile.id || 'unknown',
+        reply: String(input.params?.dimId),
+        status: 'success' as const,
+        phases: { dimId: input.params?.dimId },
+        toolCalls: [],
+        usage: { inputTokens: 1, outputTokens: 2, iterations: 3, durationMs: 4 },
+        diagnostics: null,
+      };
+    });
 
     const result = await coordinator.run(makeBootstrapSessionInput(), profile, runChild);
 
@@ -100,7 +108,7 @@ describe('AgentRunCoordinator', () => {
       profileId: 'generate-session',
       reply: 'overview\n\napi',
       status: 'success',
-      usage: { inputTokens: 2, outputTokens: 4, iterations: 6, durationMs: 8 },
+      usage: { inputTokens: 2, outputTokens: 4, iterations: 6, durationMs: 14 },
       phases: {
         dimensionResults: {
           overview: { runId: 'overview:run' },

@@ -2,8 +2,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { JobStore } from '@alembic/core/daemon';
+import { Router } from 'express';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { cancelDaemonJob } from '../../lib/daemon/jobs/DaemonJobRunner.js';
+import {
+  operationContext,
+  rejectInProduction,
+  rejectUnlessConfirmed,
+} from '../../lib/http/entrypoint-safety.js';
 import type { ServiceContainer } from '../../lib/injection/ServiceContainer.js';
 import { invokeRouter } from '../helpers/express.js';
 
@@ -51,6 +57,7 @@ afterEach(() => {
   for (const root of tempRoots.splice(0)) {
     fs.rmSync(root, { force: true, recursive: true });
   }
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
@@ -164,6 +171,64 @@ function makeRes(): FakeRes {
     },
   };
 }
+
+describe('HTTP operation safety', () => {
+  const router = Router();
+  router.post('/change', (req, res) => {
+    if (rejectUnlessConfirmed(req, res, 'change')) {
+      res.json({ success: true });
+    }
+  });
+  router.post('/dev', (req, res) => {
+    if (!rejectInProduction(res, 'test reset')) {
+      res.json({ success: true });
+    }
+  });
+  router.get('/actor', (req, res) => {
+    if (req.headers['user-agent']) {
+      req.resolvedSourceActor = 'actor-a';
+      req.resolvedSource = 'dashboard';
+    }
+    res.json(operationContext(req));
+  });
+  test('requires confirmation before a change', async () => {
+    const result = await invokeRouter(router, {
+      method: 'POST',
+      path: '/change',
+      body: { confirmed: false },
+    });
+    expect(result.status).toBe(400);
+    expect(result.body).toMatchObject({
+      success: false,
+      error: { code: 'OPERATION_CONFIRMATION_REQUIRED' },
+    });
+  });
+  test.each([
+    { path: '/change', body: { confirmed: true } },
+    { path: '/change?confirmed=true', body: {} },
+    { path: '/change?confirmed=0&confirmed=1', body: {} },
+  ])('accepts explicit confirmation at $path', async ({ path, body }) => {
+    const result = await invokeRouter(router, { method: 'POST', path, body });
+    expect(result.body.success).toBe(true);
+  });
+  test('limits development operations to non-production environments', async () => {
+    vi.stubEnv('NODE_ENV', 'test');
+    expect((await invokeRouter(router, { method: 'POST', path: '/dev' })).status).toBe(200);
+    vi.stubEnv('NODE_ENV', 'production');
+    const denied = await invokeRouter(router, { method: 'POST', path: '/dev' });
+    expect(denied.status).toBe(403);
+    expect(denied.body).toMatchObject({ error: { code: 'OPERATION_DISABLED_IN_PRODUCTION' } });
+  });
+  test('attributes operation to the resolved actor before the source', async () => {
+    const actor = await invokeRouter(router, {
+      path: '/actor',
+      headers: { 'user-agent': 'fixture' },
+    });
+    expect(actor.body).toEqual({ userId: 'actor-a', ip: '', userAgent: 'fixture' });
+    const anonymous = await invokeRouter(router, { path: '/actor' });
+    expect(anonymous.body).toEqual({ userId: 'http-request', ip: '', userAgent: '' });
+  });
+});
 
 describe('validate middleware factories (AO4 floor)', () => {
   const schema = z.object({ name: z.string().min(1), count: z.coerce.number().default(1) });

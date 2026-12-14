@@ -84,6 +84,7 @@ test('keeps runtime-dependent availability isolated between requests', () => {
   const withEvidence = factory.getAvailability({
     memoryCoordinator: { noteFinding: vi.fn(), searchEvidence: vi.fn() },
     evidenceLedger: {
+      checkFreshness: vi.fn(),
       get: vi.fn(),
       search: vi.fn(),
       listRecent: vi.fn(),

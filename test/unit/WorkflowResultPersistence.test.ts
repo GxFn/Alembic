@@ -1,8 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import type { SessionStore } from '@alembic/agent/memory';
 import {
   buildWorkflowReport,
+  MiningSessionStore,
   persistWorkflowResult,
   summarizeWorkflowDimensionStats,
   writeWorkflowReportHistory,
@@ -14,8 +14,13 @@ import type {
   SkillResults,
 } from '../../lib/recipe-pipeline/generate/execution/GenerateConsumers.js';
 
-const candidateResults: CandidateResults = { created: 2, failed: 0, errors: [] };
-const skillResults: SkillResults = { created: 1, failed: 0, skills: ['project-api'], errors: [] };
+const candidateResults = { created: 2, failed: 0, errors: [] } satisfies CandidateResults;
+const skillResults = {
+  created: 1,
+  failed: 0,
+  skills: ['project-api'],
+  errors: [],
+} satisfies SkillResults;
 
 function makeIncrementalPlan(): IncrementalPlan {
   return {
@@ -279,10 +284,7 @@ describe('WorkflowResultPersistence', () => {
       projectInfo: { name: 'Alembic', fileCount: 1, lang: 'ts' },
       sessionId: 'session-1',
       allFiles: [{ path: '/repo/a.ts', relativePath: 'a.ts', content: 'export {}' }],
-      sessionStore: {
-        toJSON: () => ({}),
-        getCompletedDimensions: () => [],
-      } as unknown as SessionStore,
+      sessionStore: new MiningSessionStore(),
       dimensionStats: {
         api: {
           candidateCount: 1,

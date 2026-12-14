@@ -40,7 +40,7 @@ describe('embedding configuration HTTP boundary', () => {
   let sandbox: string;
   let server: Server;
   let port: number;
-  let writeConfig: ReturnType<typeof vi.spyOn<WorkspaceSettingsStore, 'writeAiConfig'>>;
+  let writeConfig: import('vitest').MockInstance<WorkspaceSettingsStore['writeAiConfig']>;
 
   beforeEach(async () => {
     vi.clearAllMocks();

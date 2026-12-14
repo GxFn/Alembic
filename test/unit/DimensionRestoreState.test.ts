@@ -2,8 +2,8 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import type { SessionStore } from '@alembic/agent/memory';
+import type { IncrementalPlan } from '@alembic/core/types';
 import { describe, expect, test, vi } from 'vitest';
-import type { IncrementalPlan } from '../../#types/handler-runtime.js';
 import type { DimensionContext } from '../../lib/recipe-pipeline/generate/execution/DimensionContext.js';
 import {
   applyRestoredDimensionState,

@@ -243,7 +243,7 @@ function facts(input: {
         cycles: [],
       },
     } as unknown as ProjectContextWorkflowFacts['presenterInput'],
-    projectMapModules: input.modules,
+    projectMapModules: [...input.modules],
     projectRoot: input.projectRoot,
   };
 }

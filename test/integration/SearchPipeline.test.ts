@@ -103,7 +103,7 @@ describe('Integration: Search Pipeline', () => {
 
     it('空字符串返回空数组', () => {
       expect(tokenize('')).toEqual([]);
-      expect(tokenize(null)).toEqual([]);
+      expect(Reflect.apply(tokenize, undefined, [null])).toEqual([]);
     });
 
     it('应处理中英文混合文本', () => {
@@ -121,7 +121,7 @@ describe('Integration: Search Pipeline', () => {
     let engine: SearchEngine;
 
     /** 向 knowledge_entries 表插入测试条目 */
-    function seedEntry(overrides = {}) {
+    function seedEntry(overrides: Record<string, unknown> & { id?: string } = {}) {
       const id = overrides.id || `test-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       const defaults = {
         id,
@@ -226,7 +226,7 @@ describe('Integration: Search Pipeline', () => {
       // se-1~se-4 应被索引, se-5 是 deprecated 不应被索引
       expect(stats.totalDocuments).toBe(4);
       // 验证 deprecated 条目不在索引中
-      const deprecatedInIndex = engine.scorer.documents.find((d) => d.id === 'se-5');
+      const deprecatedInIndex = engine.scorer.documents.find((d) => d?.id === 'se-5');
       expect(deprecatedInIndex).toBeUndefined();
     });
 
@@ -346,7 +346,7 @@ describe('Integration: Search Pipeline', () => {
       // trigger 精确匹配应给最高分 (1.2)
       const topItem = result.items.find((r) => r.id === 'se-trigger-test');
       expect(topItem).toBeDefined();
-      expect(topItem.score).toBeGreaterThanOrEqual(1.0);
+      expect(topItem?.score).toBeGreaterThanOrEqual(1.0);
     });
   });
 });

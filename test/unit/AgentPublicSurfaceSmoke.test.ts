@@ -79,10 +79,7 @@ describe('Agent public surface smoke', () => {
     const memory = new MemoryCoordinator({ mode: 'bootstrap', totalMemoryBudget: 4000 });
     const active = new ActiveContext();
     const session = new SessionStore();
-    const tracker = ExplorationTracker.resolve(
-      { logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() } },
-      { reset: true }
-    );
+    const tracker = ExplorationTracker.resolve({ source: 'bootstrap' }, {});
 
     active.startRound(1);
     active.setThought('smoke');

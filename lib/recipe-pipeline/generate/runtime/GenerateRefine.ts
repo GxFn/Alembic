@@ -10,8 +10,10 @@
  * 从 bootstrap.js 提取为独立模块
  */
 
-import type { KnowledgeEntryJSON, McpContext } from '#types/handler-runtime.js';
+import type { McpContext } from '#types/handler-runtime.js';
 import { getAiRuntimeStatus, getAiUnavailableMessage } from '../../../injection/AiRuntimeStatus.js';
+import type { ServiceMap } from '../../../injection/ServiceMap.js';
+import { requireKnowledgeWriteReceipt } from '../../../shared/knowledge-write-receipt.js';
 import { envelope } from './envelope.js';
 
 /**
@@ -22,6 +24,7 @@ interface BootstrapRefineArgs {
   candidateIds?: string[];
   userPrompt?: string;
   dryRun?: boolean;
+  actor?: { userId: string; ip?: string; userAgent?: string };
 }
 
 /** Prompt cap for published-recipe titles; beyond it the prompt must say so. */
@@ -50,8 +53,8 @@ export function formatPublishedTitles(
 
 export async function generateRefine(ctx: McpContext, args: BootstrapRefineArgs) {
   const t0 = Date.now();
-  const knowledgeService = ctx.container.get('knowledgeService');
-  const aiProvider = ctx.container.get('aiProvider');
+  const knowledgeService = ctx.container.get<ServiceMap['knowledgeService']>('knowledgeService');
+  const aiProvider = ctx.container.get<ServiceMap['aiProvider']>('aiProvider');
 
   if (!aiProvider) {
     return envelope({
@@ -73,7 +76,7 @@ export async function generateRefine(ctx: McpContext, args: BootstrapRefineArgs)
   // 接入 GenerateTaskManager 双通道推送 refine:* 事件
   let onProgress: ((eventName: string, data: Record<string, unknown>) => void) | null = null;
   try {
-    const taskManager = ctx.container.get('generateTaskManager');
+    const taskManager = ctx.container.get<ServiceMap['generateTaskManager']>('generateTaskManager');
     onProgress = (eventName: string, data: Record<string, unknown>) =>
       taskManager.emitProgress(eventName, data);
   } catch {
@@ -81,13 +84,13 @@ export async function generateRefine(ctx: McpContext, args: BootstrapRefineArgs)
   }
 
   // 1. 收集待润色条目
-  let entries: KnowledgeEntryJSON[];
+  let entries: ReturnType<Awaited<ReturnType<typeof knowledgeService.get>>['toJSON']>[];
   if (args.candidateIds?.length) {
     entries = [];
     for (const id of args.candidateIds) {
       const e = await knowledgeService.get(id);
       if (e) {
-        entries.push(typeof e.toJSON === 'function' ? e.toJSON() : e);
+        entries.push(e.toJSON());
       }
     }
   } else {
@@ -95,9 +98,8 @@ export async function generateRefine(ctx: McpContext, args: BootstrapRefineArgs)
       { lifecycle: 'pending', source: 'bootstrap' },
       { page: 1, pageSize: 200 }
     );
-    entries = ((result.items || []) as KnowledgeEntryJSON[]).map((e) =>
-      typeof e.toJSON === 'function' ? e.toJSON() : e
-    );
+    // Core 的分页结果以 data 保存实体。与按编号读取统一使用 wire 格式。
+    entries = result.data.map((entry) => entry.toJSON());
   }
 
   if (entries.length === 0) {
@@ -122,9 +124,7 @@ export async function generateRefine(ctx: McpContext, args: BootstrapRefineArgs)
       { lifecycle: 'active' },
       { page: 1, pageSize: 200 }
     );
-    publishedTitles = ((published.items || []) as KnowledgeEntryJSON[])
-      .map((e) => e.title)
-      .filter(Boolean);
+    publishedTitles = published.data.map((e) => e.title).filter(Boolean);
   } catch {
     /* ignore */
   }
@@ -237,7 +237,7 @@ ${refineInstruction}
 
       const parsed = await aiProvider.chatWithStructuredOutput(prompt, { temperature: 0.3 });
 
-      if (!parsed) {
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
         errors.push({ id: entry.id, title: entry.title, error: 'AI returned no valid JSON' });
         onProgress?.('refine:item-failed', {
           candidateId: entry.id,
@@ -251,7 +251,7 @@ ${refineInstruction}
       }
 
       if (args.dryRun) {
-        results.push({ id: entry.id, title: entry.title, preview: parsed });
+        results.push({ id: entry.id, title: entry.title, preview: { ...parsed } });
         onProgress?.('refine:item-completed', {
           candidateId: entry.id,
           title: entry.title,
@@ -376,7 +376,15 @@ ${refineInstruction}
       }
 
       if (changed) {
-        await knowledgeService.update(entry.id, updateData);
+        requireKnowledgeWriteReceipt(
+          await knowledgeService.update(
+            entry.id,
+            updateData,
+            args.actor ?? { userId: 'bootstrap-refine' }
+          ),
+          'update',
+          entry.id
+        );
         refined++;
       }
 

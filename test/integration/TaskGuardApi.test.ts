@@ -6,6 +6,8 @@
  *   ✓ 错误处理
  */
 
+import assert from 'node:assert/strict';
+import { z } from 'zod';
 import AppRuntime from '../../lib/Bootstrap.js';
 import { HttpServer } from '../../lib/http/HttpServer.js';
 import { getServiceContainer } from '../../lib/injection/ServiceContainer.js';
@@ -14,18 +16,23 @@ import { getTestPort } from '../fixtures/factory.js';
 const PORT = getTestPort();
 const BASE = `http://localhost:${PORT}/api/v1`;
 
-async function post(path, body) {
+async function post(path: string, body: Record<string, unknown>) {
   const res = await fetch(`${BASE}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
-  return res.json();
+  return z
+    .discriminatedUnion('success', [
+      z.object({ success: z.literal(true), data: z.object({ violations: z.array(z.unknown()) }) }),
+      z.object({ success: z.literal(false) }),
+    ])
+    .parse(await res.json());
 }
 
 describe('Integration: Guard HTTP API', () => {
-  let appRuntime;
-  let httpServer;
+  let appRuntime: AppRuntime;
+  let httpServer: HttpServer;
 
   beforeAll(async () => {
     appRuntime = new AppRuntime({ env: 'test' });
@@ -63,6 +70,7 @@ describe('Integration: Guard HTTP API', () => {
         language: 'javascript',
       });
       expect(res.success).toBe(true);
+      assert(res.success);
       expect(res.data).toHaveProperty('violations');
       expect(Array.isArray(res.data.violations)).toBe(true);
     });

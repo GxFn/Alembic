@@ -63,14 +63,9 @@ describe('Gateway Recipe production boundary', () => {
   function registeredGateway() {
     const gateway = new Gateway();
     registerGatewayActions(gateway, {
-      get(name: string) {
-        if (name === 'knowledgeService') {
-          return knowledgeService;
-        }
-        if (name === 'recipeProductionGateway') {
-          return recipeProductionGateway;
-        }
-        return {};
+      get<T>(name: string): T {
+        const services: Record<string, unknown> = { knowledgeService, recipeProductionGateway };
+        return (services[name] ?? {}) as T;
       },
     });
     return gateway;

@@ -25,7 +25,7 @@ describe('Core public surface smoke', () => {
     });
 
     expect(index.searchKnn([1, 0, 0], 1)[0]?.id).toBe('a');
-    expect(chunks[0]?.metadata.sourcePath).toBe('docs/note.md');
+    expect(chunks[0]?.metadata).toMatchObject({ sourcePath: 'docs/note.md' });
   });
 
   it('keeps search facade consumable without duplicating Core ranking tests', () => {
@@ -62,7 +62,7 @@ describe('Core public surface smoke', () => {
     expect(new SignalBus()).toBeDefined();
     expect(JobStore).toBeDefined();
     expect(new WorkspaceResolver({ projectRoot: '/tmp/project' })).toBeDefined();
-    expect(resolveKnowledgeScanDirs({ projectRoot: '/tmp/project' })).toEqual(
+    expect(resolveKnowledgeScanDirs({ singletons: { _projectRoot: '/tmp/project' } })).toEqual(
       expect.arrayContaining(['recipes', 'candidates'])
     );
     expect(detectLanguage('ViewController.swift')).toBe('swift');

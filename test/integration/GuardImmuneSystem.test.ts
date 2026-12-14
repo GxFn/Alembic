@@ -19,7 +19,7 @@ function createMockDb() {
           return [];
         },
         get(..._params: unknown[]) {
-          return undefined;
+          return {};
         },
         run(..._params: unknown[]) {
           return {};

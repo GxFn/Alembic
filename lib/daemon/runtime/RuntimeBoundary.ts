@@ -37,7 +37,13 @@ export interface RuntimeBoundaryWorkspace {
 }
 
 export interface AlembicRuntimeBoundaryOptions {
-  capabilities: AlembicRuntimeCapabilities;
+  // 主仓输出已去除 Core 的兼容别名。这里仅依赖真正参与边界投影的字段。
+  capabilities: Pick<AlembicRuntimeCapabilities, 'jobs' | 'apiAi'> & {
+    fileMonitor: Pick<
+      AlembicRuntimeCapabilities['fileMonitor'],
+      'acceptedEventSources' | 'available' | 'endpoint' | 'mode'
+    >;
+  };
   dashboardUrl: string | null;
   mode: AlembicRuntimeMode;
   origin: string | null;

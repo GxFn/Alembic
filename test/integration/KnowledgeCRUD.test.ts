@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 /**
  * Integration: KnowledgeService CRUD + Lifecycle
  *
@@ -6,16 +7,22 @@
  *   创建 → 查询 → 更新 → 发布 → 弃用 → 重新激活 → 删除
  */
 
-import { createHash } from 'node:crypto';
+import { computeRecipeSourceContentHash } from '@alembic/core';
 import { KnowledgeEntry, KnowledgeService, Lifecycle } from '@alembic/core/knowledge';
 import { KnowledgeRepositoryImpl } from '@alembic/core/repositories';
 import { createTestBootstrap } from '../fixtures/factory.js';
 
 describe('Integration: KnowledgeService CRUD + Lifecycle', () => {
-  let bootstrap, components, db, repo, service;
+  type TestRuntime = Awaited<ReturnType<typeof createTestBootstrap>>;
+  let bootstrap: TestRuntime['bootstrap'];
+  let components: TestRuntime['components'];
+  let db: TestRuntime['components']['db'];
+  let service: KnowledgeService;
 
   /** 创建 wire format 测试数据 */
-  function makeWireData(overrides = {}) {
+  function makeWireData(
+    overrides: Record<string, unknown> & { kind?: string; knowledgeType?: string } = {}
+  ) {
     const data = {
       title: 'URLSession 网络请求指南',
       description: '使用 URLSession 进行 HTTP 请求的最佳实践',
@@ -89,58 +96,12 @@ describe('Integration: KnowledgeService CRUD + Lifecycle', () => {
     };
   }
 
-  function computeRecipeSourceContentHash(source) {
-    const content = source.content ?? {};
-    const reasoning = source.reasoning ?? {};
-    const identity = {
-      category: source.category ?? '',
-      content: {
-        markdown: content.markdown ?? '',
-        pattern: content.pattern ?? '',
-        rationale: content.rationale ?? '',
-      },
-      coreCode: source.coreCode ?? '',
-      description: source.description ?? '',
-      dimensionId: source.dimensionId ?? '',
-      doClause: source.doClause ?? '',
-      dontClause: source.dontClause ?? '',
-      kind: source.kind ?? '',
-      knowledgeType: source.knowledgeType ?? '',
-      language: source.language ?? '',
-      moduleName: source.moduleName ?? '',
-      reasoning: {
-        sources: reasoning.sources ?? [],
-        whyStandard: reasoning.whyStandard ?? '',
-      },
-      tags: source.tags ?? [],
-      title: source.title ?? '',
-      topicHint: source.topicHint ?? '',
-      trigger: source.trigger ?? '',
-      usageGuide: source.usageGuide ?? '',
-      whenClause: source.whenClause ?? '',
-    };
-    return createHash('sha256').update(stableStringify(identity)).digest('hex');
-  }
-
-  function stableStringify(value) {
-    if (Array.isArray(value)) {
-      return `[${value.map(stableStringify).join(',')}]`;
-    }
-    if (value && typeof value === 'object') {
-      return `{${Object.keys(value)
-        .sort()
-        .map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`)
-        .join(',')}}`;
-    }
-    return JSON.stringify(value);
-  }
-
   const ctx = { userId: 'http-request' };
 
   beforeAll(async () => {
     ({ bootstrap, components } = await createTestBootstrap());
     db = components.db;
-    repo = new KnowledgeRepositoryImpl(db);
+    const repo = new KnowledgeRepositoryImpl(db);
     service = new KnowledgeService(
       repo,
       components.auditLogger,
@@ -282,7 +243,7 @@ describe('Integration: KnowledgeService CRUD + Lifecycle', () => {
   // ── 更新 ──────────────────────────────────────────────
 
   describe('update', () => {
-    let entryId;
+    let entryId: string;
 
     beforeAll(async () => {
       const entry = await service.create(
@@ -301,6 +262,7 @@ describe('Integration: KnowledgeService CRUD + Lifecycle', () => {
         },
         ctx
       );
+      assert.ok(updated);
       expect(updated.title).toBe('更新后的标题');
       expect(updated.description).toBe('更新后的描述');
     });
@@ -313,6 +275,7 @@ describe('Integration: KnowledgeService CRUD + Lifecycle', () => {
         },
         ctx
       );
+      assert.ok(updated);
       expect(updated.tags).toContain('new-tag');
       expect(updated.tags).toContain('updated');
     });
@@ -325,6 +288,7 @@ describe('Integration: KnowledgeService CRUD + Lifecycle', () => {
         },
         ctx
       );
+      assert.ok(updated);
       expect(updated.content).toBeDefined();
     });
 
@@ -342,7 +306,7 @@ describe('Integration: KnowledgeService CRUD + Lifecycle', () => {
   // ── 生命周期 ──────────────────────────────────────────
 
   describe('Lifecycle: pending → active → deprecated → pending', () => {
-    let entryId;
+    let entryId: string;
 
     beforeAll(async () => {
       const entry = await service.create(
@@ -359,6 +323,7 @@ describe('Integration: KnowledgeService CRUD + Lifecycle', () => {
 
     it('publish: pending → active', async () => {
       const entry = await service.publish(entryId, ctx);
+      assert.ok(entry);
       expect(entry.lifecycle).toBe(Lifecycle.ACTIVE);
     });
 
@@ -368,6 +333,7 @@ describe('Integration: KnowledgeService CRUD + Lifecycle', () => {
 
     it('deprecate: active → deprecated', async () => {
       const entry = await service.deprecate(entryId, '过时的做法', ctx);
+      assert.ok(entry);
       expect(entry.lifecycle).toBe(Lifecycle.DEPRECATED);
     });
 
@@ -383,6 +349,7 @@ describe('Integration: KnowledgeService CRUD + Lifecycle', () => {
 
     it('reactivate: deprecated → pending', async () => {
       const entry = await service.reactivate(entryId, ctx);
+      assert.ok(entry);
       expect(entry.lifecycle).toBe(Lifecycle.PENDING);
     });
   });
@@ -441,6 +408,7 @@ describe('Integration: KnowledgeService CRUD + Lifecycle', () => {
       );
       const result = await service.approve(entry.id, ctx);
       // approve 现在等同于 publish
+      assert.ok(result);
       expect(result.lifecycle).toBe(Lifecycle.ACTIVE);
     });
 
@@ -451,6 +419,7 @@ describe('Integration: KnowledgeService CRUD + Lifecycle', () => {
       );
       await service.publish(entry.id, ctx);
       const result = await service.reject(entry.id, '不符合标准', ctx);
+      assert.ok(result);
       expect(result.lifecycle).toBe(Lifecycle.DEPRECATED);
     });
   });

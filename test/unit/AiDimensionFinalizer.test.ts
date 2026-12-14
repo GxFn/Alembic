@@ -53,7 +53,7 @@ describe('AI dimension finalizer efficiency report augmentation', () => {
       sessionResult,
       skillResults,
       startedAtMs: 123,
-    }) as Record<string, unknown>;
+    });
 
     expect(input).toMatchObject({
       dataRoot: '/tmp/alembic-data',
@@ -91,17 +91,26 @@ describe('AI dimension finalizer efficiency report augmentation', () => {
   });
 
   test('isolates finalizer cache cleanup decisions', () => {
-    const sessionResult = makeSessionResult();
-    sessionResult.bootstrapDedup.add('api');
-    expect(sessionResult.bootstrapDedup.size).toBe(1);
+    const seen = new Set<string>();
+    const sessionResult = {
+      ...makeSessionResult(),
+      bootstrapDedup: {
+        get count() {
+          return seen.size;
+        },
+        clear: () => seen.clear(),
+      },
+    };
+    seen.add('api');
+    expect(seen.size).toBe(1);
 
     expect(clearAiDimensionSessionDedupCache(sessionResult)).toEqual({
       bootstrapDedupCleared: true,
     });
-    expect(sessionResult.bootstrapDedup.size).toBe(0);
+    expect(seen.size).toBe(0);
 
     const preparation = makePreparation();
-    preparation.ctx.container.singletons._fileCache = { stale: true };
+    preparation.ctx.container.singletons._fileCache = [];
     expect(cleanupAiDimensionRuntimeCaches(preparation)).toEqual({ fileCacheCleared: true });
     expect(preparation.ctx.container.singletons._fileCache).toBeNull();
   });

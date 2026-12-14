@@ -13,7 +13,8 @@ vi.mock('@alembic/core/evolution', async (importOriginal) => {
   return {
     ...actual,
     assessFileImpact: (...args: unknown[]) => mockAssessFileImpact(...args),
-    extractRecipeTokens: (...args: unknown[]) => mockExtractRecipeTokens(...args),
+    extractRecipeTokens: (...args: Parameters<typeof mockExtractRecipeTokens>) =>
+      mockExtractRecipeTokens(...args),
   };
 });
 

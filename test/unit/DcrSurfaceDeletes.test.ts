@@ -28,7 +28,7 @@ describe('DCR surface deletes (Train B)', () => {
     );
     expect(contractHit).toBeUndefined();
     const mountHit = ALEMBIC_PROVIDER_ROUTE_MOUNTS.find((mount) =>
-      String(mount.path ?? '').includes('/candidates/enrich')
+      mount.fullPath.includes('/candidates/enrich')
     );
     expect(mountHit).toBeUndefined();
   });

@@ -106,7 +106,8 @@ describe('strict serving snapshot validation receipt', () => {
       [
         'canonical-hash-policy',
         (input) => {
-          input.lineage.compiledPlanHash = 'not-canonical';
+          // 故意构造外部损坏数据，不能要求测试值满足合法哈希的模板类型。
+          Object.assign(input.lineage, { compiledPlanHash: 'not-canonical' });
         },
       ],
     ];

@@ -19,7 +19,7 @@ function makeContext(proposalGateway: unknown): ToolContext {
 describe('knowledge.manage evolution operations', () => {
   it('routes evolve decisions through ProposalGateway with canonical id', async () => {
     const gateway = {
-      submit: vi.fn(async () => ({
+      submit: vi.fn(async (_input: { evidence: unknown }) => ({
         recipeId: 'recipe-1',
         action: 'update',
         outcome: 'proposal-created',
@@ -69,7 +69,7 @@ describe('knowledge.manage evolution operations', () => {
 
   it('routes skip_evolution as a valid verification decision', async () => {
     const gateway = {
-      submit: vi.fn(async () => ({
+      submit: vi.fn(async (_input: { evidence: unknown }) => ({
         recipeId: 'recipe-1',
         action: 'valid',
         outcome: 'verified',

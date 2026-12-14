@@ -19,7 +19,7 @@ export default defineConfig({
     coverage: {
       include: [
         'lib/http/middleware/validate.ts',
-        'lib/http/routes/auth.ts',
+        'lib/http/entrypoint-safety.ts',
         'lib/project-scope/ProjectScopeRegistry.ts',
       ],
       thresholds: {

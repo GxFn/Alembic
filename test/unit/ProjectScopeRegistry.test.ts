@@ -209,7 +209,7 @@ function invokeProjectScopeRoute(
     (candidate) => candidate.route?.path === routePath && candidate.route.methods[method]
   );
   const handler = layer?.route?.stack[0]?.handle;
-  if (!handler) {
+  if (!layer?.route || !handler) {
     throw new Error(`ProjectScope route not found: ${method.toUpperCase()} ${routePath}`);
   }
   const request = {
@@ -225,7 +225,7 @@ function invokeProjectScopeRoute(
 }
 
 function runProjectScopeRouteStack(
-  stack: ProjectScopeRouterLayer['route']['stack'],
+  stack: NonNullable<ProjectScopeRouterLayer['route']>['stack'],
   req: Request,
   res: Response
 ): void {

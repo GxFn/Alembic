@@ -38,7 +38,7 @@ describe('Integration: Indexing Pipeline & Chunker', () => {
       );
       expect(result).toHaveLength(1);
       expect(result[0].content).toBe(content);
-      expect(result[0].metadata.chunkStrategy).toBe('whole');
+      expect(result[0].metadata).toMatchObject({ chunkStrategy: 'whole' });
     });
 
     test('should use section strategy for markdown with headers', () => {
@@ -61,8 +61,7 @@ describe('Integration: Indexing Pipeline & Chunker', () => {
         { strategy: 'fixed', maxChunkTokens: 50 }
       );
       for (const c of result) {
-        expect(c.metadata.sourcePath).toBe('test.md');
-        expect(c.metadata.sourceHash).toBe('abc123');
+        expect(c.metadata).toMatchObject({ sourcePath: 'test.md', sourceHash: 'abc123' });
       }
     });
 

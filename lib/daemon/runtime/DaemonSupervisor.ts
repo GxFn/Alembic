@@ -1,4 +1,4 @@
-import { type ChildProcess, spawn } from 'node:child_process';
+import { type ChildProcess, type SpawnOptions, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   closeSync,
@@ -21,6 +21,13 @@ import {
 } from '@alembic/core/daemon';
 import { resolveAlembicDaemonPaths } from '../../project-scope/ProjectScopeRegistry.js';
 import { PACKAGE_ROOT } from '../../shared/package-assets.js';
+
+// 监督器只调用三参数的 spawn，子进程句柄只消费身份、退出状态与分离操作。
+type SpawnDaemon = (
+  command: string,
+  args: string[],
+  options: SpawnOptions
+) => Pick<ChildProcess, 'pid' | 'unref' | 'exitCode' | 'signalCode'>;
 
 export type DaemonStatusKind = 'ready' | 'starting' | 'stopped' | 'stale' | 'failed';
 
@@ -55,12 +62,12 @@ export interface StopDaemonOptions {
 
 export interface DaemonSupervisorOptions {
   daemonEntryPath?: string;
-  spawnDaemon?: typeof spawn;
+  spawnDaemon?: SpawnDaemon;
 }
 
 export class DaemonSupervisor {
   readonly #daemonEntryPath?: string;
-  readonly #spawnDaemon: typeof spawn;
+  readonly #spawnDaemon: SpawnDaemon;
 
   constructor(options: DaemonSupervisorOptions = {}) {
     this.#daemonEntryPath = options.daemonEntryPath;
@@ -173,7 +180,7 @@ export class DaemonSupervisor {
           ? createStrictStdioLogEvidence(paths.logPath, current.state.pid)
           : null;
       const logFd = manageTargetControlFiles ? openSync(paths.logPath, 'a') : null;
-      let child: ChildProcess;
+      let child: ReturnType<SpawnDaemon>;
       try {
         child = this.#spawnDaemon(process.execPath, [entry], {
           cwd: projectRoot,

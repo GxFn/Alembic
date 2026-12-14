@@ -32,7 +32,7 @@ describe('RecipePipelineFacade strict cold start', () => {
       jobId: 'job-a',
       kind: 'bootstrap',
       logger: logger(),
-      source: 'api',
+      source: 'http',
     });
 
     expect(runGeneratePlanGate).not.toHaveBeenCalled();
@@ -57,7 +57,7 @@ describe('RecipePipelineFacade strict cold start', () => {
         jobId: 'job-a',
         kind: 'bootstrap',
         logger: logger(),
-        source: 'api',
+        source: 'http',
       })
     ).rejects.toThrow('STRICT_PRODUCTION_REQUEST_INVALID');
     expect(runGeneratePlanGate).not.toHaveBeenCalled();
@@ -95,7 +95,7 @@ describe('RecipePipelineFacade strict cold start', () => {
       jobId: 'job-recovery',
       kind: 'bootstrap',
       logger: logger(),
-      source: 'api',
+      source: 'http',
     });
 
     expect(runGenerateWorkflow).toHaveBeenCalledWith(
@@ -138,7 +138,7 @@ describe('RecipePipelineFacade strict cold start', () => {
         jobId: 'job-invalid',
         kind: 'bootstrap',
         logger: logger(),
-        source: 'api',
+        source: 'http',
       })
     ).rejects.toThrow('STRICT_PRODUCTION_REQUEST_INVALID');
   });

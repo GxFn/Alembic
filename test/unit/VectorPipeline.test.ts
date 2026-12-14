@@ -2,20 +2,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-let JsonVectorAdapter, IndexingPipeline;
-
-beforeAll(async () => {
-  const vecMod = await import('@alembic/core/vector');
-  JsonVectorAdapter = vecMod.JsonVectorAdapter;
-  const pipeMod = await import('@alembic/core/vector');
-  IndexingPipeline = pipeMod.IndexingPipeline;
-});
+import { IndexingPipeline, JsonVectorAdapter } from '@alembic/core/vector';
 
 /* ────────────────────────────────────────────
  *  JsonVectorAdapter
  * ──────────────────────────────────────────── */
 describe('JsonVectorAdapter', () => {
-  let tmpDir;
+  let tmpDir: string;
 
   beforeEach(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'asd-vec-'));
@@ -102,7 +95,7 @@ describe('JsonVectorAdapter', () => {
  *  IndexingPipeline
  * ──────────────────────────────────────────── */
 describe('IndexingPipeline', () => {
-  let tmpDir;
+  let tmpDir: string;
 
   beforeEach(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'asd-pipe-'));
@@ -135,7 +128,7 @@ describe('IndexingPipeline', () => {
     const store = new JsonVectorAdapter(tmpDir);
     const pipeline = new IndexingPipeline({
       vectorStore: store,
-      aiProvider: null, // No AI — vectors will be empty []
+      // 不注入 AI provider，向量保持为空。
       projectRoot: tmpDir,
     });
 

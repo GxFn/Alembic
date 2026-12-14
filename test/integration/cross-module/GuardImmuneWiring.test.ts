@@ -22,7 +22,7 @@ describe('Guard Immune System Wiring', () => {
   it('auditFiles should return capabilityReport', async () => {
     const { GuardCheckEngine } = await import('@alembic/core/guard');
     const mockDb = {
-      prepare: () => ({ all: () => [], get: () => undefined, run: () => ({}) }),
+      prepare: () => ({ all: () => [], get: () => ({}), run: () => ({}) }),
       exec: () => {},
     };
     const engine = new GuardCheckEngine(mockDb);
@@ -36,7 +36,7 @@ describe('Guard Immune System Wiring', () => {
   it('AuditFileResult should have uncertainResults field', async () => {
     const { GuardCheckEngine } = await import('@alembic/core/guard');
     const mockDb = {
-      prepare: () => ({ all: () => [], get: () => undefined, run: () => ({}) }),
+      prepare: () => ({ all: () => [], get: () => ({}), run: () => ({}) }),
       exec: () => {},
     };
     const engine = new GuardCheckEngine(mockDb);

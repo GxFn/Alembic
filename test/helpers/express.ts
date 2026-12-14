@@ -99,7 +99,7 @@ export async function invokeRouter(
         return this;
       },
       header(field: string | Record<string, string>, value?: string) {
-        return this.set(field, value);
+        return typeof field === 'string' ? this.set(field, value ?? '') : this.set(field);
       },
       setHeader(field: string, value: number | string | readonly string[]) {
         responseHeaders[field.toLowerCase()] = Array.isArray(value)
@@ -155,7 +155,7 @@ export async function invokeRouter(
     };
 
     try {
-      router.handle(req, res, next);
+      router(req, res, next);
     } catch (err) {
       finish(reject, err instanceof Error ? err : new Error(String(err)));
     }

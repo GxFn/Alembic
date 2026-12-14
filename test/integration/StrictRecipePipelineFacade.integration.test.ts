@@ -23,7 +23,7 @@ import {
 import { hashCanonicalJson } from '@alembic/core/project-context-foundation';
 import { WorkspaceResolver } from '@alembic/core/workspace';
 import Database from 'better-sqlite3';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createSemanticReviewTrustEnrollmentAuthorization } from '../../lib/infrastructure/config/SemanticReviewTrustStore.js';
 import type { ServiceContainer } from '../../lib/injection/ServiceContainer.js';
 import { resolveMainCertifiedProjectScopeHash } from '../../lib/project-facts/CertifiedProjectFactsRuntime.js';
@@ -41,14 +41,16 @@ import { createRuntimeArtifactManifestFixture } from '../helpers/RuntimeArtifact
 
 const roots: string[] = [];
 
-afterEach(async () => {
+afterEach(() => disposeFixtures(roots));
+
+async function disposeFixtures(ownedRoots: string[]) {
   await Promise.all(
-    roots.splice(0).map(async (root) => {
+    ownedRoots.splice(0).map(async (root) => {
       await makeTreeWritable(root);
       await fsp.rm(root, { force: true, recursive: true });
     })
   );
-});
+}
 
 async function makeTreeWritable(root: string): Promise<void> {
   let stat: Awaited<ReturnType<typeof fsp.lstat>>;
@@ -242,6 +244,11 @@ describe('RecipePipelineFacade strict production integration', () => {
         schemaVersion?: number;
         analysis?: {
           expansionLedgerHeadHash: string;
+          epoch: {
+            currentAnalysisFixpointHash: string;
+            dispositionReviews: KnowledgeDispositionReviewV1[];
+            population: ObservationPopulationV1;
+          };
           epochs: Array<{ population: { populationHash: string } }>;
           evidence: { entries: Array<{ relativePath: string }> };
           finalExpandedSchedule: {
@@ -256,6 +263,8 @@ describe('RecipePipelineFacade strict production integration', () => {
             unknownObligationIds: string[];
           };
           factExecutionReceipts: Array<{
+            obligationId: string;
+            receiptHash: string;
             factFamilyId: string;
             fileExecutions: Array<{
               relativePath: string;
@@ -264,10 +273,16 @@ describe('RecipePipelineFacade strict production integration', () => {
               continuation: unknown;
             }>;
           }>;
-          fixpoint: { terminalObligations: unknown[] };
+          fixpoint: {
+            terminalObligations: unknown[];
+            analysisReviewContextHash: string;
+            fixpointHash: string;
+            finalExpandedScheduleHash: string;
+          };
         };
         privateCorpusContent?: {
           expressionTerminalRows: Array<{
+            dispositionReview?: KnowledgeDispositionReviewV1;
             expressionId: string;
             recipeId: string | null;
             terminalFate: string;
@@ -331,6 +346,9 @@ describe('RecipePipelineFacade strict production integration', () => {
         };
       };
       expect(checkpoint.schemaVersion).toBe(2);
+      if (!checkpoint.analysis) {
+        throw new Error('Expected strict analysis checkpoint');
+      }
       expect(checkpoint.analysis?.evidence.entries.map((entry) => entry.relativePath)).toEqual([
         'src/adapter.ts',
         'src/index.ts',
@@ -618,54 +636,46 @@ describe('RecipePipelineFacade strict production integration', () => {
         };
         privateCorpusContent: Parameters<typeof buildStrictCandidateCoverage>[0]['privateCorpus'];
       };
-      const residueCorpus = structuredClone(coverageStages.privateCorpusContent);
+      // 两个反例都必须在语义审核之前拒绝。访问后续会话意味着越过了待测守卫。
+      type CoverageInput = Parameters<typeof buildStrictCandidateCoverage>[0];
+      function checkCorpus(privateCorpus: CoverageInput['privateCorpus']) {
+        return buildStrictCandidateCoverage({
+          analysis: coverageStages.analysis,
+          compiledPlan: coverageStages.planning.compiledPlan,
+          expressionSets: coverageStages.analysis.expressionSets,
+          privateCorpus,
+          producerModelHash: sha('strict-model'),
+          reviewerIdentity: {
+            provider: 'fixture',
+            model: 'fixture-reviewer',
+            method: 'frozen-evidence',
+          },
+          runId: 'strict-integration-run',
+          get semanticReviewSession(): CoverageInput['semanticReviewSession'] {
+            throw new Error('Unexpected semantic review session');
+          },
+          get semanticReviewCheckpoint(): CoverageInput['semanticReviewCheckpoint'] {
+            throw new Error('Unexpected semantic review checkpoint');
+          },
+        });
+      }
+      const residueCorpus = coverageStages.privateCorpusContent;
       const residueTerminal = residueCorpus.expressionTerminalRows[0];
       if (!residueTerminal) {
         throw new Error('fixture terminal row missing');
       }
-      residueCorpus.expressionTerminalRows[0] = {
-        ...residueTerminal,
-        recipeId: null,
-        terminalFate: 'g2-rejected',
-      };
       await expect(
-        buildStrictCandidateCoverage({
-          agentService: fixture.agentService,
-          analysis: coverageStages.analysis,
-          compiledPlan: coverageStages.planning.compiledPlan,
-          expressionSets: coverageStages.analysis.expressionSets,
-          privateCorpus: residueCorpus,
-          producerModelHash: sha('strict-model'),
-          reviewerCalibrationReceiptHash: sha('fixture-calibration'),
-          reviewerIdentity: {
-            provider: 'fixture',
-            model: 'fixture-reviewer',
-            method: 'frozen-evidence',
-          },
-          runId: 'strict-integration-run',
-          runtimeReceiptHash: runtimeLoad.artifactReceipt.receiptHash,
+        checkCorpus({
+          ...residueCorpus,
+          expressionTerminalRows: [
+            { ...residueTerminal, recipeId: null, terminalFate: 'g2-rejected' },
+            ...residueCorpus.expressionTerminalRows.slice(1),
+          ],
         })
       ).rejects.toThrow('STRICT_G3_RESIDUE_REJECTED');
-      const unreadyRepresentativeCorpus = structuredClone(coverageStages.privateCorpusContent);
-      unreadyRepresentativeCorpus.readyMembers = [];
-      await expect(
-        buildStrictCandidateCoverage({
-          agentService: fixture.agentService,
-          analysis: coverageStages.analysis,
-          compiledPlan: coverageStages.planning.compiledPlan,
-          expressionSets: coverageStages.analysis.expressionSets,
-          privateCorpus: unreadyRepresentativeCorpus,
-          producerModelHash: sha('strict-model'),
-          reviewerCalibrationReceiptHash: sha('fixture-calibration'),
-          reviewerIdentity: {
-            provider: 'fixture',
-            model: 'fixture-reviewer',
-            method: 'frozen-evidence',
-          },
-          runId: 'strict-integration-run',
-          runtimeReceiptHash: runtimeLoad.artifactReceipt.receiptHash,
-        })
-      ).rejects.toThrow('STRICT_G3_CONTENT_TARGET_NOT_READY');
+      await expect(checkCorpus({ ...residueCorpus, readyMembers: [] })).rejects.toThrow(
+        'STRICT_G3_CONTENT_TARGET_NOT_READY'
+      );
       const preparedRows = await fsp.readdir(path.join(operationRoot, 'prepared-rows'));
       expect(preparedRows).toHaveLength(1);
       const preparedRowName = preparedRows[0];
@@ -1056,10 +1066,23 @@ describe('RecipePipelineFacade strict production integration', () => {
     30_000
   );
 
-  it('rejects missing or tampered public lineage before PUBLIC_CAS_PREPARED and detects checkpoint divergence', async () => {
-    const fixture = await createFixture();
-    try {
-      await executeFixture(fixture);
+  // 基准执行只做一次。每个反例从相同检查点和日志前缀开始，串行使用同一私有库。
+  // 拆开记录耗时和错误，避免十二次独立重放共用一次 30 秒预算。
+  describe.sequential('rejects missing or tampered public lineage before PUBLIC_CAS_PREPARED and detects checkpoint divergence', () => {
+    const ownedRoots: string[] = [];
+    let fixture: Awaited<ReturnType<typeof createFixture>>;
+    type Mutation = (checkpoint: Record<string, unknown>) => void;
+    let replay: (mutate: Mutation, expectedError: string) => Promise<void>;
+    afterAll(async () => {
+      try {
+        fixture?.database.close();
+      } finally {
+        await disposeFixtures(ownedRoots);
+      }
+    });
+    beforeAll(async () => {
+      fixture = await createFixture({}, ownedRoots);
+      await expect(executeFixture(fixture)).resolves.toMatchObject({ status: 'FINALIZED' });
       const operationRoot = path.join(
         fixture.dataRoot,
         'strict-production/operations/strict-integration-run'
@@ -1082,10 +1105,7 @@ describe('RecipePipelineFacade strict production integration', () => {
         throw new Error('fixture baseline schedule journal row missing');
       }
 
-      const runCase = async (
-        mutate: (checkpoint: Record<string, unknown>) => void,
-        expectedError: string
-      ) => {
+      replay = async (mutate, expectedError) => {
         const checkpoint = structuredClone(originalCheckpoint);
         mutate(checkpoint);
         await fsp.writeFile(checkpointPath, `${JSON.stringify(checkpoint)}\n`);
@@ -1105,91 +1125,97 @@ describe('RecipePipelineFacade strict production integration', () => {
           .map((row) => (JSON.parse(row) as { state: string }).state);
         expect(failedStates).not.toContain('PUBLIC_CAS_PREPARED');
       };
+    });
+    function registerCase(mutate: Mutation, expectedError: string, title = expectedError) {
+      it(title, async () => replay(mutate, expectedError), 30_000);
+    }
 
-      await runCase((checkpoint) => {
-        delete readRecord(checkpoint.analysis).finalExpandedSchedule;
-      }, 'STRICT_ANALYSIS_PUBLIC_LINEAGE_MISSING');
-      await runCase((checkpoint) => {
-        readRecord(readRecord(checkpoint.analysis).factExecutionManifest).manifestHash =
-          sha('tampered-fact-manifest');
-      }, 'STRICT_ANALYSIS_FACT_MANIFEST_LINEAGE_INVALID');
-      await runCase((checkpoint) => {
-        const route = readRecord(
-          readRecord(readRecord(checkpoint.finalization).preparedPublicRoute).route
-        );
-        route.expansionLedgerHeadHash = sha('tampered-finalization-lineage');
-      }, 'STRICT_FINALIZATION_CHECKPOINT_DIVERGENCE');
-      await runCase((checkpoint) => {
-        const rows = readRecord(checkpoint.privateCorpusContent).expressionTerminalRows as Array<
-          Record<string, unknown>
-        >;
-        const reviewed = rows.find((row) => readRecord(row.dispositionReview).reviewer);
-        if (!reviewed) {
-          throw new Error('fixture disposition review row missing');
+    registerCase((checkpoint) => {
+      delete readRecord(checkpoint.analysis).finalExpandedSchedule;
+    }, 'STRICT_ANALYSIS_PUBLIC_LINEAGE_MISSING');
+    registerCase((checkpoint) => {
+      readRecord(readRecord(checkpoint.analysis).factExecutionManifest).manifestHash =
+        sha('tampered-fact-manifest');
+    }, 'STRICT_ANALYSIS_FACT_MANIFEST_LINEAGE_INVALID');
+    registerCase((checkpoint) => {
+      const route = readRecord(
+        readRecord(readRecord(checkpoint.finalization).preparedPublicRoute).route
+      );
+      route.expansionLedgerHeadHash = sha('tampered-finalization-lineage');
+    }, 'STRICT_FINALIZATION_CHECKPOINT_DIVERGENCE');
+    registerCase((checkpoint) => {
+      const rows = readRecord(checkpoint.privateCorpusContent).expressionTerminalRows as Array<
+        Record<string, unknown>
+      >;
+      const reviewed = rows.find((row) => readRecord(row.dispositionReview).reviewer);
+      if (!reviewed) {
+        throw new Error('fixture disposition review row missing');
+      }
+      readRecord(readRecord(reviewed.dispositionReview).reviewer).outputHash =
+        sha('tampered-review-output');
+    }, 'PRODUCTION_ACTOR_IDENTITY_INVALID');
+    registerCase((checkpoint) => {
+      delete checkpoint.semanticReview;
+    }, 'STRICT_SEMANTIC_REVIEW_CHECKPOINT_MISSING');
+    const semanticMutations: Record<string, Mutation> = {
+      'missing signature': (semanticReview) => {
+        const record = firstSemanticRecord(semanticReview);
+        readRecord(record.attestation).signatureBase64 = '';
+      },
+      'incorrect signature': (semanticReview) => {
+        const record = firstSemanticRecord(semanticReview);
+        readRecord(record.attestation).signatureBase64 = Buffer.from(
+          'wrong-signature',
+          'utf8'
+        ).toString('base64');
+      },
+      'changed request hash': (semanticReview) => {
+        const record = firstSemanticRecord(semanticReview);
+        readRecord(record.request).requestHash = sha('tampered-request');
+        record.requestHash = sha('tampered-request');
+      },
+      'altered witness': (semanticReview) => {
+        const record = firstSemanticRecord(semanticReview);
+        const loadReceipt = (
+          readRecord(record.attestation).evidenceLoadReceipts as Array<Record<string, unknown>>
+        )[0];
+        if (!loadReceipt) {
+          throw new Error('fixture semantic load receipt missing');
         }
-        readRecord(readRecord(reviewed.dispositionReview).reviewer).outputHash =
-          sha('tampered-review-output');
-      }, 'PRODUCTION_ACTOR_IDENTITY_INVALID');
-      await runCase((checkpoint) => {
-        delete checkpoint.semanticReview;
-      }, 'STRICT_SEMANTIC_REVIEW_CHECKPOINT_MISSING');
-      for (const mutateSemanticReview of [
-        (semanticReview: Record<string, unknown>) => {
-          const record = firstSemanticRecord(semanticReview);
-          readRecord(record.attestation).signatureBase64 = '';
-        },
-        (semanticReview: Record<string, unknown>) => {
-          const record = firstSemanticRecord(semanticReview);
-          readRecord(record.attestation).signatureBase64 = Buffer.from(
-            'wrong-signature',
-            'utf8'
-          ).toString('base64');
-        },
-        (semanticReview: Record<string, unknown>) => {
-          const record = firstSemanticRecord(semanticReview);
-          readRecord(record.request).requestHash = sha('tampered-request');
-          record.requestHash = sha('tampered-request');
-        },
-        (semanticReview: Record<string, unknown>) => {
-          const record = firstSemanticRecord(semanticReview);
-          const loadReceipt = (
-            readRecord(record.attestation).evidenceLoadReceipts as Array<Record<string, unknown>>
-          )[0];
-          if (!loadReceipt) {
-            throw new Error('fixture semantic load receipt missing');
-          }
-          loadReceipt.witnessBindingHash = sha('tampered-witness');
-        },
-        (semanticReview: Record<string, unknown>) => {
-          const policy = readRecord(semanticReview.policy);
-          policy.evidenceStoreConfigHash = sha('tampered-store-config');
-        },
-        (semanticReview: Record<string, unknown>) => {
-          const policy = readRecord(semanticReview.policy);
-          policy.reviewerModelLoadReceiptHash = sha('tampered-model-load');
-        },
-        (semanticReview: Record<string, unknown>) => {
-          const records = semanticReview.records as Array<Record<string, unknown>>;
-          const first = records[0];
-          const second = records[1];
-          if (!first || !second) {
-            throw new Error('fixture semantic replay records missing');
-          }
-          first.attestation = structuredClone(second.attestation);
-          first.attestationHash = readRecord(first.attestation).attestationHash;
-          first.executionHash = readRecord(readRecord(first.attestation).execution).executionHash;
-        },
-      ]) {
-        await runCase((checkpoint) => {
+        loadReceipt.witnessBindingHash = sha('tampered-witness');
+      },
+      'changed evidence store': (semanticReview) => {
+        const policy = readRecord(semanticReview.policy);
+        policy.evidenceStoreConfigHash = sha('tampered-store-config');
+      },
+      'changed reviewer model': (semanticReview) => {
+        const policy = readRecord(semanticReview.policy);
+        policy.reviewerModelLoadReceiptHash = sha('tampered-model-load');
+      },
+      'cross-record replay': (semanticReview) => {
+        const records = semanticReview.records as Array<Record<string, unknown>>;
+        const first = records[0];
+        const second = records[1];
+        if (!first || !second) {
+          throw new Error('fixture semantic replay records missing');
+        }
+        first.attestation = structuredClone(second.attestation);
+        first.attestationHash = readRecord(first.attestation).attestationHash;
+        first.executionHash = readRecord(readRecord(first.attestation).execution).executionHash;
+      },
+    };
+    for (const [label, mutateSemanticReview] of Object.entries(semanticMutations)) {
+      registerCase(
+        (checkpoint) => {
           const semanticReview = readRecord(checkpoint.semanticReview);
           mutateSemanticReview(semanticReview);
           rehashSemanticReviewCheckpoint(semanticReview);
-        }, 'SEMANTIC_');
-      }
-    } finally {
-      fixture.database.close();
+        },
+        'SEMANTIC_',
+        label
+      );
     }
-  }, 30_000);
+  });
 
   it('conserves an explicit zero expression and rejects unsupported investigated-empty G3', async () => {
     const fixture = await createFixture({ producerMode: 'zero' });
@@ -1622,7 +1648,7 @@ async function executeFixture(fixture: Awaited<ReturnType<typeof createFixture>>
       jobId: 'strict-integration-job',
       kind: 'bootstrap',
       logger: fixture.logger,
-      source: 'api',
+      source: 'http',
     });
   } finally {
     for (const [key, value] of Object.entries(previous)) {
@@ -1799,8 +1825,9 @@ interface StrictFixtureOptions {
   readonly reviewerMode?: 'pass' | 'reject';
 }
 
-async function createFixture(options: StrictFixtureOptions = {}) {
-  const { root, projectRoot, dataRoot, sourceConfigBytes } = await createStrictFixtureProject();
+async function createFixture(options: StrictFixtureOptions = {}, ownedRoots = roots) {
+  const { root, projectRoot, dataRoot, sourceConfigBytes } =
+    await createStrictFixtureProject(ownedRoots);
   const folderId = 'folder-strict-main';
   const projectScope = createProjectDescriptor({
     controlRoot: root,
@@ -1920,9 +1947,9 @@ async function createFixture(options: StrictFixtureOptions = {}) {
   };
 }
 
-async function createStrictFixtureProject() {
+async function createStrictFixtureProject(ownedRoots: string[]) {
   const root = await fsp.mkdtemp(path.join(os.tmpdir(), 'alembic-strict-facade-'));
-  roots.push(root);
+  ownedRoots.push(root);
   const projectRoot = path.join(root, 'project');
   const dataRoot = path.join(root, 'data');
   await fsp.mkdir(path.join(projectRoot, 'src'), { recursive: true });
@@ -2433,6 +2460,9 @@ function buildFixtureAnalystEpoch(
 function buildFixtureMechanismClusters(observations: StrictFixturePopulation['observations']) {
   const clusters = new Map<string, Array<(typeof observations)[number]>>();
   for (const observation of observations) {
+    if (!observation.mechanismKey) {
+      throw new Error('Fixture requires a mechanism key');
+    }
     const rows = clusters.get(observation.mechanismKey) ?? [];
     rows.push(observation);
     clusters.set(observation.mechanismKey, rows);

@@ -8,8 +8,9 @@
 import { createTestBootstrap } from '../fixtures/factory.js';
 
 describe('Integration: Gateway Full Chain', () => {
-  let bootstrap;
-  let components;
+  type TestRuntime = Awaited<ReturnType<typeof createTestBootstrap>>;
+  let bootstrap: TestRuntime['bootstrap'];
+  let components: TestRuntime['components'];
 
   beforeAll(async () => {
     ({ bootstrap, components } = await createTestBootstrap());
@@ -73,8 +74,8 @@ describe('Integration: Gateway Full Chain', () => {
       });
 
       expect(result.success).toBe(false);
-      expect(result.error.statusCode).toBe(500);
-      expect(result.error.message).toContain('Missing required field: actor');
+      expect(result.error?.statusCode).toBe(500);
+      expect(result.error?.message).toContain('Missing required field: actor');
     });
   });
 

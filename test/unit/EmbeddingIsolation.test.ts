@@ -204,7 +204,7 @@ describe('embedding and LLM lifecycle isolation', () => {
     AiModule.register(container);
     const embedding = container.singletons._embedProvider;
     const first: ManagedAiProvider = llm('activated');
-    container.reloadAiProvider(first as unknown as Record<string, unknown>);
+    container.reloadAiProvider(first);
     first._onTokenUsage?.({ inputTokens: 2, outputTokens: 3, totalTokens: 5, source: 'chat' });
     expect(record).toHaveBeenCalledOnce();
     expect(record).toHaveBeenCalledWith(

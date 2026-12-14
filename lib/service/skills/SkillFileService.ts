@@ -17,6 +17,7 @@ import type { WriteZone } from '@alembic/core/io';
 import { pathGuard } from '@alembic/core/io';
 import { resolveDataRoot } from '@alembic/core/workspace';
 import type { McpContext } from '#types/handler-runtime.js';
+import type { ServiceMap } from '../../injection/ServiceMap.js';
 import { PACKAGE_SKILLS_DIR } from '../../shared/package-assets.js';
 
 function _getWriteZone(ctx?: McpContext | null): WriteZone | undefined {
@@ -204,7 +205,7 @@ export function loadSkill(ctx: McpContext | null, args: { skillName?: string; se
 
     // ── SkillHooks: onSkillLoad (fire-and-forget) ──
     try {
-      const skillHooks = ctx?.container?.get?.('skillHooks');
+      const skillHooks = ctx?.container?.get?.<ServiceMap['skillHooks']>('skillHooks');
       if (skillHooks?.has?.('onSkillLoad')) {
         skillHooks.run('onSkillLoad', { skillName, source }).catch(() => {
           /* fire-and-forget */
@@ -423,7 +424,7 @@ export function createSkill(ctx: McpContext | null, args: CreateSkillArgs) {
 
   // ── SkillHooks: onSkillCreated (fire-and-forget) ──
   try {
-    const skillHooks = ctx?.container?.get?.('skillHooks');
+    const skillHooks = ctx?.container?.get?.<ServiceMap['skillHooks']>('skillHooks');
     if (skillHooks?.has?.('onSkillCreated')) {
       skillHooks
         .run('onSkillCreated', { name, description, createdBy, path: skillPath })
@@ -530,7 +531,7 @@ export function deleteSkill(ctx: McpContext | null, args: { name?: string }) {
 
   // ── SkillHooks: onSkillExpired (fire-and-forget) ──
   try {
-    const skillHooks = ctx?.container?.get?.('skillHooks');
+    const skillHooks = ctx?.container?.get?.<ServiceMap['skillHooks']>('skillHooks');
     if (skillHooks?.has?.('onSkillExpired')) {
       skillHooks.run('onSkillExpired', { name, reason: 'deleted' }).catch(() => {
         /* fire-and-forget */

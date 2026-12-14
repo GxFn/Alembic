@@ -170,7 +170,9 @@ describe('V2 Router', () => {
       makeCtx()
     );
     expect(result.ok).toBe(false);
-    expect(result.error).toContain('Invalid value');
+    expect(result.error).toContain('knowledge.search');
+    expect(result.error).toContain('/kind');
+    expect(result.error).toContain('allowed values');
   });
 
   test('knowledge.submit rejects candidates without reasoning.sources', async () => {
@@ -347,10 +349,31 @@ describe('V2 Router', () => {
     expect(tree).toContain('lib');
   });
 
-  test('terminal.exec echo', async () => {
+  test('terminal.exec requires a host executor', async () => {
     const result = await router.execute(
       { tool: 'terminal', action: 'exec', params: { command: 'echo hello world' } },
       makeCtx()
+    );
+    expect(result.ok).toBe(false);
+    expect(result.error).toContain('no sandbox executor');
+  });
+
+  test('terminal.exec echo', async () => {
+    const { ToolContextFactory } = await import('#tools/ToolContextFactory.js');
+    const factory = new ToolContextFactory({
+      container: { get: () => undefined },
+      projectRoot: PROJECT_ROOT,
+    });
+    const context = factory.create({
+      toolId: 'terminal',
+      args: { action: 'exec', params: { command: 'echo hello world' } },
+      surface: 'runtime',
+      actor: { role: 'runtime', user: 'test' },
+      source: { kind: 'runtime', name: 'test' },
+    });
+    const result = await router.execute(
+      { tool: 'terminal', action: 'exec', params: { command: 'echo hello world' } },
+      context
     );
     expect(result.ok).toBe(true);
     expect(result.data as string).toContain('hello world');
@@ -451,7 +474,7 @@ describe('memory (save + recall)', () => {
       {
         tool: 'memory',
         action: 'note_finding',
-        // E3（证据保真硬切）：引用契约=evidenceRefs；无台账 ctx 时降级 unverified 标注直存
+        // E3（证据保真硬切）：引用契约=evidenceRefs；无台账 ctx 时显式标注引用未核对
         params: { finding: 'Uses MVVM pattern', evidenceRefs: ['E-1'], importance: 8 },
       },
       ctx
@@ -464,7 +487,7 @@ describe('memory (save + recall)', () => {
     expect(findings).toHaveLength(1);
     expect(findings[0].finding).toBe('Uses MVVM pattern');
     expect(findings[0].evidence).toContain('E-1');
-    expect(findings[0].evidence).toContain('unverified');
+    expect(findings[0].evidence).toContain('refs not ledger-checked');
   });
 
   test('note_finding requires MemoryCoordinator instead of falling back to sessionStore', async () => {
@@ -583,7 +606,6 @@ describe('ToolRouterAdapter', () => {
     const factory = new ToolContextFactory({
       container: { get: () => undefined },
       projectRoot: PROJECT_ROOT,
-      dataRoot: PROJECT_ROOT,
     });
     const adapter = new ToolRouterAdapter({ contextFactory: factory });
 
@@ -610,7 +632,6 @@ describe('ToolRouterAdapter', () => {
     const factory = new ToolContextFactory({
       container: { get: () => undefined },
       projectRoot: PROJECT_ROOT,
-      dataRoot: PROJECT_ROOT,
     });
     const adapter = new ToolRouterAdapter({ contextFactory: factory });
 
@@ -715,12 +736,24 @@ describe('DeltaCache', () => {
     expect(result.mode).toBe('unchanged');
   });
 
-  test('different content returns delta', () => {
+  test('keeps the full text when the delta would cost more', () => {
     const cache = new DeltaCache(10);
     cache.check('test.txt', 'line1\nline2\nline3');
     const result = cache.check('test.txt', 'line1\nline2-modified\nline3');
+    expect(result.mode).toBe('full');
+    expect(result.content).toBe('line1\nline2-modified\nline3');
+  });
+
+  test('returns a smaller delta for a localized change in a long file', () => {
+    const cache = new DeltaCache(10);
+    const lines = Array.from({ length: 100 }, (_, i) => `line${i + 1}`);
+    cache.check('test.txt', lines.join('\n'));
+    lines[1] = 'line2-modified';
+    const changed = lines.join('\n');
+    const result = cache.check('test.txt', changed);
     expect(result.mode).toBe('delta');
-    expect(result.content).toContain('line2');
+    expect(result.content).toContain('line2-modified');
+    expect(result.content.length).toBeLessThan(changed.length);
   });
 
   test('LRU eviction works', () => {
@@ -748,8 +781,11 @@ describe('OutputCompressor', () => {
   });
 
   test('collapses repeated lines', async () => {
-    const input = Array(50).fill('same line here').join('\n');
+    const small = Array(50).fill('same line here').join('\n');
+    expect(compressor.compressSync(small, {})).toBe(small);
+    const input = Array(5000).fill('same line here').join('\n');
     const output = compressor.compressSync(input, {});
+    expect(output).toContain('same line here');
     expect(output.length).toBeLessThan(input.length);
   });
 

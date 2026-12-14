@@ -149,7 +149,8 @@ describe('panorama HTTP routes', () => {
     vi.mocked(buildPanoramaEndpointFacts).mockImplementationOnce(
       () =>
         new Promise((resolve) => {
-          resolveFacts = resolve;
+          resolveFacts = (facts) =>
+            resolve(facts as Awaited<ReturnType<typeof buildPanoramaEndpointFacts>>);
         }) as ReturnType<typeof buildPanoramaEndpointFacts>
     );
 

@@ -240,6 +240,7 @@ function planning() {
     strictConfig: {
       sourceArtifactHash: sha('strict-config'),
       strictColdStart: {
+        maxAuthoredCandidatesPerCellPass: 1,
         candidateAttemptCap: 3,
         cellWireBound: 50,
         costMicrousdCap: 1000,
@@ -252,7 +253,20 @@ function planning() {
         timeMsCap: 30_000,
         tokenCap: 10_000,
       },
-      fieldSources: {},
+      fieldSources: {
+        candidateAttemptCap: 'fixture',
+        maxAuthoredCandidatesPerCellPass: 'fixture',
+        cellWireBound: 'fixture',
+        costMicrousdCap: 'fixture',
+        detailRequestCap: 'fixture',
+        factQueryObligationCap: 'fixture',
+        fileReadCap: 'fixture',
+        moduleWireBound: 'fixture',
+        providerRequestCap: 'fixture',
+        repairCap: 'fixture',
+        timeMsCap: 'fixture',
+        tokenCap: 'fixture',
+      },
     },
     reviewer: {
       calibrationReceiptHash: sha('calibration'),

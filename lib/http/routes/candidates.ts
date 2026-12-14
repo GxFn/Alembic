@@ -47,7 +47,12 @@ router.post(
       '../../recipe-pipeline/generate/runtime/GenerateRefine.js'
     );
     const ctx = { container, logger };
-    const result = await generateRefine(ctx, { candidateIds, userPrompt, dryRun });
+    const result = await generateRefine(ctx, {
+      candidateIds,
+      userPrompt,
+      dryRun,
+      actor: operationContext(req),
+    });
 
     // envelope 返回 { success, data, meta, ... }，直接取 data
     const data = result?.data ?? { refined: 0, total: 0, errors: [], results: [] };

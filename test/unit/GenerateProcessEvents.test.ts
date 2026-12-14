@@ -161,7 +161,7 @@ describe('BootstrapProcessEvents', () => {
       targetName: 'Architecture',
       title: 'Agent 中期反思',
     });
-    expect(events[0].jobId).toBeUndefined();
+    expect(events[0]).not.toHaveProperty('jobId');
     expect(events[0].sequence).toBeUndefined();
   });
 
@@ -229,10 +229,9 @@ describe('BootstrapProcessEvents', () => {
         preset: 'insight',
         timestamp: 1,
         processEvent: {
-          content: {
-            role: 'assistant',
-            text: longText,
-          },
+          createdAt: new Date(1).toISOString(),
+          severity: 'info',
+          content: { role: 'assistant', text: longText },
           displayPolicy: 'full',
           kind: 'llm.output',
           metadata: {
@@ -390,7 +389,17 @@ describe('BootstrapProcessEvents', () => {
       runResult: {
         reply: 'Final visible output',
         status: 'success',
-        diagnostics: { degraded: false, gateFailures: [], timedOutStages: [] },
+        diagnostics: {
+          degraded: false,
+          fallbackUsed: false,
+          warnings: [],
+          blockedTools: [],
+          truncatedToolCalls: 0,
+          emptyResponses: 0,
+          aiErrorCount: 0,
+          gateFailures: [],
+          timedOutStages: [],
+        },
       },
       sessionId: 'bs_1',
     });

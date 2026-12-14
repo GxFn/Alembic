@@ -1516,6 +1516,7 @@ async function fakeCollectPlanProjectContext(
     .sort();
   return {
     collection: {
+      partitionTruncated: false,
       detailFiles,
       droppedModuleSeeds: [],
       filteredModuleSeeds: [],

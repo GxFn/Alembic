@@ -65,7 +65,7 @@ describe('L2: LanguageService & DimensionCopy (Go)', () => {
   });
 
   it('extForLang(null) → null', () => {
-    expect(LanguageService.extForLang(null)).toBeNull();
+    expect(Reflect.apply(LanguageService.extForLang, LanguageService, [null])).toBeNull();
   });
 
   it('detectPrimary with Go langStats', () => {
@@ -137,7 +137,8 @@ describe('L6: Bootstrap go-module-scan dimension', () => {
 // L7: Guard Rules for Go
 // ══════════════════════════════════════════════════════════════════
 describe('L7: Go Built-in Guard Rules', () => {
-  let GuardCheckEngine, detectLanguage;
+  let GuardCheckEngine: typeof import('@alembic/core/guard').GuardCheckEngine;
+  let detectLanguage: typeof import('@alembic/core/guard').detectLanguage;
 
   beforeAll(async () => {
     const mod = await import('@alembic/core/guard');
@@ -171,7 +172,7 @@ describe('L7: Go Built-in Guard Rules', () => {
   it('go-no-panic should match panic() in Go code', () => {
     const engine = new GuardCheckEngine(null);
     const rules = engine.getRules('go');
-    const panicRule = rules.find((r) => r.ruleId === 'go-no-panic');
+    const panicRule = rules.find((r) => r.id === 'go-no-panic');
     if (panicRule?.pattern) {
       const regex = new RegExp(panicRule.pattern);
       expect(regex.test('panic("unexpected error")')).toBe(true);
@@ -184,11 +185,11 @@ describe('L7: Go Built-in Guard Rules', () => {
 // L8: RecipeExtractor Go heuristic
 // ══════════════════════════════════════════════════════════════════
 describe('L8: RecipeExtractor Go heuristic', () => {
-  let RecipeExtractor;
+  let RecipeExtractor: typeof import('@alembic/core/knowledge').RecipeExtractor;
 
   beforeAll(async () => {
     const mod = await import('@alembic/core/knowledge');
-    RecipeExtractor = mod.RecipeExtractor || mod.default;
+    RecipeExtractor = mod.RecipeExtractor;
   });
 
   it('should detect Go from content with package + func keywords', () => {

@@ -142,7 +142,7 @@ export function resolveSourceIndexOptions(
 export function attachProjectScopeToScanOptions<T extends Record<string, unknown>>(
   scan: T,
   analysis: ProjectScopeAnalysisContext
-): T {
+): T & { projectScope?: ProjectScopeAnalysisContext['projectScope'] } {
   if (!analysis.projectScope || analysis.folderCount === 0) {
     return scan;
   }

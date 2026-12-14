@@ -54,6 +54,9 @@ describe('AgentProfileCompiler', () => {
       'produce',
       'rejection_gate',
     ]);
+    if (!Array.isArray(profile.runtimeOverrides.policies)) {
+      throw new Error('Expected compiled policies');
+    }
     expect(profile.runtimeOverrides.policies?.[0]).toBeInstanceOf(BudgetPolicy);
   });
 
@@ -110,6 +113,9 @@ describe('AgentProfileCompiler', () => {
       capabilities: ['evolution_analysis'],
       memory: { enabled: false },
     });
+    if (!Array.isArray(profile.runtimeOverrides.policies)) {
+      throw new Error('Expected compiled policies');
+    }
     const policy = profile.runtimeOverrides.policies?.[0] as BudgetPolicy;
     expect(policy).toBeInstanceOf(BudgetPolicy);
     expect(policy.maxIterations).toBe(120);
