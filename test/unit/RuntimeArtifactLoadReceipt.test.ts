@@ -2,13 +2,24 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { verifyRuntimeArtifactManifestV1 } from '../../lib/recipe-pipeline/generate/strict/StrictRuntimeArtifacts.js';
 import {
   createRuntimeArtifactManifestFixture,
   materializeLoadedPackageFixture,
+  prepareRuntimeArtifactFixtures,
   semanticHash,
 } from '../helpers/RuntimeArtifactManifestFixture.js';
+
+const roots: string[] = [];
+async function temporaryRoot(prefix: string) {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), prefix));
+  roots.push(root);
+  return root;
+}
+afterEach(async () => {
+  await Promise.all(roots.splice(0).map((root) => fs.rm(root, { force: true, recursive: true })));
+});
 
 describe('RuntimeArtifactLoadReceiptV1', () => {
   it('validates exact package artifacts, loaded entries, compatibility, and one Core copy', async () => {
@@ -69,8 +80,10 @@ describe('RuntimeArtifactLoadReceiptV1', () => {
     expect(JSON.stringify(result.receipt)).not.toContain(fixture.root);
   });
 
-  it('fails closed on artifact drift before returning a receipt', async () => {
-    const fixture = await createFixture();
+  it('rejects a tampered archive without contaminating the next project', async () => {
+    const { root, write } = await prepareFixture();
+    const fixture = await write(root);
+    fixture.manifest.compatibilityMatrix[0].status = 'failed';
     await fs.appendFile(fixture.coreArtifactPath, Buffer.from('tamper'));
 
     await expect(
@@ -82,6 +95,18 @@ describe('RuntimeArtifactLoadReceiptV1', () => {
         manifestSymbol: 'controller:runtime-artifact-manifest',
       })
     ).rejects.toThrow('STRICT_RUNTIME_ARTIFACT_HASH_MISMATCH');
+    const clean = await write(await temporaryRoot('runtime-artifact-clean-'));
+    expect(clean.manifest.compatibilityMatrix[0].status).not.toBe('failed');
+    expect(clean.manifestContentHash).toBe(fixture.manifestContentHash);
+    await expect(
+      verifyRuntimeArtifactManifestV1({
+        expectedManifestContentHash: clean.manifestContentHash,
+        expectedManifestHash: clean.manifest.manifestHash,
+        loadedPackageRoots: clean.loadedPackageRoots,
+        manifestPath: clean.manifestPath,
+        manifestSymbol: 'controller:runtime-artifact-manifest',
+      })
+    ).resolves.toMatchObject({ receipt: { manifestHash: clean.manifest.manifestHash } });
   });
 
   it('fails closed when the accepted Main archive predates the complete loaded dist', async () => {
@@ -137,7 +162,7 @@ describe('RuntimeArtifactLoadReceiptV1', () => {
   });
 
   it('recomputes embedded Main dependencies instead of trusting declared hashes', async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'runtime-artifact-embedded-'));
+    const root = await temporaryRoot('runtime-artifact-embedded-');
     const main = path.join(root, 'runtime');
     const core = path.join(main, 'node_modules/@alembic/core');
     const agent = path.join(main, 'node_modules/@alembic/agent');
@@ -201,7 +226,7 @@ describe('RuntimeArtifactLoadReceiptV1', () => {
   });
 
   it('fails closed when Node resolves an identical Core at a different physical root', async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'runtime-artifact-resolution-'));
+    const root = await temporaryRoot('runtime-artifact-resolution-');
     const main = path.join(root, 'runtime');
     const resolvedCore = path.join(main, 'node_modules/@alembic/core');
     const agent = path.join(main, 'node_modules/@alembic/agent');
@@ -250,18 +275,21 @@ describe('RuntimeArtifactLoadReceiptV1', () => {
   });
 });
 
-async function createFixture() {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'runtime-artifact-fixture-'));
+async function prepareFixture() {
+  const root = await temporaryRoot('runtime-artifact-fixture-');
   const main = path.join(root, 'runtime');
   const core = path.join(main, 'node_modules/@alembic/core');
   const agent = path.join(main, 'node_modules/@alembic/agent');
   await materializeLoadedPackageFixture(main, 'alembic-ai', 'main-entry', 'dist/lib/Bootstrap.js');
   await materializeLoadedPackageFixture(core, '@alembic/core', 'core-entry');
   await materializeLoadedPackageFixture(agent, '@alembic/agent', 'agent-entry');
-  return createRuntimeArtifactManifestFixture({
-    root,
-    loadedPackageRoots: { agent, core, main },
-  });
+  const write = await prepareRuntimeArtifactFixtures({ loadedPackageRoots: { agent, core, main } });
+  return { root, write };
+}
+
+async function createFixture() {
+  const { root, write } = await prepareFixture();
+  return write(root);
 }
 
 function semanticHashBytes(bytes: Buffer): string {

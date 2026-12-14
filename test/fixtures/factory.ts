@@ -2,7 +2,8 @@
  * Test Fixture Factory — 测试数据工厂
  *
  * 提供：
- *   - createTestBootstrap()      — 轻量化 Bootstrap（内存 DB、静默日志）
+ *   - createTestBootstrap()      — 在测试沙箱初始化 AppRuntime
+ *   - createTestContainer()      — 在同一沙箱装配完整服务容器
  *   - createTempGitRepo()        — 临时 git 仓库（用于 CapabilityProbe 测试）
  *   - createTestToken() / createExpiredToken() — 签发用于 Auth 测试的 token
  *   - getTestPort()              — 分配隔离的测试端口
@@ -24,7 +25,7 @@ import type { AppRuntimeComponents } from '../../lib/Bootstrap.js';
 // ═══════════════════════════════════════════════════════
 
 /**
- * 创建测试用 Bootstrap 实例（内存 SQLite、静默日志）
+ * 确保依赖真实数据库和网关的测试只在普通启动完成后继续。
  */
 function isReady(
   components: AppRuntimeComponents
@@ -50,7 +51,21 @@ export async function createTestBootstrap() {
   };
 }
 
-// ═══════════════════════════════════════════════════════
+/** 每个 suite 单独启动。数据库与服务归该 suite 所有，禁止跨文件共用单例。 */
+export async function createTestContainer() {
+  const { ServiceContainer } = await import('../../lib/injection/ServiceContainer.js');
+  const session = await createTestBootstrap();
+  try {
+    const container = new ServiceContainer();
+    await container.initialize(session.components);
+    return { ...session, container };
+  } catch (err: unknown) {
+    await session.bootstrap.shutdown();
+    throw err;
+  }
+}
+
+// ═══════════════════════════════════════════════
 //  Temp Git Repo Helpers
 // ═══════════════════════════════════════════════════════
 

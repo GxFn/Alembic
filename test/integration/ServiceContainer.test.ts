@@ -1,161 +1,47 @@
-/**
- * 集成测试：ServiceContainer DI — 容器初始化、模块注册、服务解析
- *
- * 覆盖范围:
- *   - ServiceContainer 构造 & register / singleton / get
- *   - initialize() 完整模块注册链 (Infra → App → Knowledge → Guard → Agent)
- *   - 服务惰性创建 & 单例缓存
- *   - reset() 清除单例
- *   - 核心服务可解析性验证
- */
+import { ServiceContainer } from '../../lib/injection/ServiceContainer.js';
+import { createTestContainer } from '../fixtures/factory.js';
 
-import { createTestBootstrap } from '../fixtures/factory.js';
-
-describe('Integration: ServiceContainer', () => {
-  describe('Basic container operations', () => {
-    let ServiceContainer: any;
-
-    beforeAll(async () => {
-      const mod = await import('../../lib/injection/ServiceContainer.js');
-      ServiceContainer = mod.ServiceContainer;
-    });
-
-    test('should register and get a service', () => {
-      const container = new ServiceContainer();
-      container.register('myService', () => ({ name: 'test' }));
-      const svc = container.get('myService');
-      expect(svc).toEqual({ name: 'test' });
-    });
-
-    test('should create singletons lazily', () => {
-      const container = new ServiceContainer();
-      let callCount = 0;
-      container.singleton('counter', () => {
-        callCount++;
-        return { count: callCount };
-      });
-
-      const first = container.get('counter');
-      const second = container.get('counter');
-      expect(first).toBe(second);
-      expect(callCount).toBe(1);
-    });
-
-    test('should allow resetting singletons', () => {
-      const container = new ServiceContainer();
-      let callCount = 0;
-      container.singleton('resettable', () => {
-        callCount++;
-        return { n: callCount };
-      });
-
-      const first = container.get('resettable');
-      expect(first.n).toBe(1);
-
-      container.singletons = {};
-      // Re-register since singletons was cleared
-      container.singleton('resettable', () => {
-        callCount++;
-        return { n: callCount };
-      });
-      const second = container.get('resettable');
-      expect(second.n).toBe(2);
-    });
+describe('Host service wiring', () => {
+  test('registers ordinary factories and lazily recreates cleared singletons', () => {
+    const container = new ServiceContainer();
+    container.register('myService', () => ({ name: 'test' }));
+    expect(container.get('myService')).toEqual({ name: 'test' });
+    const create = vi.fn(() => ({ count: 1 }));
+    container.singleton('counter', create);
+    expect(create).not.toHaveBeenCalled();
+    const first = container.get('counter');
+    expect(container.get('counter')).toBe(first);
+    expect(create).toHaveBeenCalledOnce();
+    container.singletons = {};
+    container.singleton('counter', create);
+    expect(container.get('counter')).not.toBe(first);
+    expect(create).toHaveBeenCalledTimes(2);
   });
 
-  describe('Full container initialization', () => {
-    let bootstrap: any;
-    let components: any;
-    let container: any;
-
-    beforeAll(async () => {
-      ({ bootstrap, components } = await createTestBootstrap());
-
-      const { ServiceContainer } = await import('../../lib/injection/ServiceContainer.js');
-      container = new ServiceContainer();
-      await container.initialize({
-        db: components.db,
-        auditLogger: components.auditLogger,
-        gateway: components.gateway,
-        constitution: components.constitution,
-        config: components.config,
-        skillHooks: components.skillHooks,
+  test('binds the bootstrap services and resolves the host modules', async () => {
+    const { bootstrap, components, container } = await createTestContainer();
+    try {
+      // 核对实际对象身份和入口方法，避免服务名称存在但未绑定实现。
+      expect(container.get('database')).toBe(components.db);
+      expect(container.get('auditLogger')).toBe(components.auditLogger);
+      expect(container.get('gateway')).toBe(components.gateway);
+      expect(container.get('eventBus').emit).toBeTypeOf('function');
+      expect(container.get('knowledgeRepository')).toMatchObject({
+        create: expect.any(Function),
+        findById: expect.any(Function),
       });
-    });
-
-    afterAll(async () => {
+      for (const name of ['knowledgeService', 'searchEngine'] as const) {
+        const service = container.get(name);
+        expect(service, name).toBeTruthy();
+        expect(container.get(name), name).toBe(service);
+      }
+      expect(container.get('guardService').listRules).toBeTypeOf('function');
+      expect(container.get('guardCheckEngine').checkCode).toBeTypeOf('function');
+      const registry = container.get('toolRegistry');
+      expect(registry.has('skill_search')).toBe(true);
+      expect(registry.has('dashboard.scan_project')).toBe(true);
+    } finally {
       await bootstrap.shutdown();
-    });
-
-    // ─── Infra Module 服务 ──────────────────────
-
-    test('should resolve database', () => {
-      expect(container.get('database')).toBeDefined();
-    });
-
-    test('should resolve auditLogger', () => {
-      expect(container.get('auditLogger')).toBeDefined();
-    });
-
-    test('should resolve gateway', () => {
-      expect(container.get('gateway')).toBeDefined();
-    });
-
-    test('should resolve eventBus', () => {
-      const bus = container.get('eventBus');
-      expect(bus).toBeDefined();
-      expect(typeof bus.emit).toBe('function');
-    });
-
-    // ─── Knowledge Module 服务 ──────────────────
-
-    test('should resolve knowledgeService', () => {
-      const ks = container.get('knowledgeService');
-      expect(ks).toBeDefined();
-    });
-
-    test('should resolve searchEngine', () => {
-      const se = container.get('searchEngine');
-      expect(se).toBeDefined();
-    });
-
-    test('should resolve knowledgeRepository', () => {
-      const kr = container.get('knowledgeRepository');
-      expect(kr).toBeDefined();
-    });
-
-    // ─── Guard Module 服务 ──────────────────────
-
-    test('should resolve guardService', () => {
-      const gs = container.get('guardService');
-      expect(gs).toBeDefined();
-    });
-
-    test('should resolve guardCheckEngine', () => {
-      const gce = container.get('guardCheckEngine');
-      expect(gce).toBeDefined();
-    });
-
-    // ─── Agent Module 服务 ──────────────────────
-
-    test('should resolve toolRegistry', () => {
-      const tr = container.get('toolRegistry');
-      expect(tr).toBeDefined();
-      expect(typeof tr.has).toBe('function');
-    });
-
-    // ─── 服务一致性 ────────────────────────────
-
-    test('should return same instance for repeated get calls', () => {
-      const a = container.get('searchEngine');
-      const b = container.get('searchEngine');
-      expect(a).toBe(b);
-    });
-
-    test('should resolve services with correct types', () => {
-      const kr = container.get('knowledgeRepository');
-      expect(typeof kr.create).toBe('function');
-      expect(typeof kr.findById).toBe('function');
-    });
-  });
+    }
+  }, 30_000);
 });

@@ -22,37 +22,20 @@ describe('ModelRegistry', () => {
     reg = new ModelRegistry();
   });
 
-  test('内建模型数量 > 0', () => {
+  test('内建模型按完整 ID 和厂商别名解析到既有定义', () => {
     expect(reg.size).toBeGreaterThan(15);
+    expect(reg.get('openai:gpt-5.5')).toMatchObject({ provider: 'openai', apiModelId: 'gpt-5.5' });
+    expect(reg.resolve('deepseek', 'deepseek-v4-flash')?.id).toBe('deepseek:deepseek-v4-flash');
+    expect(reg.resolveOrCreate('claude', 'claude-opus-4-7')).toMatchObject({
+      id: 'claude:claude-opus-4-7',
+      contextWindow: 1_000_000,
+    });
   });
-
-  test('get() 精确匹配', () => {
-    const m = reg.get('openai:gpt-5.5');
-    expect(m).toBeDefined();
-    expect(m!.apiModelId).toBe('gpt-5.5');
-    expect(m!.provider).toBe('openai');
-  });
-
-  test('get() 不存在返回 undefined', () => {
+  test('未登记的模型只在显式创建时获得默认值', () => {
     expect(reg.get('nonexist:model')).toBeUndefined();
-  });
-
-  test('resolve() provider + apiModelId 匹配', () => {
-    const m = reg.resolve('deepseek', 'deepseek-v4-flash');
-    expect(m).toBeDefined();
-    expect(m!.id).toBe('deepseek:deepseek-v4-flash');
-  });
-
-  test('resolve() 不存在返回 undefined', () => {
     expect(reg.resolve('deepseek', 'nonexist')).toBeUndefined();
+    expect(reg.getContextWindow('openai', 'nonexist')).toBeUndefined();
   });
-
-  test('resolveOrCreate() 已注册模型直接返回', () => {
-    const m = reg.resolveOrCreate('claude', 'claude-opus-4-7');
-    expect(m.id).toBe('claude:claude-opus-4-7');
-    expect(m.contextWindow).toBe(1_000_000);
-  });
-
   test('resolveOrCreate() 未注册模型创建保守默认定义', () => {
     const m = reg.resolveOrCreate('openai', 'gpt-99-turbo');
     expect(m.id).toBe('openai:gpt-99-turbo');
@@ -62,19 +45,12 @@ describe('ModelRegistry', () => {
     expect(m.reasoning.supported).toBe(false);
   });
 
-  test('listByProvider() 过滤 deprecated', () => {
+  test('厂商列表和全局列表都排除已废弃模型', () => {
     const models = reg.listByProvider('openai');
-    const deprecated = models.filter((m) => m.deprecated);
-    expect(deprecated).toHaveLength(0);
     expect(models.length).toBeGreaterThan(3);
+    expect(models.filter((m) => m.deprecated)).toEqual([]);
+    expect(reg.listActive().filter((m) => m.deprecated)).toEqual([]);
   });
-
-  test('listActive() 不含废弃模型', () => {
-    const active = reg.listActive();
-    const deprecated = active.filter((m) => m.deprecated);
-    expect(deprecated).toHaveLength(0);
-  });
-
   test('findByCapability("vision") 包含 OpenAI 和 Claude', () => {
     const visionModels = reg.findByCapability('vision');
     const providers = new Set(visionModels.map((m) => m.provider));
@@ -87,10 +63,6 @@ describe('ModelRegistry', () => {
     expect(reg.getContextWindow('deepseek', 'deepseek-v4-flash')).toBe(1_000_000);
     expect(reg.getContextWindow('claude', 'claude-opus-4-7')).toBe(1_000_000);
     expect(reg.getContextWindow('google', 'gemini-2.5-flash')).toBe(1_048_576);
-  });
-
-  test('getContextWindow() 不存在返回 undefined', () => {
-    expect(reg.getContextWindow('openai', 'nonexist')).toBeUndefined();
   });
 
   test('register() 运行时注册自定义模型', () => {
@@ -163,118 +135,58 @@ describe('ParameterGuard', () => {
     ...overrides,
   });
 
-  // ── temperature ──
-
-  test('temperature: 正常范围内直接通过', () => {
-    const model = makeModel();
-    const result = ParameterGuard.guard(model, { temperature: 0.5 });
-    expect(result.temperature).toBe(0.5);
-    expect(result.filtered).toHaveLength(0);
-  });
-
-  test('temperature: 超出范围被 clamp', () => {
-    const model = makeModel();
-    const result = ParameterGuard.guard(model, { temperature: 3 });
-    expect(result.temperature).toBe(2);
-  });
-
-  test('temperature: 负数被 clamp 到 min', () => {
-    const model = makeModel();
-    const result = ParameterGuard.guard(model, { temperature: -1 });
-    expect(result.temperature).toBe(0);
-  });
-
-  test('temperature: allowed=false 时被过滤', () => {
+  test('同时传递允许的采样参数和输出预算', () => {
     const model = makeModel({
       parameterConstraints: {
-        temperature: { allowed: false },
-        toolChoice: { allowed: true },
-      },
-    });
-    const result = ParameterGuard.guard(model, { temperature: 0.7 });
-    expect(result.temperature).toBeUndefined();
-    expect(result.filtered).toHaveLength(1);
-    expect(result.filtered[0].param).toBe('temperature');
-  });
-
-  test('temperature: null/undefined 时不处理', () => {
-    const model = makeModel();
-    const result = ParameterGuard.guard(model, { temperature: null });
-    expect(result.temperature).toBeUndefined();
-    expect(result.filtered).toHaveLength(0);
-  });
-
-  test('temperature: 未传时不处理', () => {
-    const model = makeModel();
-    const result = ParameterGuard.guard(model, {});
-    expect(result.temperature).toBeUndefined();
-    expect(result.filtered).toHaveLength(0);
-  });
-
-  // ── topP ──
-
-  test('topP: allowed=false 时被过滤 (Claude Opus 4.7 场景)', () => {
-    const model = makeModel({
-      parameterConstraints: {
-        temperature: { allowed: false },
-        topP: { allowed: false },
-        toolChoice: { allowed: true },
-      },
-    });
-    const result = ParameterGuard.guard(model, { topP: 0.9 });
-    expect(result.topP).toBeUndefined();
-    expect(result.filtered.find((f) => f.param === 'topP')).toBeDefined();
-  });
-
-  test('topP: 正常范围通过', () => {
-    const model = makeModel({
-      parameterConstraints: {
-        temperature: { allowed: true },
+        temperature: { allowed: true, min: 0, max: 2 },
         topP: { allowed: true, min: 0, max: 1 },
-        toolChoice: { allowed: true },
-      },
-    });
-    const result = ParameterGuard.guard(model, { topP: 0.8 });
-    expect(result.topP).toBe(0.8);
-  });
-
-  // ── topK ──
-
-  test('topK: allowed=false 时被过滤', () => {
-    const model = makeModel({
-      parameterConstraints: {
-        temperature: { allowed: false },
-        topK: { allowed: false },
-        toolChoice: { allowed: true },
-      },
-    });
-    const result = ParameterGuard.guard(model, { topK: 40 });
-    expect(result.topK).toBeUndefined();
-    expect(result.filtered.find((f) => f.param === 'topK')).toBeDefined();
-  });
-
-  test('topK: 正常范围通过', () => {
-    const model = makeModel({
-      parameterConstraints: {
-        temperature: { allowed: true },
-        topK: { allowed: true, min: 1, max: 100 },
-        toolChoice: { allowed: true },
-      },
-    });
-    const result = ParameterGuard.guard(model, { topK: 40 });
-    expect(result.topK).toBe(40);
-  });
-
-  test('topK: 超出范围被 clamp', () => {
-    const model = makeModel({
-      parameterConstraints: {
-        temperature: { allowed: true },
         topK: { allowed: true, min: 1, max: 50 },
         toolChoice: { allowed: true },
       },
     });
-    const result = ParameterGuard.guard(model, { topK: 200 });
-    expect(result.topK).toBe(50);
+    const request = { temperature: 0.5, topP: 0.8, topK: 40, maxTokens: 4096 };
+    expect(ParameterGuard.guard(model, request)).toMatchObject({ ...request, filtered: [] });
+  });
+  test('按模型上限截断温度、topK 和 token 数，负温度取下限', () => {
+    const model = makeModel({
+      parameterConstraints: {
+        temperature: { allowed: true, min: 0, max: 2 },
+        topK: { allowed: true, min: 1, max: 50 },
+        toolChoice: { allowed: true },
+      },
+    });
+    expect(
+      ParameterGuard.guard(model, { temperature: 3, topK: 200, maxTokens: 20_000 })
+    ).toMatchObject({ temperature: 2, topK: 50, maxTokens: 8192 });
+    expect(ParameterGuard.guard(model, { temperature: -1 }).temperature).toBe(0);
+  });
+  test('被禁用的采样参数必须逐项进入过滤记录', () => {
+    const model = makeModel({
+      parameterConstraints: {
+        temperature: { allowed: false },
+        topK: { allowed: false },
+        topP: { allowed: false },
+        toolChoice: { allowed: true },
+      },
+    });
+    const result = ParameterGuard.guard(model, { temperature: 0.7, topP: 0.9, topK: 40 });
+    expect(result.temperature).toBeUndefined();
+    expect(result.topP).toBeUndefined();
+    expect(result.topK).toBeUndefined();
+    expect(result.filtered.map((item) => item.param).sort()).toEqual([
+      'temperature',
+      'topK',
+      'topP',
+    ]);
+  });
+  test('空输入与空温度都不产生过滤记录', () => {
+    for (const options of [{}, { temperature: null }]) {
+      const result = ParameterGuard.guard(makeModel(), options);
+      expect(result.filtered).toHaveLength(0);
+      expect(result.temperature).toBeUndefined();
+      expect(result.topP).toBeUndefined();
+      expect(result.topK).toBeUndefined();
+    }
   });
 
   // ── toolChoice ──
@@ -378,32 +290,6 @@ describe('ParameterGuard', () => {
   });
 
   // ── maxTokens ──
-
-  test('maxTokens: 正常范围通过', () => {
-    const model = makeModel({ maxOutputTokens: 16_384 });
-    const result = ParameterGuard.guard(model, { maxTokens: 4096 });
-    expect(result.maxTokens).toBe(4096);
-  });
-
-  test('maxTokens: 超出 maxOutputTokens 时 clamp', () => {
-    const model = makeModel({ maxOutputTokens: 8_192 });
-    const result = ParameterGuard.guard(model, { maxTokens: 100_000 });
-    expect(result.maxTokens).toBe(8_192);
-  });
-
-  // ── 空输入 ──
-
-  test('空参数: 返回空 filtered', () => {
-    const model = makeModel();
-    const result = ParameterGuard.guard(model, {});
-    expect(result.filtered).toHaveLength(0);
-    expect(result.temperature).toBeUndefined();
-    expect(result.topP).toBeUndefined();
-    expect(result.topK).toBeUndefined();
-    expect(result.toolChoice).toBeUndefined();
-    expect(result.reasoningEffort).toBeUndefined();
-    expect(result.maxTokens).toBeUndefined();
-  });
 
   // ── 真实模型场景 ──
 

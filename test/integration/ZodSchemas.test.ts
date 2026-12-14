@@ -32,282 +32,146 @@ import {
   UpdateKnowledgeBody,
 } from '../../lib/shared/schemas/http-requests.js';
 
-describe('Integration: Zod Schemas — common.ts', () => {
-  describe('PaginationSchema', () => {
-    test('should apply defaults', () => {
-      const result = PaginationSchema.parse({});
-      expect(result.limit).toBe(20);
-      expect(result.offset).toBe(0);
+describe('Shared schema contracts', () => {
+  test('applies pagination defaults, accepts explicit values and enforces limits', () => {
+    expect(PaginationSchema.parse({})).toMatchObject({ limit: 20, offset: 0 });
+    expect(PaginationSchema.parse({ limit: 50, offset: 100 })).toMatchObject({
+      limit: 50,
+      offset: 100,
     });
-
-    test('should accept valid values', () => {
-      const result = PaginationSchema.parse({ limit: 50, offset: 100 });
-      expect(result.limit).toBe(50);
-      expect(result.offset).toBe(100);
-    });
-
-    test('should reject out-of-range values', () => {
-      expect(() => PaginationSchema.parse({ limit: 0 })).toThrow();
-      expect(() => PaginationSchema.parse({ limit: 201 })).toThrow();
-      expect(() => PaginationSchema.parse({ offset: -1 })).toThrow();
-    });
+    for (const input of [{ limit: 0 }, { limit: 201 }, { offset: -1 }]) {
+      expect.soft(PaginationSchema.safeParse(input).success, JSON.stringify(input)).toBe(false);
+    }
+  });
+  test('permits all only for the non-strict kind filter', () => {
+    for (const kind of ['rule', 'pattern', 'fact']) {
+      expect(KindEnum.parse(kind)).toBe(kind);
+      expect(StrictKindEnum.parse(kind)).toBe(kind);
+    }
+    expect(KindEnum.parse('all')).toBe('all');
+    expect(StrictKindEnum.safeParse('all').success).toBe(false);
+    expect(KindEnum.safeParse('invalid').success).toBe(false);
+  });
+  test('KnowledgeTypeEnum should accept all knowledge types', () => {
+    const validTypes = [
+      'code-pattern',
+      'architecture',
+      'best-practice',
+      'code-standard',
+      'code-style',
+      'code-relation',
+      'data-flow',
+      'event-and-data-flow',
+      'module-dependency',
+      'boundary-constraint',
+      'solution',
+      'anti-pattern',
+    ];
+    for (const t of validTypes) {
+      expect(KnowledgeTypeEnum.parse(t)).toBe(t);
+    }
   });
 
-  describe('Enums', () => {
-    test('KindEnum should accept valid values', () => {
-      expect(KindEnum.parse('all')).toBe('all');
-      expect(KindEnum.parse('rule')).toBe('rule');
-      expect(KindEnum.parse('pattern')).toBe('pattern');
-      expect(KindEnum.parse('fact')).toBe('fact');
-    });
-
-    test('KindEnum should reject invalid values', () => {
-      expect(() => KindEnum.parse('invalid')).toThrow();
-    });
-
-    test('StrictKindEnum should not accept "all"', () => {
-      expect(() => StrictKindEnum.parse('all')).toThrow();
-      expect(StrictKindEnum.parse('rule')).toBe('rule');
-    });
-
-    test('KnowledgeTypeEnum should accept all knowledge types', () => {
-      const validTypes = [
-        'code-pattern',
-        'architecture',
-        'best-practice',
-        'code-standard',
-        'code-style',
-        'code-relation',
-        'data-flow',
-        'event-and-data-flow',
-        'module-dependency',
-        'boundary-constraint',
-        'solution',
-        'anti-pattern',
-      ];
-      for (const t of validTypes) {
-        expect(KnowledgeTypeEnum.parse(t)).toBe(t);
-      }
-    });
-
-    test('ComplexityEnum should accept valid values', () => {
-      expect(ComplexityEnum.parse('beginner')).toBe('beginner');
-      expect(ComplexityEnum.parse('intermediate')).toBe('intermediate');
-      expect(ComplexityEnum.parse('advanced')).toBe('advanced');
-    });
-
-    test('ScopeEnum should accept valid values', () => {
-      expect(ScopeEnum.parse('universal')).toBe('universal');
-      expect(ScopeEnum.parse('project-specific')).toBe('project-specific');
-    });
+  test('recognizes the public complexity and scope vocabulary', () => {
+    for (const level of ['beginner', 'intermediate', 'advanced']) {
+      expect(ComplexityEnum.parse(level)).toBe(level);
+    }
+    for (const scope of ['universal', 'project-specific']) {
+      expect(ScopeEnum.parse(scope)).toBe(scope);
+    }
   });
-
-  describe('ContentSchema', () => {
-    test('should accept valid content with pattern', () => {
-      const result = ContentSchema.parse({
-        pattern: 'some pattern',
-        rationale: 'because',
-      });
-      expect(result.pattern).toBe('some pattern');
-    });
-
-    test('should accept valid content with markdown', () => {
-      const result = ContentSchema.parse({
-        markdown: '# Title',
-        rationale: 'because',
-      });
-      expect(result.markdown).toBe('# Title');
-    });
-
-    test('should reject content without pattern or markdown', () => {
-      expect(() => ContentSchema.parse({ rationale: 'because' })).toThrow();
-    });
-
-    test('should reject content without rationale', () => {
-      expect(() => ContentSchema.parse({ pattern: 'some' })).toThrow();
-    });
+  test('every identifier, title and language must be non-empty', () => {
+    for (const [field, schema] of Object.entries({
+      id: IdField,
+      title: TitleField,
+      language: LanguageField,
+    })) {
+      expect.soft(schema.safeParse('').success, field).toBe(false);
+    }
+    expect(IdField.parse('abc')).toBe('abc');
   });
-
-  describe('ReasoningSchema', () => {
-    test('should accept valid reasoning', () => {
-      const result = ReasoningSchema.parse({
-        whyStandard: 'Industry best practice',
-        sources: ['doc.md'],
-        confidence: 0.9,
-      });
-      expect(result.whyStandard).toBe('Industry best practice');
-      expect(result.confidence).toBe(0.9);
-    });
-
-    test('should reject empty sources', () => {
-      expect(() =>
-        ReasoningSchema.parse({
-          whyStandard: 'x',
-          sources: [],
-          confidence: 0.5,
-        })
-      ).toThrow();
-    });
-
-    test('should reject confidence out of range', () => {
-      expect(() =>
-        ReasoningSchema.parse({
-          whyStandard: 'x',
-          sources: ['a'],
-          confidence: 1.5,
-        })
-      ).toThrow();
-    });
+  test('content requires both a body and a rationale', () => {
+    for (const body of [{ pattern: 'some pattern' }, { markdown: '# Title' }]) {
+      expect(ContentSchema.parse({ ...body, rationale: 'because' })).toMatchObject(body);
+    }
+    expect(() => ContentSchema.parse({ rationale: 'because' })).toThrow();
+    expect(() => ContentSchema.parse({ pattern: 'some' })).toThrow();
   });
-
-  describe('Field schemas', () => {
-    test('IdField should reject empty string', () => {
-      expect(() => IdField.parse('')).toThrow();
-      expect(IdField.parse('abc')).toBe('abc');
-    });
-
-    test('TitleField should reject empty string', () => {
-      expect(() => TitleField.parse('')).toThrow();
-    });
-
-    test('LanguageField should reject empty string', () => {
-      expect(() => LanguageField.parse('')).toThrow();
-    });
+  test('reasoning requires sources and bounded confidence', () => {
+    const valid = { whyStandard: 'Industry best practice', sources: ['doc.md'], confidence: 0.9 };
+    expect(ReasoningSchema.parse(valid)).toMatchObject(valid);
+    expect(() => ReasoningSchema.parse({ ...valid, sources: [] })).toThrow();
+    expect(() => ReasoningSchema.parse({ ...valid, confidence: 1.5 })).toThrow();
   });
 });
 
-describe('Integration: Zod Schemas — http-requests.ts', () => {
-  describe('UpdateKnowledgeBody', () => {
-    test('should accept partial updates', () => {
-      const result = UpdateKnowledgeBody.parse({ title: 'New Title' });
-      expect(result.title).toBe('New Title');
+describe('HTTP request contracts', () => {
+  test('accepts non-empty updates and preserves retrieval profile extensions', () => {
+    const retrievalProfile = { schemaVersion: '1', futureProfileField: { review: 'keep' } };
+    expect(UpdateKnowledgeBody.parse({ title: 'New Title' }).title).toBe('New Title');
+    expect(UpdateKnowledgeBody.parse({ retrievalProfile })).toEqual({ retrievalProfile });
+    expect(() => UpdateKnowledgeBody.parse({})).toThrow();
+  });
+  test('batch publishing accepts 1–100 non-empty IDs', () => {
+    const ids = Array.from({ length: 100 }, (_, i) => String(i));
+    expect(BatchPublishBody.parse({ ids: ['a'] })).toMatchObject({ ids: ['a'] });
+    expect(BatchPublishBody.parse({ ids }).ids).toEqual(ids);
+    for (const bad of [[], [''], [...ids, 'overflow']]) {
+      expect
+        .soft(BatchPublishBody.safeParse({ ids: bad }).success, JSON.stringify(bad))
+        .toBe(false);
+    }
+  });
+  test('guard rules require an identity and pattern and default to warning', () => {
+    const rule = CreateGuardRuleBody.parse({ name: 'no-eval', pattern: 'eval\\(' });
+    expect(rule).toMatchObject({ name: 'no-eval', severity: 'warning' });
+    expect(() => CreateGuardRuleBody.parse({ pattern: 'x' })).toThrow();
+    expect(() => CreateGuardRuleBody.parse({ name: 'test' })).toThrow();
+  });
+  test('GET search requires a query and defaults to keyword over all types', () => {
+    expect(() => SearchQuery.parse({ q: '' })).toThrow();
+    expect(SearchQuery.parse({ q: 'auth' })).toMatchObject({ type: 'all', mode: 'keyword' });
+  });
+  test('should accept explicit metadata filter fields', () => {
+    const result = ResidentSearchBody.parse({
+      dimensionId: 'dim-1',
+      filters: { scope: 'project-specific' },
+      knowledgeType: 'code-pattern',
+      mode: 'semantic',
+      query: 'auth',
+      tags: ['search', 'telemetry'],
     });
 
-    test('should accept profile-only updates without stripping extension fields', () => {
-      const retrievalProfile = {
-        schemaVersion: '1',
-        futureProfileField: { review: 'keep' },
-      };
-      expect(UpdateKnowledgeBody.parse({ retrievalProfile })).toEqual({ retrievalProfile });
-    });
-
-    test('should reject empty object', () => {
-      expect(() => UpdateKnowledgeBody.parse({})).toThrow();
-    });
+    expect(result.dimensionId).toBe('dim-1');
+    expect(result.filters).toEqual({ scope: 'project-specific' });
+    expect(result.knowledgeType).toBe('code-pattern');
+    expect(result.mode).toBe('semantic');
+    expect(result.tags).toEqual(['search', 'telemetry']);
   });
 
-  describe('BatchPublishBody', () => {
-    test('should accept array of ids', () => {
-      const result = BatchPublishBody.parse({ ids: ['a', 'b', 'c'] });
-      expect(result.ids).toHaveLength(3);
-    });
-
-    test('should reject empty ids array', () => {
-      expect(() => BatchPublishBody.parse({ ids: [] })).toThrow();
-    });
-
-    test('should reject empty string in ids', () => {
-      expect(() => BatchPublishBody.parse({ ids: [''] })).toThrow();
-    });
-  });
-
-  describe('CreateGuardRuleBody', () => {
-    test('should accept with name and pattern', () => {
-      const result = CreateGuardRuleBody.parse({
-        name: 'no-eval',
-        pattern: 'eval\\(',
-      });
-      expect(result.name).toBe('no-eval');
-      expect(result.severity).toBe('warning'); // default
-    });
-
-    test('should require name or ruleId', () => {
-      expect(() => CreateGuardRuleBody.parse({ pattern: 'x' })).toThrow();
-    });
-
-    test('should require pattern', () => {
-      expect(() => CreateGuardRuleBody.parse({ name: 'test' })).toThrow();
-    });
-  });
-
-  describe('SearchQuery', () => {
-    test('should require query string', () => {
-      expect(() => SearchQuery.parse({ q: '' })).toThrow();
-    });
-
-    test('should apply defaults', () => {
-      const result = SearchQuery.parse({ q: 'auth' });
-      expect(result.type).toBe('all');
-      expect(result.mode).toBe('keyword');
-    });
-
-    test('should reject retired public GET modes', () => {
-      expect(() => SearchQuery.parse({ q: 'auth', mode: 'bm25' })).toThrow();
-      expect(() => SearchQuery.parse({ q: 'auth', mode: 'context' })).toThrow();
-    });
-  });
-
-  describe('ResidentSearchBody', () => {
-    test('should accept explicit metadata filter fields', () => {
-      const result = ResidentSearchBody.parse({
-        dimensionId: 'dim-1',
-        filters: { scope: 'project-specific' },
-        knowledgeType: 'code-pattern',
-        mode: 'semantic',
-        query: 'auth',
-        tags: ['search', 'telemetry'],
-      });
-
-      expect(result.dimensionId).toBe('dim-1');
-      expect(result.filters).toEqual({ scope: 'project-specific' });
-      expect(result.knowledgeType).toBe('code-pattern');
-      expect(result.mode).toBe('semantic');
-      expect(result.tags).toEqual(['search', 'telemetry']);
-    });
-
-    test('should reject retired public POST modes', () => {
-      expect(() => ResidentSearchBody.parse({ query: 'auth', mode: 'bm25' })).toThrow();
-      expect(() => ResidentSearchBody.parse({ query: 'auth', mode: 'context' })).toThrow();
-    });
+  test('GET and POST reject the same retired modes', () => {
+    for (const mode of ['bm25', 'context']) {
+      expect.soft(SearchQuery.safeParse({ q: 'auth', mode }).success, `${mode} GET`).toBe(false);
+      expect
+        .soft(ResidentSearchBody.safeParse({ query: 'auth', mode }).success, `${mode} POST`)
+        .toBe(false);
+    }
   });
 });
 
-describe('Integration: Zod Schemas — config.ts', () => {
-  describe('AppConfigSchema', () => {
-    test('should accept empty config (all optional)', () => {
-      const result = AppConfigSchema.parse({});
-      expect(result).toBeDefined();
-    });
-
-    test('should accept full config', () => {
-      const result = AppConfigSchema.parse({
-        database: { type: 'sqlite', path: './test.db' },
-        server: { port: 8080, host: '0.0.0.0' },
-        logging: { level: 'debug', console: true },
-      });
-      expect(result.database?.type).toBe('sqlite');
-      expect(result.server?.port).toBe(8080);
-    });
-
-    test('should reject invalid port', () => {
-      expect(() =>
-        AppConfigSchema.parse({
-          server: { port: 99999 },
-        })
-      ).toThrow();
-    });
-
-    test('should reject invalid log level', () => {
-      expect(() =>
-        AppConfigSchema.parse({
-          logging: { level: 'verbose' },
-        })
-      ).toThrow();
-    });
-
-    test('should allow passthrough fields', () => {
-      const result = AppConfigSchema.parse({ customField: 'value' });
-      expect((result as Record<string, unknown>).customField).toBe('value');
-    });
+describe('Configuration', () => {
+  test('accepts defaults, typed overrides and unknown extension fields', () => {
+    expect(AppConfigSchema.parse({})).toBeDefined();
+    const config = {
+      database: { type: 'sqlite', path: './test.db' },
+      server: { port: 8080, host: '0.0.0.0' },
+      logging: { level: 'debug', console: true },
+      customField: 'value',
+    };
+    expect(AppConfigSchema.parse(config)).toMatchObject(config);
+  });
+  test('rejects out-of-range ports and invalid log levels', () => {
+    expect(() => AppConfigSchema.parse({ server: { port: 99999 } })).toThrow();
+    expect(() => AppConfigSchema.parse({ logging: { level: 'verbose' } })).toThrow();
   });
 });

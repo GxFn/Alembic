@@ -9,26 +9,12 @@ import {
 } from '@alembic/core/shared';
 
 describe('Error Classes', () => {
-  describe('BaseError', () => {
-    test('should create base error', () => {
-      const error = new BaseError('Test error', 'TEST_CODE', 500);
-      expect(error.message).toBe('Test error');
-      expect(error.code).toBe('TEST_CODE');
-      expect(error.statusCode).toBe(500);
-    });
-
-    test('should be instanceof Error', () => {
-      const error = new BaseError('Test', 'TEST', 500);
-      expect(error).toBeInstanceOf(Error);
-    });
-
-    test('should convert to JSON', () => {
-      const error = new BaseError('Test error', 'TEST_CODE', 500);
-      const json = error.toJSON();
-      expect(json).toHaveProperty('message');
-      expect(json).toHaveProperty('code');
-      expect(json).toHaveProperty('statusCode');
-    });
+  test('BaseError preserves its code, status and message across serialization', () => {
+    const error = new BaseError('Test error', 'TEST_CODE', 500);
+    const fields = { message: 'Test error', code: 'TEST_CODE', statusCode: 500 };
+    expect(error).toBeInstanceOf(Error);
+    expect(error).toMatchObject(fields);
+    expect(error.toJSON()).toMatchObject(fields);
   });
 
   describe('PermissionDenied', () => {

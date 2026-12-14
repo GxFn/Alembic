@@ -35,42 +35,58 @@ const SYNTHETIC_EVIDENCE_BOUNDARY = Object.freeze({
   crossRepositoryAcceptance: 'forbidden',
 } as const);
 
-export async function createRuntimeArtifactManifestFixture(input: {
-  readonly root: string;
+type PackageInputs = {
   readonly loadedPackageRoots: LoadedPackageRoots;
   readonly embeddedPackageRoots?: EmbeddedPackageRoots;
-}) {
-  const { embeddedPackageRoots = {}, loadedPackageRoots, root } = input;
-  const evidenceRoot = path.join(
-    root,
-    '.wakeflow-active/current/demand/evidence/controller-runtime-artifact-manifest'
-  );
-  const artifactsRoot = path.join(evidenceRoot, 'artifacts');
-  await fs.mkdir(artifactsRoot, { recursive: true });
+};
+
+// 特意更换依赖副本或改动 dist 的用例始终重新读取包，不能命中其他用例的快照。
+export async function createRuntimeArtifactManifestFixture(
+  input: PackageInputs & { readonly root: string }
+) {
+  const writeFixture = await prepareRuntimeArtifactFixtures(input);
+  return writeFixture(input.root);
+}
+
+// 只有调用方显式持有此写入器时才复用打包结果。压缩包字节留在闭包内，
+// 每个项目都有单独的文件、可变清单和回执。生产加载器仍逐次检查当前 dist。
+export async function prepareRuntimeArtifactFixtures({
+  loadedPackageRoots,
+  embeddedPackageRoots = {},
+}: PackageInputs) {
   const loaded = await loadPackageFixtures(loadedPackageRoots);
   const byKey = new Map(loaded.map((row) => [row.key, row] as const));
   const embeddedDistFiles = await loadEmbeddedPackageFixtures(embeddedPackageRoots);
-  const { coreArtifactPath, packageRows } = await writeRuntimePackageArtifacts({
-    artifactsRoot,
-    byKey,
-    embeddedDistFiles,
-  });
-  const evidence = await writeRuntimeEvidenceReceipts(root, evidenceRoot);
-  const manifest = createRuntimeArtifactFixtureManifest(packageRows, evidence);
-  manifest.manifestHash = semanticHash(manifest, 'manifestHash');
-  const manifestPath = path.join(evidenceRoot, 'runtime-artifact-manifest.json');
-  const manifestBytes = Buffer.from(`${JSON.stringify(manifest)}\n`);
-  await fs.writeFile(manifestPath, manifestBytes);
-  return {
-    coreArtifactPath,
-    // 该 helper 只证明 Main 的隔离 runtime-load/fail-closed 行为；其中 plugin-entry
-    // 是合成占位，严禁作为 AlembicPlugin 发布包或跨仓 PC-F 验收证据。
-    evidenceBoundary: SYNTHETIC_EVIDENCE_BOUNDARY,
-    loadedPackageRoots,
-    manifest,
-    manifestContentHash: `sha256:${hashBytes(manifestBytes)}`,
-    manifestPath,
-    root,
+  const archives = new Map<string, Buffer>();
+  const packageRows = buildRuntimePackageArtifacts({ archives, byKey, embeddedDistFiles });
+  return async (root: string) => {
+    const evidenceRoot = path.join(
+      root,
+      '.wakeflow-active/current/demand/evidence/controller-runtime-artifact-manifest'
+    );
+    const artifactsRoot = path.join(evidenceRoot, 'artifacts');
+    await fs.mkdir(artifactsRoot, { recursive: true });
+    await Promise.all(
+      Array.from(archives, ([file, bytes]) => fs.writeFile(path.join(artifactsRoot, file), bytes))
+    );
+    const coreArtifactPath = path.join(artifactsRoot, CORE_ARCHIVE);
+    const evidence = await writeRuntimeEvidenceReceipts(root, evidenceRoot);
+    const manifest = createRuntimeArtifactFixtureManifest(structuredClone(packageRows), evidence);
+    manifest.manifestHash = semanticHash(manifest, 'manifestHash');
+    const manifestPath = path.join(evidenceRoot, 'runtime-artifact-manifest.json');
+    const manifestBytes = Buffer.from(`${JSON.stringify(manifest)}\n`);
+    await fs.writeFile(manifestPath, manifestBytes);
+    return {
+      coreArtifactPath,
+      // 该 helper 只证明 Main 的隔离 runtime-load/fail-closed 行为；其中 plugin-entry
+      // 是合成占位，严禁作为 AlembicPlugin 发布包或跨仓 PC-F 验收证据。
+      evidenceBoundary: SYNTHETIC_EVIDENCE_BOUNDARY,
+      loadedPackageRoots: { ...loadedPackageRoots },
+      manifest,
+      manifestContentHash: `sha256:${hashBytes(manifestBytes)}`,
+      manifestPath,
+      root,
+    };
   };
 }
 
@@ -118,21 +134,18 @@ async function loadEmbeddedPackageFixtures(
   );
 }
 
-async function writeRuntimePackageArtifacts(input: {
-  readonly artifactsRoot: string;
+const CORE_ARCHIVE = 'alembic-core-0.3.0.tgz';
+function buildRuntimePackageArtifacts(input: {
+  readonly archives: Map<string, Buffer>;
   readonly byKey: ReadonlyMap<keyof LoadedPackageRoots, LoadedPackageFixture>;
   readonly embeddedDistFiles: ReadonlyMap<
     'mainAgent' | 'mainCore' | 'pluginCore',
     ReadonlyMap<string, Buffer>
   >;
-}): Promise<{
-  coreArtifactPath: string;
-  packageRows: Array<Record<string, unknown>>;
-}> {
+}): Array<Record<string, unknown>> {
   const packageRows: Array<Record<string, unknown>> = [];
-  let coreArtifactPath = '';
   for (const spec of [
-    ['core-package-dist', 'core', 'alembic-core-0.3.0.tgz'],
+    ['core-package-dist', 'core', CORE_ARCHIVE],
     ['agent-package-dist', 'agent', 'alembic-agent-0.3.0.tgz'],
     ['alembic-runtime-release', 'main', 'alembic-ai-0.3.0.tgz'],
   ] as const) {
@@ -165,15 +178,11 @@ async function writeRuntimePackageArtifacts(input: {
       source.distFiles,
       embedded
     );
-    const artifactPath = path.join(input.artifactsRoot, file);
-    await fs.writeFile(artifactPath, bytes);
-    if (artifactId === 'core-package-dist') {
-      coreArtifactPath = artifactPath;
-    }
+    input.archives.set(file, bytes);
     packageRows.push(createLoadedPackageManifestRow(artifactId, file, source, bytes, input.byKey));
   }
-  packageRows.push(await writeSyntheticPluginArtifact(input));
-  return { coreArtifactPath, packageRows };
+  packageRows.push(buildSyntheticPluginArtifact(input));
+  return packageRows;
 }
 
 function createLoadedPackageManifestRow(
@@ -208,14 +217,14 @@ function createLoadedPackageManifestRow(
   };
 }
 
-async function writeSyntheticPluginArtifact(input: {
-  readonly artifactsRoot: string;
+function buildSyntheticPluginArtifact(input: {
+  readonly archives: Map<string, Buffer>;
   readonly byKey: ReadonlyMap<keyof LoadedPackageRoots, LoadedPackageFixture>;
   readonly embeddedDistFiles: ReadonlyMap<
     'mainAgent' | 'mainCore' | 'pluginCore',
     ReadonlyMap<string, Buffer>
   >;
-}): Promise<Record<string, unknown>> {
+}): Record<string, unknown> {
   const pluginDistFiles = new Map([['index.js', Buffer.from('plugin-entry')]]);
   const pluginBytes = createPackageTgz(
     'alembic-runtime',
@@ -229,7 +238,7 @@ async function writeSyntheticPluginArtifact(input: {
       ),
     ]
   );
-  await fs.writeFile(path.join(input.artifactsRoot, 'alembic-runtime-0.3.0.tgz'), pluginBytes);
+  input.archives.set('alembic-runtime-0.3.0.tgz', pluginBytes);
   return {
     artifactId: 'plugin-mcp-package-server',
     status: 'required-present',

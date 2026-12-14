@@ -1,209 +1,96 @@
-/**
- * test-mode.ts 单元测试
- *
- * 覆盖范围:
- *   - isTestMode() 环境变量开关
- *   - getTestModeConfig() 配置读取（维度过滤 + 默认终端能力档位）
- *   - applyTestDimensionFilter() 维度过滤（bootstrap / rescan 两种模式）
- *   - 终端配置：默认值、ALEMBIC_TERMINAL_TOOLSET 档位覆盖
- *   - 边界情况：空配置、不匹配的 ID、test mode 关闭时透传
- */
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import {
+  getGenerateStageTerminalTools,
+  resolveGenerateTerminalToolset,
+} from '@alembic/core/host-agent-workflows';
+import { applyTestDimensionFilter, getTestModeConfig, isTestMode } from '@alembic/core/shared';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const envBackup = { ...process.env };
+const dimensions = [
+  ['architecture', 1],
+  ['coding-standards', 2],
+  ['design-patterns', 2],
+  ['error-resilience', 3],
+  ['concurrency-async', 3],
+] as const;
+const all = dimensions.map(([id, tierHint]) => ({
+  id,
+  tierHint,
+  label: id,
+  guide: '',
+  knowledgeTypes: ['best-practice'],
+}));
 
-afterEach(() => {
-  process.env = { ...envBackup };
-  vi.resetModules();
+beforeEach(() => {
+  for (const name of [
+    'ALEMBIC_TEST_MODE',
+    'ALEMBIC_TEST_BOOTSTRAP_DIMS',
+    'ALEMBIC_TEST_RESCAN_DIMS',
+    'ALEMBIC_TERMINAL_TOOLSET',
+  ]) {
+    vi.stubEnv(name, undefined);
+  }
+});
+afterEach(() => vi.unstubAllEnvs());
+
+describe('test-mode selection', () => {
+  test('enables filtering only on the two documented opt-ins', () => {
+    expect(isTestMode()).toBe(false);
+    expect(getTestModeConfig()).toMatchObject({
+      enabled: false,
+      bootstrapDims: [],
+      rescanDims: [],
+    });
+    vi.stubEnv('ALEMBIC_TEST_BOOTSTRAP_DIMS', 'architecture');
+    for (const value of [undefined, 'yes', '1', 'true'] as const) {
+      vi.stubEnv('ALEMBIC_TEST_MODE', value);
+      const enabled = value === '1' || value === 'true';
+      expect(isTestMode(), String(value)).toBe(enabled);
+      expect(applyTestDimensionFilter(all, 'bootstrap'), String(value)).toEqual(
+        enabled ? all.slice(0, 1) : all
+      );
+    }
+  });
+  test('keeps tiers and order when both phases have separate filters', () => {
+    vi.stubEnv('ALEMBIC_TEST_MODE', '1');
+    vi.stubEnv('ALEMBIC_TEST_BOOTSTRAP_DIMS', 'architecture,coding-standards');
+    vi.stubEnv('ALEMBIC_TEST_RESCAN_DIMS', 'design-patterns, error-resilience');
+    expect(getTestModeConfig()).toMatchObject({
+      enabled: true,
+      bootstrapDims: ['architecture', 'coding-standards'],
+      rescanDims: ['design-patterns', 'error-resilience'],
+    });
+    expect(applyTestDimensionFilter(all, 'bootstrap')).toEqual(all.slice(0, 2));
+    expect(applyTestDimensionFilter(all, 'rescan')).toEqual(all.slice(2, 4));
+  });
+  test('distinguishes an empty selection from an unknown ID without affecting rescan', () => {
+    vi.stubEnv('ALEMBIC_TEST_MODE', '1');
+    expect(applyTestDimensionFilter(all, 'bootstrap')).toEqual(all);
+    vi.stubEnv('ALEMBIC_TEST_BOOTSTRAP_DIMS', '');
+    expect(getTestModeConfig().bootstrapDims).toEqual([]);
+    expect(applyTestDimensionFilter(all, 'bootstrap')).toEqual(all);
+    vi.stubEnv('ALEMBIC_TEST_BOOTSTRAP_DIMS', 'nonexistent-dim');
+    expect(applyTestDimensionFilter(all, 'bootstrap')).toEqual([]);
+    expect(applyTestDimensionFilter(all, 'rescan')).toEqual(all);
+  });
 });
 
-async function loadModule() {
-  return await import('@alembic/core/shared');
-}
-
-function makeDim(id: string, tierHint?: number) {
-  return {
-    id,
-    label: `${id} Label`,
-    guide: '',
-    knowledgeTypes: ['best-practice'],
-    tierHint,
-  };
-}
-
-describe('test-mode', () => {
-  describe('isTestMode', () => {
-    test('returns false when ALEMBIC_TEST_MODE is not set', async () => {
-      delete process.env.ALEMBIC_TEST_MODE;
-      const { isTestMode } = await loadModule();
-      expect(isTestMode()).toBe(false);
-    });
-
-    test('returns true when ALEMBIC_TEST_MODE=1', async () => {
-      process.env.ALEMBIC_TEST_MODE = '1';
-      const { isTestMode } = await loadModule();
-      expect(isTestMode()).toBe(true);
-    });
-
-    test('returns true when ALEMBIC_TEST_MODE=true', async () => {
-      process.env.ALEMBIC_TEST_MODE = 'true';
-      const { isTestMode } = await loadModule();
-      expect(isTestMode()).toBe(true);
-    });
-
-    test('returns false for other truthy-like values', async () => {
-      process.env.ALEMBIC_TEST_MODE = 'yes';
-      const { isTestMode } = await loadModule();
-      expect(isTestMode()).toBe(false);
-    });
-  });
-
-  describe('getTestModeConfig', () => {
-    test('returns disabled config when test mode is off', async () => {
-      delete process.env.ALEMBIC_TEST_MODE;
-      const { getTestModeConfig } = await loadModule();
-      const cfg = getTestModeConfig();
-      expect(cfg.enabled).toBe(false);
-      expect(cfg.bootstrapDims).toEqual([]);
-      expect(cfg.rescanDims).toEqual([]);
-    });
-
-    test('parses comma-separated dimension IDs', async () => {
-      process.env.ALEMBIC_TEST_MODE = '1';
-      process.env.ALEMBIC_TEST_BOOTSTRAP_DIMS = 'architecture,coding-standards';
-      process.env.ALEMBIC_TEST_RESCAN_DIMS = 'design-patterns, error-resilience';
-      const { getTestModeConfig } = await loadModule();
-      const cfg = getTestModeConfig();
-      expect(cfg.enabled).toBe(true);
-      expect(cfg.bootstrapDims).toEqual(['architecture', 'coding-standards']);
-      expect(cfg.rescanDims).toEqual(['design-patterns', 'error-resilience']);
-    });
-
-    test('handles empty dimension lists gracefully', async () => {
-      process.env.ALEMBIC_TEST_MODE = '1';
-      process.env.ALEMBIC_TEST_BOOTSTRAP_DIMS = '';
-      const { getTestModeConfig } = await loadModule();
-      const cfg = getTestModeConfig();
-      expect(cfg.enabled).toBe(true);
-      expect(cfg.bootstrapDims).toEqual([]);
-    });
-
-    test('includes terminal-run as the default terminal capability', async () => {
-      delete process.env.ALEMBIC_TEST_MODE;
-      delete process.env.ALEMBIC_TERMINAL_TOOLSET;
-      const { getTestModeConfig } = await loadModule();
-      const cfg = getTestModeConfig();
-      expect(cfg.terminal).toEqual({ enabled: true, toolset: 'terminal-run' });
-    });
-
-    test('collapses legacy terminal toolset override to live terminal-run', async () => {
-      process.env.ALEMBIC_TERMINAL_TOOLSET = 'terminal-shell';
-      const { getTestModeConfig } = await loadModule();
-      const cfg = getTestModeConfig();
-      expect(cfg.terminal).toEqual({ enabled: true, toolset: 'terminal-run' });
-    });
-
-    test('allows explicit baseline terminal toolset override', async () => {
-      process.env.ALEMBIC_TERMINAL_TOOLSET = 'baseline';
-      const { getTestModeConfig } = await loadModule();
-      const cfg = getTestModeConfig();
-      expect(cfg.terminal).toEqual({ enabled: false, toolset: 'baseline' });
-    });
-  });
-
-  describe('applyTestDimensionFilter', () => {
-    const allDims = [
-      makeDim('architecture', 1),
-      makeDim('coding-standards', 2),
-      makeDim('design-patterns', 2),
-      makeDim('error-resilience', 3),
-      makeDim('concurrency-async', 3),
-    ];
-
-    test('returns all dimensions when test mode is off', async () => {
-      delete process.env.ALEMBIC_TEST_MODE;
-      const { applyTestDimensionFilter } = await loadModule();
-      const result = applyTestDimensionFilter(allDims, 'bootstrap');
-      expect(result).toHaveLength(allDims.length);
-      expect(result.map((d: { id: string }) => d.id)).toEqual(allDims.map((d) => d.id));
-    });
-
-    test('returns all dimensions when test mode is on but no dims configured', async () => {
-      process.env.ALEMBIC_TEST_MODE = '1';
-      delete process.env.ALEMBIC_TEST_BOOTSTRAP_DIMS;
-      const { applyTestDimensionFilter } = await loadModule();
-      const result = applyTestDimensionFilter(allDims, 'bootstrap');
-      expect(result).toHaveLength(allDims.length);
-    });
-
-    test('filters bootstrap dimensions correctly', async () => {
-      process.env.ALEMBIC_TEST_MODE = '1';
-      process.env.ALEMBIC_TEST_BOOTSTRAP_DIMS = 'architecture,coding-standards';
-      const { applyTestDimensionFilter } = await loadModule();
-      const result = applyTestDimensionFilter(allDims, 'bootstrap');
-      expect(result).toHaveLength(2);
-      expect(result.map((d: { id: string }) => d.id)).toEqual(['architecture', 'coding-standards']);
-    });
-
-    test('filters rescan dimensions correctly', async () => {
-      process.env.ALEMBIC_TEST_MODE = '1';
-      process.env.ALEMBIC_TEST_RESCAN_DIMS = 'design-patterns,error-resilience';
-      const { applyTestDimensionFilter } = await loadModule();
-      const result = applyTestDimensionFilter(allDims, 'rescan');
-      expect(result).toHaveLength(2);
-      expect(result.map((d: { id: string }) => d.id)).toEqual([
-        'design-patterns',
-        'error-resilience',
-      ]);
-    });
-
-    test('preserves tierHint on filtered dimensions', async () => {
-      process.env.ALEMBIC_TEST_MODE = '1';
-      process.env.ALEMBIC_TEST_BOOTSTRAP_DIMS = 'architecture,coding-standards';
-      const { applyTestDimensionFilter } = await loadModule();
-      const result = applyTestDimensionFilter(allDims, 'bootstrap');
-      expect(result[0]).toMatchObject({ id: 'architecture', tierHint: 1 });
-      expect(result[1]).toMatchObject({ id: 'coding-standards', tierHint: 2 });
-    });
-
-    test('returns empty array when configured dims match none', async () => {
-      process.env.ALEMBIC_TEST_MODE = '1';
-      process.env.ALEMBIC_TEST_BOOTSTRAP_DIMS = 'nonexistent-dim';
-      const { applyTestDimensionFilter } = await loadModule();
-      const result = applyTestDimensionFilter(allDims, 'bootstrap');
-      expect(result).toHaveLength(0);
-    });
-
-    test('bootstrap filter does not affect rescan mode', async () => {
-      process.env.ALEMBIC_TEST_MODE = '1';
-      process.env.ALEMBIC_TEST_BOOTSTRAP_DIMS = 'architecture';
-      delete process.env.ALEMBIC_TEST_RESCAN_DIMS;
-      const { applyTestDimensionFilter } = await loadModule();
-      const rescanResult = applyTestDimensionFilter(allDims, 'rescan');
-      expect(rescanResult).toHaveLength(allDims.length);
-    });
-
-    test('cross-tier configuration for a representative scenario', async () => {
-      process.env.ALEMBIC_TEST_MODE = '1';
-      process.env.ALEMBIC_TEST_BOOTSTRAP_DIMS = 'architecture,coding-standards';
-      process.env.ALEMBIC_TEST_RESCAN_DIMS = 'design-patterns,error-resilience';
-      const { applyTestDimensionFilter } = await loadModule();
-
-      const bootstrap = applyTestDimensionFilter(allDims, 'bootstrap');
-      expect(
-        bootstrap.map((d: { id: string; tierHint?: number }) => ({ id: d.id, tier: d.tierHint }))
-      ).toEqual([
-        { id: 'architecture', tier: 1 },
-        { id: 'coding-standards', tier: 2 },
-      ]);
-
-      const rescan = applyTestDimensionFilter(allDims, 'rescan');
-      expect(
-        rescan.map((d: { id: string; tierHint?: number }) => ({ id: d.id, tier: d.tierHint }))
-      ).toEqual([
-        { id: 'design-patterns', tier: 2 },
-        { id: 'error-resilience', tier: 3 },
-      ]);
-    });
+// 贯通配置读取与阶段工具分配，避免用假 getTestModeConfig 重述预期值。
+describe('terminal configuration through workflow selection', () => {
+  test.each([
+    undefined,
+    'baseline',
+    'terminal-run',
+    'terminal-shell',
+    'terminal-pty',
+  ])('applies %s to each stage', (value) => {
+    vi.stubEnv('ALEMBIC_TERMINAL_TOOLSET', value);
+    const enabled = value !== 'baseline';
+    const toolset = enabled ? 'terminal-run' : 'baseline';
+    expect(getTestModeConfig().terminal).toEqual({ enabled, toolset });
+    const config = resolveGenerateTerminalToolset();
+    expect(config).toEqual({ enabled, toolset, modes: enabled ? ['run'] : [] });
+    expect(getGenerateStageTerminalTools('analyze', config)).toEqual(enabled ? ['terminal'] : []);
+    expect(getGenerateStageTerminalTools('produce', config)).toEqual([]);
+    expect(getGenerateStageTerminalTools('evolve', config)).toEqual(enabled ? ['terminal'] : []);
   });
 });

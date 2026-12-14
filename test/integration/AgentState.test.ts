@@ -1,41 +1,90 @@
-/**
- * 集成测试：AgentState — 类型安全状态机
- *
- * 覆盖范围:
- *   - 默认状态转移 (idle → planning → executing → reflecting → completed)
- *   - 通配符转移 (* → aborted / * → failed)
- *   - Guard 条件阻断
- *   - 自定义 action
- *   - 事件发射（transition / phase:*）
- *   - 状态历史 & 序列化/反序列化
- *   - 终态检测
- *   - data update
- */
-
 import { AgentPhase, AgentState } from '@alembic/agent/runtime';
 
 describe('Integration: AgentState', () => {
-  describe('Default transitions', () => {
-    test('should start at IDLE', () => {
-      const state = new AgentState();
+  test('advertises valid events and records the complete phase history', () => {
+    const state = new AgentState();
+    expect(state.phase).toBe(AgentPhase.IDLE);
+    expect(state.isTerminal).toBe(false);
+    expect(state.availableEvents()).toEqual(expect.arrayContaining(['start', 'abort', 'error']));
+    for (const [event, target] of [
+      ['start', AgentPhase.PLANNING],
+      ['plan_ready', AgentPhase.EXECUTING],
+      ['step_done', AgentPhase.REFLECTING],
+      ['finish', AgentPhase.COMPLETED],
+    ] as const) {
+      expect(state.send(event), event).toBe(true);
+      expect(state.phase, event).toBe(target);
+      if (target === AgentPhase.EXECUTING) {
+        expect(state.availableEvents()).toEqual(
+          expect.arrayContaining(['step_done', 'finish', 'need_input', 'handoff', 'abort'])
+        );
+        expect(state.isTerminal).toBe(false);
+      }
+    }
+    expect(state.isTerminal).toBe(true);
+    expect(state.history.map((item) => item.phase)).toEqual([
+      AgentPhase.IDLE,
+      AgentPhase.PLANNING,
+      AgentPhase.EXECUTING,
+      AgentPhase.REFLECTING,
+      AgentPhase.COMPLETED,
+    ]);
+  });
+  test('rejects unknown and out-of-order events without advancing', () => {
+    const state = new AgentState();
+    for (const event of ['fly_to_moon', 'plan_ready']) {
+      expect(state.send(event), event).toBe(false);
       expect(state.phase).toBe(AgentPhase.IDLE);
+    }
+  });
+  test('emits one transition and one planning event with the updated payload', () => {
+    const state = new AgentState({ initialData: { count: 0 } });
+    const transitions = vi.fn(),
+      enter = vi.fn();
+    state.on('transition', transitions);
+    state.on(`phase:${AgentPhase.PLANNING}`, enter);
+    state.send('start', { count: 1, task: 'analyze' });
+    expect(state.data).toMatchObject({ count: 1, task: 'analyze' });
+    expect(enter).toHaveBeenCalledOnce();
+    expect(transitions).toHaveBeenCalledOnce();
+    expect(transitions.mock.calls[0][0]).toMatchObject({
+      from: AgentPhase.IDLE,
+      to: AgentPhase.PLANNING,
+      event: 'start',
     });
-
-    test('should follow happy path: idle → planning → executing → reflecting → completed', () => {
-      const state = new AgentState();
-      expect(state.send('start')).toBe(true);
-      expect(state.phase).toBe(AgentPhase.PLANNING);
-
-      expect(state.send('plan_ready')).toBe(true);
-      expect(state.phase).toBe(AgentPhase.EXECUTING);
-
-      expect(state.send('step_done')).toBe(true);
-      expect(state.phase).toBe(AgentPhase.REFLECTING);
-
-      expect(state.send('finish')).toBe(true);
-      expect(state.phase).toBe(AgentPhase.COMPLETED);
+  });
+  test('emits only the patch while retaining untouched data', () => {
+    const state = new AgentState({ initialData: { x: 1, y: 2 } });
+    const update = vi.fn();
+    state.on('update', update);
+    state.update({ y: 3, z: 4 });
+    expect(state.data).toEqual({ x: 1, y: 3, z: 4 });
+    expect(update).toHaveBeenCalledOnce();
+    expect(update.mock.calls[0][0]).toMatchObject({
+      phase: AgentPhase.IDLE,
+      patch: { y: 3, z: 4 },
     });
-
+  });
+  test('restores an executing session from its wire snapshot', () => {
+    const state = new AgentState({ initialData: { counter: 5, task: 'test' } });
+    state.send('start');
+    expect(state.toJSON()).toMatchObject({
+      phase: AgentPhase.PLANNING,
+      data: { task: 'test' },
+      history: expect.any(Array),
+    });
+    state.send('plan_ready', { counter: 6 });
+    const restored = AgentState.fromJSON(state.toJSON());
+    expect(restored.phase).toBe(AgentPhase.EXECUTING);
+    expect(restored.data.counter).toBe(6);
+  });
+  test('keeps history empty when disabled', () => {
+    const state = new AgentState({ keepHistory: false });
+    state.send('start');
+    state.send('plan_ready');
+    expect(state.history).toHaveLength(0);
+  });
+  describe('Resume and direct completion', () => {
     test('should allow executing → completed directly', () => {
       const state = new AgentState({ initialPhase: AgentPhase.EXECUTING });
       expect(state.send('finish')).toBe(true);
@@ -78,6 +127,7 @@ describe('Integration: AgentState', () => {
         const state = new AgentState({ initialPhase: phase });
         expect(state.send('abort')).toBe(true);
         expect(state.phase).toBe(AgentPhase.ABORTED);
+        expect(state.isTerminal).toBe(true);
       }
     });
 
@@ -86,48 +136,9 @@ describe('Integration: AgentState', () => {
         const state = new AgentState({ initialPhase: phase });
         expect(state.send('error', { reason: 'test' })).toBe(true);
         expect(state.phase).toBe(AgentPhase.FAILED);
+        expect(state.isTerminal).toBe(true);
         expect(state.data.reason).toBe('test');
       }
-    });
-  });
-
-  describe('Invalid transitions', () => {
-    test('should reject invalid event', () => {
-      const state = new AgentState();
-      expect(state.send('plan_ready')).toBe(false); // idle → plan_ready 无效
-      expect(state.phase).toBe(AgentPhase.IDLE);
-    });
-
-    test('should reject non-existent event', () => {
-      const state = new AgentState();
-      expect(state.send('fly_to_moon')).toBe(false);
-    });
-  });
-
-  describe('Terminal states', () => {
-    test('should detect terminal states', () => {
-      expect(new AgentState({ initialPhase: AgentPhase.COMPLETED }).isTerminal).toBe(true);
-      expect(new AgentState({ initialPhase: AgentPhase.FAILED }).isTerminal).toBe(true);
-      expect(new AgentState({ initialPhase: AgentPhase.ABORTED }).isTerminal).toBe(true);
-    });
-
-    test('should detect non-terminal states', () => {
-      expect(new AgentState({ initialPhase: AgentPhase.IDLE }).isTerminal).toBe(false);
-      expect(new AgentState({ initialPhase: AgentPhase.EXECUTING }).isTerminal).toBe(false);
-    });
-  });
-
-  describe('Data management', () => {
-    test('should carry payload through transitions', () => {
-      const state = new AgentState({ initialData: { count: 0 } });
-      state.send('start', { count: 1, task: 'analyze' });
-      expect(state.data).toMatchObject({ count: 1, task: 'analyze' });
-    });
-
-    test('should merge data on update', () => {
-      const state = new AgentState({ initialData: { x: 1, y: 2 } });
-      state.update({ y: 3, z: 4 });
-      expect(state.data).toEqual({ x: 1, y: 3, z: 4 });
     });
   });
 
@@ -176,114 +187,10 @@ describe('Integration: AgentState', () => {
     });
   });
 
-  describe('Event emission', () => {
-    test('should emit transition event', () => {
-      const state = new AgentState();
-      const events: unknown[] = [];
-      state.on('transition', (e) => events.push(e));
-
-      state.send('start');
-
-      expect(events).toHaveLength(1);
-      expect(events[0]).toMatchObject({
-        from: AgentPhase.IDLE,
-        to: AgentPhase.PLANNING,
-        event: 'start',
-      });
-    });
-
-    test('should emit phase-specific event', () => {
-      const state = new AgentState();
-      let planningEntered = false;
-      state.on(`phase:${AgentPhase.PLANNING}`, () => {
-        planningEntered = true;
-      });
-
-      state.send('start');
-      expect(planningEntered).toBe(true);
-    });
-
-    test('should emit update event', () => {
-      const state = new AgentState();
-      const updates: unknown[] = [];
-      state.on('update', (e) => updates.push(e));
-
-      state.update({ key: 'value' });
-      expect(updates).toHaveLength(1);
-      expect(updates[0]).toMatchObject({ phase: AgentPhase.IDLE, patch: { key: 'value' } });
-    });
-  });
-
-  describe('availableEvents', () => {
-    test('should return valid events from IDLE', () => {
-      const state = new AgentState();
-      const events = state.availableEvents();
-      expect(events).toContain('start');
-      expect(events).toContain('abort');
-      expect(events).toContain('error');
-    });
-
-    test('should return valid events from EXECUTING', () => {
-      const state = new AgentState({ initialPhase: AgentPhase.EXECUTING });
-      const events = state.availableEvents();
-      expect(events).toContain('step_done');
-      expect(events).toContain('finish');
-      expect(events).toContain('need_input');
-      expect(events).toContain('handoff');
-      expect(events).toContain('abort');
-    });
-  });
-
-  describe('History & serialization', () => {
-    test('should record full transition history', () => {
-      const state = new AgentState();
-      state.send('start');
-      state.send('plan_ready');
-      state.send('step_done');
-      state.send('finish');
-
-      const history = state.history;
-      expect(history.length).toBeGreaterThanOrEqual(5); // initial + 4 transitions
-      expect(history[0].phase).toBe(AgentPhase.IDLE);
-      expect(history[history.length - 1].phase).toBe(AgentPhase.COMPLETED);
-    });
-
-    test('should serialize to JSON', () => {
-      const state = new AgentState({ initialData: { task: 'test' } });
-      state.send('start');
-
-      const json = state.toJSON();
-      expect(json.phase).toBe(AgentPhase.PLANNING);
-      expect(json.data.task).toBe('test');
-      expect(json.history).toBeDefined();
-    });
-
-    test('should restore from JSON snapshot', () => {
-      const original = new AgentState({ initialData: { counter: 5 } });
-      original.send('start');
-      original.send('plan_ready', { counter: 6 });
-
-      const snapshot = original.toJSON();
-      const restored = AgentState.fromJSON(snapshot);
-
-      expect(restored.phase).toBe(AgentPhase.EXECUTING);
-      expect(restored.data.counter).toBe(6);
-    });
-
-    test('should support disabling history', () => {
-      const state = new AgentState({ keepHistory: false });
-      state.send('start');
-      state.send('plan_ready');
-      expect(state.history).toHaveLength(0);
-    });
-  });
-
   describe('AgentPhase constants', () => {
-    test('should be frozen', () => {
+    test('keeps the persisted phase names frozen', () => {
       expect(Object.isFrozen(AgentPhase)).toBe(true);
-    });
 
-    test('should have all expected phases', () => {
       expect(AgentPhase.IDLE).toBe('idle');
       expect(AgentPhase.PLANNING).toBe('planning');
       expect(AgentPhase.EXECUTING).toBe('executing');

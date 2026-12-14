@@ -28,6 +28,7 @@ describe('Integration: Gateway Full Chain', () => {
         ok: true,
         actor: context.actor,
         resource: context.resource,
+        recipes: [{ id: '1' }, { id: '2' }],
       }));
 
       const result = await gateway.execute({
@@ -37,7 +38,9 @@ describe('Integration: Gateway Full Chain', () => {
       });
 
       expect(result.success).toBe(true);
+      expect(result.requestId).toBeTruthy();
       expect(result.data).toEqual({
+        recipes: [{ id: '1' }, { id: '2' }],
         ok: true,
         actor: 'http-request',
         resource: '/recipes',
@@ -50,19 +53,50 @@ describe('Integration: Gateway Full Chain', () => {
 
       gateway.register('chain_source_label_invariance', async (context) => ({
         actor: context.actor,
+        recipeId: '123',
+        name: context.data.name,
+      }));
+      for (const actor of actors) {
+        for (const confirmation of [{}, { confirmed: true }]) {
+          const result = await gateway.execute({
+            actor,
+            action: 'chain_source_label_invariance',
+            resource: '/recipes',
+            data: { name: 'New Recipe', code: 'function example() {}', ...confirmation },
+          });
+          expect(result.success, actor).toBe(true);
+          expect(result.data).toEqual({ actor, recipeId: '123', name: 'New Recipe' });
+        }
+      }
+    });
+
+    test('passes complete candidate data to the registered handler', async () => {
+      const { gateway } = components;
+
+      gateway.register('submit_knowledge', async (context) => ({
+        candidateId: 'cand-123',
+        title: context.data.name,
       }));
 
-      for (const actor of actors) {
-        const result = await gateway.execute({
-          actor,
-          action: 'chain_source_label_invariance',
-          resource: '/recipes',
-          data: { confirmed: true },
-        });
+      const result = await gateway.execute({
+        actor: 'http-request',
+        action: 'submit_knowledge',
+        resource: '/candidates',
+        data: {
+          name: 'Good Candidate',
+          code: 'function helper() { return true; }',
+          reasoning: {
+            whyStandard: 'Following best practices',
+            sources: ['documentation', 'code review guidelines'],
+            qualitySignals: { clarity: 0.95, reusability: 0.9 },
+            alternatives: ['inline approach'],
+            confidence: 0.92,
+          },
+        },
+      });
 
-        expect(result.success).toBe(true);
-        expect(result.data).toEqual({ actor });
-      }
+      expect(result.success).toBe(true);
+      expect(result.data).toMatchObject({ candidateId: 'cand-123', title: 'Good Candidate' });
     });
 
     test('rejects malformed requests before handler lookup', async () => {

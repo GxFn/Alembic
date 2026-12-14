@@ -37,7 +37,7 @@ import {
 import { executeRecipePipelineJob } from '../../lib/recipe-pipeline/RecipePipelineFacade.js';
 import { StrictSemanticReviewRuntimeFactory } from '../../lib/service/semantic-review/StrictSemanticReviewRuntimeFactory.js';
 import { PACKAGE_ROOT } from '../../lib/shared/package-assets.js';
-import { createRuntimeArtifactManifestFixture } from '../helpers/RuntimeArtifactManifestFixture.js';
+import { prepareRuntimeArtifactFixtures } from '../helpers/RuntimeArtifactManifestFixture.js';
 
 const roots: string[] = [];
 
@@ -73,7 +73,19 @@ async function makeTreeWritable(root: string): Promise<void> {
   }
 }
 
+let writeRuntimeFixture: Awaited<ReturnType<typeof prepareRuntimeArtifactFixtures>>;
+
 describe('RecipePipelineFacade strict production integration', () => {
+  beforeAll(async () => {
+    // 同一套已安装构建只打包一次，不跨 worker 或跨运行保存。项目与知识库仍逐例创建。
+    writeRuntimeFixture = await prepareRuntimeArtifactFixtures({
+      loadedPackageRoots: {
+        main: await fsp.realpath(PACKAGE_ROOT),
+        core: await fsp.realpath(path.join(PACKAGE_ROOT, 'node_modules/@alembic/core')),
+        agent: await fsp.realpath(path.join(PACKAGE_ROOT, 'node_modules/@alembic/agent')),
+      },
+    });
+  });
   it('stops before content-ready when a real publish write loses its receipt', async () => {
     const fixture = await createFixture();
     const publish = RecipeProductionGateway.prototype.publish;
@@ -1842,14 +1854,7 @@ async function createFixture(options: StrictFixtureOptions = {}, ownedRoots = ro
     projectScope,
     currentFolderId: folderId,
   });
-  const runtimeArtifactFixture = await createRuntimeArtifactManifestFixture({
-    root,
-    loadedPackageRoots: {
-      main: await fsp.realpath(PACKAGE_ROOT),
-      core: await fsp.realpath(path.join(PACKAGE_ROOT, 'node_modules/@alembic/core')),
-      agent: await fsp.realpath(path.join(PACKAGE_ROOT, 'node_modules/@alembic/agent')),
-    },
-  });
+  const runtimeArtifactFixture = await writeRuntimeFixture(root);
   const database = new Database(path.join(dataRoot, 'main.sqlite'));
   const agentService = createStrictFixtureAgentService(options, dataRoot);
   const semanticReviewRuntimeFactory = new StrictSemanticReviewRuntimeFactory({

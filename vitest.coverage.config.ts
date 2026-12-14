@@ -1,5 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
+import { compiledDependencies } from './vitest.config.js';
+
 export default defineConfig({
   resolve: {
     conditions: ['alembic-dev'],
@@ -12,6 +14,7 @@ export default defineConfig({
     ],
     exclude: ['test/integration/**', 'test/e2e/**', '**/node_modules/**', '**/.git/**'],
     globals: true,
+    server: { deps: { external: compiledDependencies } },
     testTimeout: 10_000,
     hookTimeout: 10_000,
     teardownTimeout: 5_000,

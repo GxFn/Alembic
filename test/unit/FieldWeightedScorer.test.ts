@@ -11,23 +11,16 @@ describe('FieldWeightedScorer', () => {
     scorer = new FieldWeightedScorer();
   });
 
-  test('should start with 0 documents', () => {
+  test('keeps one row and correct frequencies as documents are inserted and replaced', () => {
     expect(scorer.totalDocs).toBe(0);
     expect(scorer.documents).toHaveLength(0);
-  });
-
-  test('addDocument should increment totals', () => {
-    scorer.addDocument('doc1', 'hello world', { title: 'Hello', trigger: 'hello' });
-    expect(scorer.totalDocs).toBe(1);
-    expect(scorer.avgLength).toBeGreaterThan(0);
-  });
-
-  test('addDocument should track doc frequency', () => {
     scorer.addDocument('doc1', 'swift networking', {
       title: 'Swift Networking',
       trigger: 'swift',
       tags: ['swift', 'networking'],
     });
+    expect(scorer.totalDocs).toBe(1);
+    expect(scorer.avgLength).toBeGreaterThan(0);
     scorer.addDocument('doc2', 'swift ui', {
       title: 'Swift UI',
       trigger: 'ui',
@@ -35,25 +28,24 @@ describe('FieldWeightedScorer', () => {
     });
     expect(scorer.docFreq.swift).toBe(2);
     expect(scorer.docFreq.networking).toBe(1);
+    scorer.addDocument('doc1', 'updated text', { title: 'Updated' });
+    expect(scorer.totalDocs).toBe(2);
   });
-
-  test('addDocument should be idempotent (re-add same id)', () => {
-    scorer.addDocument('doc1', 'text v1', { title: 'V1' });
-    scorer.addDocument('doc1', 'text v2', { title: 'V2' });
+  test('an update replaces old search terms without creating another document', () => {
+    scorer.addDocument('doc1', 'swift obsolete', { title: 'Obsolete', trigger: 'obsolete' });
+    scorer.updateDocument('doc1', 'swift renewed', { title: 'Renewed', trigger: 'renewed' });
     expect(scorer.totalDocs).toBe(1);
+    expect(scorer.search('renewed').map((item) => item.id)).toEqual(['doc1']);
+    expect(scorer.search('obsolete')).toEqual([]);
   });
-
-  test('search should return empty for empty query', () => {
-    scorer.addDocument('doc1', 'hello world', { title: 'Hello' });
-    expect(scorer.search('')).toEqual([]);
-  });
-
-  test('search should return matching documents', () => {
-    scorer.addDocument('doc1', 'swift networking', {
+  test('filters documents by term and returns the matching metadata', () => {
+    const meta = {
+      type: 'recipe',
       title: 'Swift Networking',
       trigger: '@swift-network',
       tags: ['swift', 'network'],
-    });
+    };
+    scorer.addDocument('doc1', 'swift networking', meta);
     scorer.addDocument('doc2', 'python requests', {
       title: 'Python HTTP',
       trigger: '@python-http',
@@ -64,13 +56,11 @@ describe('FieldWeightedScorer', () => {
       trigger: '@swift-uikit',
       tags: ['swift', 'ui'],
     });
-
+    expect(scorer.search('')).toEqual([]);
     const results = scorer.search('swift');
-    expect(results.length).toBe(2);
-    expect(results.map((r) => r.id)).toContain('doc1');
-    expect(results.map((r) => r.id)).toContain('doc3');
+    expect(results.map((item) => item.id).sort()).toEqual(['doc1', 'doc3']);
+    expect(results.find((item) => item.id === 'doc1')?.meta).toEqual(meta);
   });
-
   test('search should respect limit', () => {
     for (let i = 0; i < 30; i++) {
       scorer.addDocument(`doc${i}`, `swift document ${i}`, {
@@ -83,52 +73,22 @@ describe('FieldWeightedScorer', () => {
     expect(results.length).toBe(5);
   });
 
-  test('search should include meta in results', () => {
-    const meta = { type: 'recipe', title: 'Net', trigger: 'net' };
-    scorer.addDocument('doc1', 'swift networking', meta);
-    const results = scorer.search('swift');
-    expect(results[0].meta).toEqual(meta);
-  });
-
-  test('clear should reset all state', () => {
-    scorer.addDocument('doc1', 'hello world', { title: 'Hello' });
+  test('removes only the requested record, then clears both documents and statistics', () => {
+    expect(scorer.hasDocument('doc1')).toBe(false);
+    scorer.addDocument('doc1', 'hello', { title: 'Hello' });
+    scorer.addDocument('doc2', 'world', { title: 'World' });
+    expect(scorer.hasDocument('doc1')).toBe(true);
+    expect(scorer.removeDocument('nope')).toBe(false);
+    expect(scorer.totalDocs).toBe(2);
+    expect(scorer.removeDocument('doc1')).toBe(true);
+    expect(scorer.totalDocs).toBe(1);
+    expect(scorer.hasDocument('doc1')).toBe(false);
+    expect(scorer.hasDocument('doc2')).toBe(true);
     scorer.clear();
     expect(scorer.totalDocs).toBe(0);
     expect(scorer.documents).toHaveLength(0);
     expect(scorer.avgLength).toBe(0);
     expect(Object.keys(scorer.docFreq)).toHaveLength(0);
-  });
-
-  test('removeDocument should return false for non-existent id', () => {
-    expect(scorer.removeDocument('nope')).toBe(false);
-  });
-
-  test('removeDocument should decrement totals', () => {
-    scorer.addDocument('doc1', 'hello', { title: 'Hello' });
-    scorer.addDocument('doc2', 'world', { title: 'World' });
-    expect(scorer.totalDocs).toBe(2);
-
-    expect(scorer.removeDocument('doc1')).toBe(true);
-    expect(scorer.totalDocs).toBe(1);
-    expect(scorer.hasDocument('doc1')).toBe(false);
-  });
-
-  test('updateDocument should replace content', () => {
-    scorer.addDocument('doc1', 'swift old', { title: 'Old', trigger: 'old' });
-    scorer.updateDocument('doc1', 'swift new', { title: 'New', trigger: 'new' });
-    expect(scorer.totalDocs).toBe(1);
-
-    const results = scorer.search('new');
-    expect(results.length).toBe(1);
-    expect(results[0].id).toBe('doc1');
-  });
-
-  test('hasDocument should return correct state', () => {
-    expect(scorer.hasDocument('doc1')).toBe(false);
-    scorer.addDocument('doc1', 'test', { title: 'Test' });
-    expect(scorer.hasDocument('doc1')).toBe(true);
-    scorer.removeDocument('doc1');
-    expect(scorer.hasDocument('doc1')).toBe(false);
   });
 });
 

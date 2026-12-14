@@ -321,6 +321,8 @@ alembic embed
 
 ## 参与贡献
 
+日常改动可以先跑 `npm run test:quick`。它覆盖项目范围、后台任务、回执、检索和真实容器中的知识生命周期。`npm run test:host` 与 `npm run test:system` 分别运行常规测试和依赖实际制品的系统测试，范围互补。详见[测试分工](docs/testing.md)。
+
 1. 提交前运行 `npm test`
 2. 遵循现有代码模式（ESM、领域驱动结构）；`npm run check` 运行完整门禁链
 

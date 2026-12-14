@@ -321,6 +321,8 @@ Each repository ships its own architecture README: `AlembicCore` (kernel layers,
 
 ## Contributing
 
+Use `npm run test:quick` for feedback on the main request path. See [testing](docs/testing.md) for focused runs and the complementary host and system suites.
+
 1. Run `npm test` before submitting
 2. Follow existing code patterns (ESM, domain-driven structure); `npm run check` runs the full gate chain
 
