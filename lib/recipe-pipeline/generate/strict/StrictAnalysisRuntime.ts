@@ -19,7 +19,6 @@ import {
   type StrictProductionRuntimePortV1,
   validateStrictAnalystEpochV1,
 } from '@alembic/agent/production';
-import type { AgentService } from '@alembic/agent/service';
 import {
   assertCodeFactGenerationManifestV1,
   canonicalizeObservationPopulationV1,
@@ -29,6 +28,7 @@ import {
   type ObservationPopulationInputV1,
 } from '@alembic/core/host-agent-workflows';
 import type { CertifiedPlanningFactsV1, CompiledColdStartPlanV2 } from '@alembic/core/plans';
+import type { StrictModelInvocationV1 } from '@alembic/core/production';
 import {
   type CertifiedProjectFactsArtifactV1,
   hashCanonicalJson,
@@ -37,6 +37,7 @@ import type {
   MainCertifiedProjectionPayload,
   MainCertifiedSourceFile,
 } from '../../../project-facts/CertifiedProjectFactsRuntime.js';
+import type { StrictModelAgent } from '../../../service/semantic-review/StrictModelExecution.js';
 import type { StrictSemanticReviewSessionV1 } from '../../../service/semantic-review/StrictSemanticReviewRuntimeFactory.js';
 import {
   createMainStrictExpandedFactScheduleV1,
@@ -49,6 +50,7 @@ import {
 const STRICT_ANALYSIS_MAX_EPOCHS = 8;
 
 export interface StrictAnalysisExecutionResultV1 {
+  readonly producerInvocation: StrictModelInvocationV1;
   readonly expansionLedgerHeadHash: string;
   readonly facts: readonly FactRecordV1[];
   readonly factExecutionReceipts: MainStrictFactExecutionResultV1['receipts'];
@@ -69,7 +71,7 @@ export interface StrictAnalysisExecutionResultV1 {
 }
 
 interface StrictAnalysisExecutionInput {
-  readonly agentService: Pick<AgentService, 'run'>;
+  readonly agentService: StrictModelAgent;
   readonly artifact: CertifiedProjectFactsArtifactV1;
   readonly certifiedPlanningFacts: CertifiedPlanningFactsV1;
   readonly compiledPlan: CompiledColdStartPlanV2;
@@ -569,6 +571,7 @@ export async function executeStrictAnalysisAndProduction(
     fixpoint,
     evidence: prepared.evidence,
     expressionSets: state.expressionSets,
+    producerInvocation: result.modelInvocation,
     agentRunId: result.runId,
     agentUsage: result.usage,
   });

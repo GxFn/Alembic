@@ -12,7 +12,6 @@ import {
   createStrictProducerExpressionSetV1,
   type StrictProducerExpressionSetV1,
 } from '@alembic/agent/production';
-import type { AgentService } from '@alembic/agent/service';
 import { WriteZone } from '@alembic/core/io';
 import {
   type CreateRecipeItem,
@@ -39,6 +38,7 @@ import {
   type StrictG1ReceiptV1,
   type StrictG2ReceiptV1,
   type StrictPersistenceReceiptV1,
+  strictG2ActorFromInvocationV1,
 } from '@alembic/core/knowledge';
 import {
   createAgentSemanticDispositionReviewRequestV1,
@@ -71,6 +71,7 @@ import {
   validatePrivateCorpusRevisionCheckpointV1,
   type WorkspaceResolver,
 } from '@alembic/core/workspace';
+import type { StrictModelSession } from '../../../service/semantic-review/StrictModelExecution.js';
 import type { StrictSemanticReviewSessionV1 } from '../../../service/semantic-review/StrictSemanticReviewRuntimeFactory.js';
 import {
   FileRecipeVectorGenerationStorage,
@@ -184,7 +185,7 @@ interface StrictPreparedRowCheckpointV1 {
 
 interface StrictPrivateCorpusPersistenceInput {
   readonly acceptedMigrationBundleSemanticHash: string;
-  readonly agentService: Pick<AgentService, 'run'>;
+  readonly models: StrictModelSession;
   readonly analysis: StrictAnalysisExecutionResultV1;
   readonly analysisFixpointHash: string;
   readonly baseResolver: WorkspaceResolver;
@@ -460,6 +461,7 @@ function createStrictPrivateCorpusGateway(options: {
         entries: options.acceptedCorpus,
       }),
     authorizePreparedRecipe(journalToken, prepared, reviewedProjection) {
+      options.input.models.assertCurrent();
       return (
         journalToken === options.input.journal.entries.at(-1)?.entryHash &&
         prepared.journalStepHash === journalToken &&
@@ -662,13 +664,13 @@ async function reviewStrictZeroTerminal(
     }),
     calibration: context.input.semanticReviewSession.calibration('producer-non-draft'),
     producer: createProductionActorIdentityV1({
-      providerId: 'alembic-agent',
-      modelId: context.input.producerModelHash,
-      modelVersion: 'strict-producer-expression-v1',
+      providerId: context.input.analysis.producerInvocation.route.providerId,
+      modelId: context.input.analysis.producerInvocation.route.canonicalModelId,
+      modelVersion: context.input.analysis.producerInvocation.servedModelId,
       promptHash: normalizeStrictActorHash(set.repairNode.reasonHash),
       runId: set.lineage.runId,
       invocationId: `producer-zero:${set.setId}`,
-      loadReceiptHash: normalizeStrictActorHash(set.repairNode.modelHash),
+      loadReceiptHash: context.input.analysis.producerInvocation.loadReceiptHash,
       outputHash: normalizeStrictActorHash(set.repairNode.outputHash),
     }),
     context: {
@@ -757,7 +759,8 @@ async function persistStrictProposal(
     expressionId: proposal.expressionId,
     setHash: set.setHash,
     reviewEvidence: context.input.evidence.projectionHash,
-    producer: context.input.producerModelHash,
+    producer: context.input.analysis.producerInvocation.invocationHash,
+    modelRoutes: context.input.models.routes,
     reviewer: context.input.reviewer,
     admission: admitted.receipt.receiptHash,
     g1: candidate.g1.receiptHash,
@@ -767,6 +770,7 @@ async function persistStrictProposal(
   if (previous && previous.requestHash !== requestHash) {
     throw new Error('STRICT_INDEPENDENT_REVIEW_REQUEST_DIVERGENCE');
   }
+  context.input.models.assertCurrent();
   const decision =
     previous?.decision ??
     (await reviewer.review({
@@ -774,6 +778,7 @@ async function persistStrictProposal(
       evidence: context.input.evidence,
       expectedSourceRevisionVectorHash: context.input.evidence.sourceRevisionVectorHash,
       producerIdentity: `producer/${context.input.producerModelHash}`,
+      producerInvocation: context.input.analysis.producerInvocation,
       admissionReceiptId: admitted.receipt.admissionId,
       calibrationReceiptHash: context.input.reviewer.calibrationReceiptHash,
       repairAttempt,
@@ -834,7 +839,11 @@ async function persistStrictProposal(
     decision.verdict !== 'pass' ||
     decision.duplicateDecision !== 'no-match' ||
     g2.verdict !== 'pass' ||
-    g2.independentReview?.decisionHash !== decision.decisionHash
+    g2.independentReview?.decisionHash !== decision.decisionHash ||
+    g2.independentReview.modelEvidence?.producer.invocationHash !==
+      context.input.analysis.producerInvocation.invocationHash ||
+    hashCanonicalJson(g2.independentReview.modelEvidence.reviewer.route) !==
+      hashCanonicalJson(context.input.models.routes.reviewer)
   ) {
     throw new Error('STRICT_INDEPENDENT_REVIEW_WRITE_DENIED');
   }
@@ -870,6 +879,7 @@ async function persistStrictContentReadyProposal(
     admission,
     g2
   );
+  context.input.models.assertCurrent();
   const persisted = await context.gateway.persistPreparedReviewedCandidate(
     draft.item,
     draft.prepared,
@@ -883,6 +893,7 @@ async function persistStrictContentReadyProposal(
       g2Receipt: draft.g2,
     }
   );
+  context.input.models.assertCurrent();
   const sourcePaths = reconcileStrictSourceRefs(context, proposal, persisted);
   const resolved = await resolveStrictPreparedBinding(context, draft, persisted, sourcePaths);
   accumulators.bindings.push(resolved.binding);
@@ -1144,13 +1155,13 @@ async function persistStrictDispositionTerminal(
   } as const;
   const proposedDispositionHash = hashKnowledgeDispositionProposalV1(dispositionProposal);
   const producer = createProductionActorIdentityV1({
-    providerId: 'alembic-agent',
-    modelId: context.input.producerModelHash,
-    modelVersion: 'strict-producer-expression-v1',
+    providerId: context.input.analysis.producerInvocation.route.providerId,
+    modelId: context.input.analysis.producerInvocation.route.canonicalModelId,
+    modelVersion: context.input.analysis.producerInvocation.servedModelId,
     promptHash: normalizeStrictActorHash(set.repairNode.reasonHash),
     runId: set.lineage.runId,
     invocationId: `producer:${set.setId}`,
-    loadReceiptHash: normalizeStrictActorHash(set.repairNode.modelHash),
+    loadReceiptHash: context.input.analysis.producerInvocation.loadReceiptHash,
     outputHash: normalizeStrictActorHash(set.repairNode.outputHash),
   });
   const { induction, falsification, population } = resolveProducerReviewLineage(
@@ -1303,8 +1314,9 @@ function normalizeStrictActorHash(value: string): string {
 function createStrictIndependentReviewer(input: StrictPrivateCorpusPersistenceInput) {
   return new IndependentValueReviewer({
     identity: input.reviewer.identity,
+    reviewerRoute: input.models.routes.reviewer,
     chat: async (prompt) => {
-      const result = await input.agentService.run({
+      const result = await input.models.reviewer.run({
         profile: { id: 'plan-selection' },
         message: {
           role: 'internal',
@@ -1318,7 +1330,7 @@ function createStrictIndependentReviewer(input: StrictPrivateCorpusPersistenceIn
       if (result.status !== 'success' || result.toolCalls.length > 0) {
         throw new Error('STRICT_INDEPENDENT_REVIEW_RUN_FAILED');
       }
-      return result.reply;
+      return { reply: result.reply, invocation: result.modelInvocation };
     },
   });
 }
@@ -1361,18 +1373,14 @@ function resolveIndependentReview(
     g1Receipt: g1,
     admissionReceipt: admission,
     reviewedFingerprint: reviewed.authoredFingerprint,
-    producer: {
-      identity: `producer/${context.input.producerModelHash}`,
-      method: 'strict-producer-expression-v1',
-      modelHash: context.input.producerModelHash,
-      promptHash: set.repairNode.reasonHash,
-    },
-    reviewer: {
-      identity: `${review.reviewerIdentity.provider}/${review.reviewerIdentity.model}/${review.reviewerIdentity.method}`,
-      method: review.reviewerIdentity.method,
-      modelHash: hashCanonicalJson(review.reviewerIdentity),
-      promptHash: context.input.reviewer.calibrationReceiptHash,
-    },
+    producer: strictG2ActorFromInvocationV1(
+      projection.fields.independentReview.modelEvidence.producer,
+      'strict-producer-expression-v1'
+    ),
+    reviewer: strictG2ActorFromInvocationV1(
+      projection.fields.independentReview.modelEvidence.reviewer,
+      review.reviewerIdentity.method
+    ),
     // 这里只陈述语料库准入结论。评审的重复或合并意见在 independentReview 中单独签入。
     duplicate: {
       decision: 'no-match',

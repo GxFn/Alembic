@@ -21,6 +21,7 @@ import type {
   SemanticDispositionReviewRequestV1,
   SemanticDispositionReviewTrustPolicyV3,
 } from '@alembic/core/production';
+import { canonicalModelProviderV1 } from '@alembic/core/production';
 import { createProjectContextFileRef, type ProjectContextRef } from '@alembic/core/project-context';
 import {
   type CertifiedProjectFactsArtifactV1,
@@ -443,7 +444,8 @@ function assertOpenInput(
   provider: Pick<AiProvider, 'name' | 'model'>
 ): void {
   if (
-    input.reviewer.identity.provider !== provider.name ||
+    canonicalModelProviderV1(input.reviewer.identity.provider) !==
+      canonicalModelProviderV1(provider.name) ||
     input.reviewer.identity.model !== provider.model ||
     !input.runId.trim() ||
     !input.projectRoot.startsWith('/') ||

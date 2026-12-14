@@ -6,6 +6,7 @@
  */
 
 import { UnifiedToolCatalog, WorkflowRegistry } from '@alembic/agent';
+import { type AiProvider, createProvider } from '@alembic/agent/ai';
 import {
   AgentProfileCompiler,
   AgentProfileRegistry,
@@ -21,6 +22,7 @@ import { resolveDataRoot, resolveProjectRoot } from '@alembic/core/workspace';
 import { DASHBOARD_OPERATION_MANIFESTS } from '#tools/adapters/DashboardOperations.js';
 import { SKILL_CAPABILITY_MANIFESTS } from '#tools/adapters/SkillCapabilities.js';
 import { resolveSourceIndexOptions } from '../../project-scope/ProjectScopeAnalysis.js';
+import { StrictModelExecutionFactory } from '../../service/semantic-review/StrictModelExecution.js';
 import { StrictSemanticReviewRuntimeFactory } from '../../service/semantic-review/StrictSemanticReviewRuntimeFactory.js';
 import { SkillHooks } from '../../service/skills/SkillHooks.js';
 import { createProjectGraphPorts } from '../../tools/ProjectGraphPorts.js';
@@ -109,17 +111,52 @@ export function register(c: ServiceContainer) {
     { aiDependent: true }
   );
 
+  // 普通入口保持原有的单例。严格入口为每次任务创建绑定到角色的构建器，不覆盖全局 provider。
+  const runtimeBuilder = (ct: ServiceContainer, aiProvider: unknown) =>
+    new AgentRuntimeBuilder({
+      container: ct as unknown as Record<string, unknown>,
+      toolRegistry: ct.get('toolRegistry'),
+      toolRouter: ct.get('toolRouter'),
+      aiProvider,
+      projectRoot: resolveProjectRoot(ct),
+      dataRoot: resolveDataRoot(ct),
+    });
+  c.singleton('agentRuntimeBuilder', (ct) => runtimeBuilder(ct, ct.singletons.aiProvider || null), {
+    aiDependent: true,
+  });
   c.singleton(
-    'agentRuntimeBuilder',
-    (ct: ServiceContainer) =>
-      new AgentRuntimeBuilder({
-        container: ct as unknown as Record<string, unknown>,
-        toolRegistry: ct.get('toolRegistry'),
-        toolRouter: ct.get('toolRouter'),
-        aiProvider: ct.singletons.aiProvider || null,
-        projectRoot: resolveProjectRoot(ct),
+    'strictModelExecutionFactory',
+    (ct) => {
+      const factory: StrictModelExecutionFactory = new StrictModelExecutionFactory({
         dataRoot: resolveDataRoot(ct),
-      }),
+        active: () => ct.singletons.strictModelExecutionFactory === factory,
+        currentProducer: () => ct.singletons.aiProvider as AiProvider,
+        createReviewer: (route) => {
+          // 只有独立评审读取专用配置，绝不覆盖全局模型或把生产 provider 作为回退。
+          const provider = createProvider({
+            provider: route.providerId,
+            model: route.modelId,
+            ...(process.env.ALEMBIC_STRICT_REVIEWER_API_KEY !== undefined
+              ? { apiKey: process.env.ALEMBIC_STRICT_REVIEWER_API_KEY }
+              : {}),
+            ...(process.env.ALEMBIC_STRICT_REVIEWER_BASE_URL
+              ? { baseUrl: process.env.ALEMBIC_STRICT_REVIEWER_BASE_URL }
+              : {}),
+          });
+          if (!provider.apiKey) {
+            throw new Error('STRICT_REVIEWER_PROVIDER_UNCONFIGURED');
+          }
+          return provider;
+        },
+        createService: (provider) =>
+          new AgentService({
+            runtimeBuilder: runtimeBuilder(ct, provider),
+            profileCompiler: ct.get('agentProfileCompiler'),
+            runCoordinator: ct.get('agentRunCoordinator'),
+          }),
+      });
+      return factory;
+    },
     { aiDependent: true }
   );
 

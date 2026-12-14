@@ -8,6 +8,7 @@ import {
   createStrictExpressionTerminalReturnReceiptV1,
   createTypedGateReturnV1,
   STRICT_G2_INDEPENDENT_RULE_V2,
+  STRICT_G2_INDEPENDENT_RULE_V3,
   type StrictExpressionTerminalReturnReceiptV1,
   type StrictG2ReceiptV1,
 } from '@alembic/core/production';
@@ -75,9 +76,14 @@ export function sealIndependentReviews(
 }
 
 /** 首次签发和重放都要求回执、评审与终态相符。空轴拒绝仅能消费失败凭证。 */
-function assertReviewRecord(record: StrictIndependentReviewRecord): void {
+function assertReviewRecord(record: StrictIndependentReviewRecord, historical = false): void {
   const { decision, result, repairAttempt } = record;
-  const projection = IndependentValueReviewer.projectG2Review(decision, repairAttempt);
+  if (historical) {
+    IndependentValueReviewer.assertHistoricalDecision(decision, repairAttempt);
+  }
+  const projection = historical
+    ? null
+    : IndependentValueReviewer.projectG2Review(decision, repairAttempt);
   if (result.kind === 'failed') {
     const { gateReturn, ...fields } = result.gate;
     const { schemaVersion: _schema, returnHash: _hash, ...gateInput } = gateReturn;
@@ -86,7 +92,7 @@ function assertReviewRecord(record: StrictIndependentReviewRecord): void {
       gateReturn: createTypedGateReturnV1(gateInput),
     });
     if (
-      projection.kind !== 'unscored' ||
+      (projection ? projection.kind !== 'unscored' : decision.axes.length !== 0) ||
       result.gate.expressionId !== record.expressionId ||
       gateReturn.gate !== 'G2' ||
       gateReturn.verdict !== 'failed' ||
@@ -100,11 +106,17 @@ function assertReviewRecord(record: StrictIndependentReviewRecord): void {
   const { g2 } = result;
   assertStrictG2ReceiptV1(g2);
   if (
-    projection.kind !== 'scored' ||
-    g2.ruleVersion !== STRICT_G2_INDEPENDENT_RULE_V2 ||
+    (projection
+      ? projection.kind !== 'scored' ||
+        g2.ruleVersion !== STRICT_G2_INDEPENDENT_RULE_V3 ||
+        hashCanonicalJson(g2.independentReview) !==
+          hashCanonicalJson(projection.fields.independentReview)
+      : decision.axes.length === 0 ||
+        g2.ruleVersion !== STRICT_G2_INDEPENDENT_RULE_V2 ||
+        decision.decisionHash !== g2.independentReview?.decisionHash ||
+        decision.duplicateDecision !== g2.independentReview.duplicateDecision ||
+        (decision.verdict === 'narrow' ? 'revise' : decision.verdict) !== g2.verdict) ||
     g2.repairAttempt !== repairAttempt ||
-    hashCanonicalJson(g2.independentReview) !==
-      hashCanonicalJson(projection.fields.independentReview) ||
     (g2.verdict === 'pass' && result.kind !== 'pass') ||
     (g2.verdict === 'reject' && result.kind !== 'g2-rejected') ||
     (g2.verdict === 'revise' &&
@@ -117,7 +129,8 @@ function assertReviewRecord(record: StrictIndependentReviewRecord): void {
 
 export function assertIndependentReviewCheckpoint(
   checkpoint: StrictIndependentReviewCheckpoint,
-  content?: StrictPrivateCorpusContentResultV1
+  content?: StrictPrivateCorpusContentResultV1,
+  historical = false
 ): void {
   if (
     checkpoint.schemaVersion !== 1 ||
@@ -138,7 +151,7 @@ export function assertIndependentReviewCheckpoint(
       throw new Error('STRICT_INDEPENDENT_REVIEW_REUSED');
     }
     seen.add(record.expressionId);
-    assertReviewRecord(record);
+    assertReviewRecord(record, historical);
     if (!content) {
       continue;
     }

@@ -1987,9 +1987,9 @@ async function buildStrictInvestigatedEmptyCoverageCell(
   } as const;
   const proposedDispositionHash = hashKnowledgeDispositionProposalV1(dispositionProposal);
   const producer = createProductionActorIdentityV1({
-    providerId: 'alembic-agent',
-    modelId: input.producerModelHash,
-    modelVersion: 'strict-production-v1',
+    providerId: input.analysis.producerInvocation.route.providerId,
+    modelId: input.analysis.producerInvocation.route.canonicalModelId,
+    modelVersion: input.analysis.producerInvocation.servedModelId,
     promptHash: hashCanonicalJson({
       kind: 'investigated-empty-producer-prompt-v1',
       cellId,
@@ -1997,7 +1997,7 @@ async function buildStrictInvestigatedEmptyCoverageCell(
     }),
     runId: input.runId,
     invocationId: `investigated-empty-producer:${input.analysis.agentRunId}:${cellId}`,
-    loadReceiptHash: input.producerModelHash,
+    loadReceiptHash: input.analysis.producerInvocation.loadReceiptHash,
     outputHash: proposedDispositionHash,
   });
   const semanticRequest = createAgentSemanticDispositionReviewRequestV1({

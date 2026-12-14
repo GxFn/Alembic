@@ -18,7 +18,9 @@ import {
   hashKnowledgeClusterV1,
   hashKnowledgeDispositionProposalV1,
   type KnowledgeDispositionReviewV1,
+  modelDeploymentHashV1,
   type ObservationPopulationV1,
+  type StrictModelRouteV1,
 } from '@alembic/core/production';
 import { hashCanonicalJson } from '@alembic/core/project-context-foundation';
 import { WorkspaceResolver } from '@alembic/core/workspace';
@@ -36,6 +38,7 @@ import {
   StrictProductionJournal,
 } from '../../lib/recipe-pipeline/generate/strict/StrictProductionJournal.js';
 import { executeRecipePipelineJob } from '../../lib/recipe-pipeline/RecipePipelineFacade.js';
+import { StrictModelExecutionFactory } from '../../lib/service/semantic-review/StrictModelExecution.js';
 import { StrictSemanticReviewRuntimeFactory } from '../../lib/service/semantic-review/StrictSemanticReviewRuntimeFactory.js';
 import { PACKAGE_ROOT } from '../../lib/shared/package-assets.js';
 import { prepareRuntimeArtifactFixtures } from '../helpers/RuntimeArtifactManifestFixture.js';
@@ -513,6 +516,14 @@ describe('RecipePipelineFacade strict production integration', () => {
         )
       ).toBe(true);
       expect(fixture.agentService.admissionNoWriteObserved).toBe(true);
+      const independent = (
+        checkpoint as unknown as { independentReviews: StrictIndependentReviewCheckpoint }
+      ).independentReviews;
+      expect(independent.records[0].decision.modelEvidence).toMatchObject({
+        verdict: 'different',
+        producer: { role: 'producer', servedModelId: 'fixture-writer-snapshot' },
+        reviewer: { role: 'reviewer', servedModelId: 'fixture-reviewer-snapshot' },
+      });
       expect(fixture.agentService.dispositionReviewInvocations).toHaveLength(5);
       const semanticReviewCheckpoint = readRecord(readRecord(checkpoint as unknown).semanticReview);
       const semanticPolicy = readRecord(semanticReviewCheckpoint.policy);
@@ -1461,6 +1472,40 @@ describe('RecipePipelineFacade strict production integration', () => {
     30_000
   );
 
+  it.each([
+    ['same', 'STRICT_G2_REVIEWER_NOT_INDEPENDENT'],
+    ['unknown', 'STRICT_INDEPENDENT_MODEL_ROUTES_REQUIRED'],
+    ['fallback', 'STRICT_MODEL_RESPONSE_BINDING_MISMATCH'],
+    ['unconfirmed', 'STRICT_MODEL_RESPONSE_BINDING_MISMATCH'],
+    ['switch', 'STRICT_MODEL_PROVIDER_REPLACED'],
+  ] as const)(
+    'G2 model isolation fails closed on %s',
+    async (modelFault, code) => {
+      const fixture = await createFixture({ modelFault });
+      const persist = vi.spyOn(
+        RecipeProductionGateway.prototype,
+        'persistPreparedReviewedCandidate'
+      );
+      try {
+        await expect(executeFixture(fixture)).rejects.toThrow(code);
+        expect(persist).not.toHaveBeenCalled();
+        if (modelFault === 'same' || modelFault === 'unknown') {
+          expect(fixture.modelCalls).toHaveLength(0);
+        } else {
+          expect(fixture.modelCalls).toContain('fixture-writer');
+          expect(fixture.modelCalls).toContain('fixture-reviewer');
+        }
+        await expect(
+          fsp.stat(path.join(fixture.dataRoot, '.asd/context/recipe-publications/active.json'))
+        ).rejects.toMatchObject({ code: 'ENOENT' });
+      } finally {
+        persist.mockRestore();
+        fixture.database.close();
+      }
+    },
+    30000
+  );
+
   it('G2 seals a real revision as historical and publishes only its verified successor', async () => {
     const fixture = await createFixture({ reviewerMode: 'repaired' });
     try {
@@ -1494,6 +1539,22 @@ describe('RecipePipelineFacade strict production integration', () => {
       );
       const calls = fixture.agentService.independentCalls;
       await expect(executeFixture(fixture)).resolves.toMatchObject({ status: 'FINALIZED' });
+      expect(fixture.agentService.independentCalls).toBe(calls);
+      // 复验已完成的批次也要回查两端身份，不能只检查最后的发布指针。
+      const switchedProducer = structuredClone(checkpoint);
+      readRecord(readRecord(switchedProducer.analysis).producerInvocation).servedModelId =
+        'fixture-reviewer-snapshot';
+      await fsp.writeFile(file, JSON.stringify(switchedProducer));
+      await expect(executeFixture(fixture)).rejects.toThrow('STRICT_MODEL_SERVED_MISMATCH');
+      const switchedReviewer = structuredClone(checkpoint);
+      const ledger = switchedReviewer.independentReviews as StrictIndependentReviewCheckpoint;
+      const proof = ledger.records[1].decision.modelEvidence;
+      if (!proof) {
+        throw new Error('fixture G2 proof missing');
+      }
+      Object.assign(proof.reviewer.route, { artifactHash: proof.producer.route.artifactHash });
+      await fsp.writeFile(file, JSON.stringify(switchedReviewer));
+      await expect(executeFixture(fixture)).rejects.toThrow('STRICT_MODEL_REVIEW_REPLAY_MISMATCH');
       expect(fixture.agentService.independentCalls).toBe(calls);
       await fsp.writeFile(file, JSON.stringify(withoutKey(checkpoint, 'independentReviews')));
       await expect(executeFixture(fixture)).rejects.toThrow(
@@ -1832,7 +1893,7 @@ async function executeFixture(fixture: Awaited<ReturnType<typeof createFixture>>
     ALEMBIC_RUNTIME_ARTIFACT_MANIFEST_PATH: process.env.ALEMBIC_RUNTIME_ARTIFACT_MANIFEST_PATH,
   };
   process.env.ALEMBIC_AI_PROVIDER = 'fixture';
-  process.env.ALEMBIC_AI_MODEL = 'fixture-reviewer';
+  process.env.ALEMBIC_AI_MODEL = 'fixture-writer';
   process.env.ALEMBIC_RUNTIME_ARTIFACT_MANIFEST_PATH = fixture.runtimeArtifactManifestPath;
   try {
     return await executeRecipePipelineJob({
@@ -2038,6 +2099,7 @@ interface StrictFixtureOptions {
     | 'reused';
   readonly producerMode?: 'proposals' | 'zero' | 'no-hypothesis';
   readonly reviewerMode?: IndependentMode;
+  readonly modelFault?: 'same' | 'unknown' | 'fallback' | 'switch' | 'unconfirmed';
 }
 
 async function createFixture(options: StrictFixtureOptions = {}, ownedRoots = roots) {
@@ -2064,10 +2126,91 @@ async function createFixture(options: StrictFixtureOptions = {}, ownedRoots = ro
     dataRoot,
     provider: agentService,
   });
+  // 走正式的双通道工厂。两个受控 provider 模拟线上的响应外壳，工具与存储仍用真实宿主。
+  const endpoint = 'https://strict.fixture.invalid/v1';
+  const route = (modelId: string, artifactHash: string): StrictModelRouteV1 => ({
+    providerId: 'fixture',
+    modelId,
+    canonicalModelId: modelId,
+    modelVersion: `${modelId}-snapshot`,
+    artifactHash,
+    deploymentHash: modelDeploymentHashV1('fixture', endpoint),
+  });
+  const pins = {
+    schemaVersion: 1 as const,
+    producer: route('fixture-writer', sha('strict-model')),
+    reviewer: route(
+      'fixture-reviewer',
+      sha(options.modelFault === 'same' ? 'strict-model' : 'strict-critic')
+    ),
+  };
+  const pending = new Map<string, () => Promise<string>>();
+  const calls: string[] = [];
+  let active = true;
+  const provider = (binding: StrictModelRouteV1) => ({
+    name: 'fixture',
+    model: binding.modelId,
+    baseUrl: endpoint,
+    async chatWithTools(prompt: string) {
+      calls.push(binding.modelId);
+      const run = pending.get(prompt);
+      const response = run
+        ? { text: await run(), functionCalls: [] }
+        : await agentService.chatWithTools(prompt);
+      const isReview = Boolean(run) && binding === pins.reviewer;
+      if (isReview && options.modelFault === 'switch') {
+        active = false;
+      }
+      if (isReview && options.modelFault === 'unconfirmed') {
+        return response;
+      }
+      return {
+        ...response,
+        executionModel: {
+          providerId: 'fixture',
+          requestModelId: binding.modelId,
+          servedModelId:
+            isReview && options.modelFault === 'fallback'
+              ? pins.producer.modelVersion
+              : binding.modelVersion,
+          deploymentHash: binding.deploymentHash,
+        },
+      };
+    },
+  });
+  const writer = provider(pins.producer);
+  const factory = new StrictModelExecutionFactory({
+    dataRoot,
+    currentProducer: () => writer,
+    active: () => active,
+    createReviewer: () => provider(pins.reviewer),
+    createService: (checked) => ({
+      async run(input) {
+        const token = `invocation-${calls.length}`;
+        const isReview = input.message.metadata?.task === 'strict-independent-value-review';
+        expect(checked.model).toBe(isReview ? 'fixture-reviewer' : 'fixture-writer');
+        let result: Awaited<ReturnType<typeof agentService.run>> | undefined;
+        pending.set(token, async () => {
+          result = await agentService.run({ ...input });
+          return result.reply;
+        });
+        try {
+          await checked.chatWithTools(token);
+          if (!result) {
+            throw new Error('fixture model did not dispatch');
+          }
+          return result;
+        } finally {
+          pending.delete(token);
+        }
+      },
+    }),
+  });
   const embedProvider = createFixtureEmbedProvider();
   const services = new Map<string, unknown>([
     ['database', database],
     ['agentService', agentService],
+    ['strictModelExecutionFactory', factory],
     ['strictSemanticReviewRuntimeFactory', semanticReviewRuntimeFactory],
   ]);
   const container = {
@@ -2075,7 +2218,7 @@ async function createFixture(options: StrictFixtureOptions = {}, ownedRoots = ro
       _projectRoot: projectRoot,
       _workspaceResolver: resolver,
       _embedProvider: embedProvider,
-      aiProvider: agentService,
+      aiProvider: writer,
     },
     get(name: string) {
       if (!services.has(name)) {
@@ -2108,6 +2251,7 @@ async function createFixture(options: StrictFixtureOptions = {}, ownedRoots = ro
     planning: {
       factQueryFamilies: factFamilies(),
       modelHash: sha('strict-model'),
+      ...(options.modelFault === 'unknown' ? {} : { modelRoutes: pins }),
       promptHash: sha('strict-prompt'),
       strictConfig: strictConfig(),
       reviewer: {
@@ -2131,6 +2275,7 @@ async function createFixture(options: StrictFixtureOptions = {}, ownedRoots = ro
   );
   return {
     agentService,
+    modelCalls: calls,
     authorizationHash,
     authorizationReceiptPath,
     container,

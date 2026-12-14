@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
-import type { AgentService } from '@alembic/agent/service';
 import { baseDimensions } from '@alembic/core/host-agent-workflows';
-import { assertKnowledgeDispositionReviewV1 } from '@alembic/core/production';
+import {
+  assertKnowledgeDispositionReviewV1,
+  assertStrictModelInvocationV1,
+} from '@alembic/core/production';
 import {
   type CertifiedProjectFactsArtifactV1,
   hashCanonicalJson,
@@ -27,6 +29,10 @@ import {
   resolveMainCertifiedProjectScopeHash,
 } from '../../../project-facts/CertifiedProjectFactsRuntime.js';
 import type { ProjectScopeAnalysisContext } from '../../../project-scope/ProjectScopeAnalysis.js';
+import {
+  requireStrictModelRoutes,
+  type StrictModelSession,
+} from '../../../service/semantic-review/StrictModelExecution.js';
 import type {
   StrictSemanticReviewRuntimeFactory,
   StrictSemanticReviewSessionV1,
@@ -141,6 +147,7 @@ type StrictPublicServingBundleStage = NonNullable<
 >;
 
 interface StrictExecutionContext {
+  readonly models: StrictModelSession;
   readonly input: StrictColdStartProductionInput;
   readonly authorization: Awaited<ReturnType<typeof loadStrictProductionAuthorization>>;
   readonly checkpoint: StrictProductionCheckpointV1;
@@ -255,7 +262,7 @@ async function runStrictColdStartProductionInternal(
         runtimeConfigReceipt,
       });
       const checkpoint = await readCheckpoint(operationRoot);
-      verifyIndependentReviewResume(checkpoint, journal);
+      verifyIndependentReviewResume(checkpoint, journal, authorization);
       if (journal.resumePoint === 'FINALIZED') {
         return await verifyFinalizedReplay({
           authorization,
@@ -270,7 +277,12 @@ async function runStrictColdStartProductionInternal(
           ) as StrictSemanticReviewRuntimeFactory,
         });
       }
+      // 在重置和模型调用前完成授权、别名及实际加载检查。历史 FINALIZED 只走上面的只读复验。
+      const models = input.container
+        .get('strictModelExecutionFactory')
+        .open(authorization.planning, input.request.runId);
       const context: StrictExecutionContext = {
+        models,
         input,
         authorization,
         checkpoint,
@@ -568,7 +580,7 @@ async function ensureFactsAndPlanning(context: StrictExecutionContext): Promise<
   let planning = checkpoint.planning;
   if (!planning) {
     planning = await compileStrictColdStartPlanning({
-      agentService: context.input.container.get('agentService') as Pick<AgentService, 'run'>,
+      agentService: context.models.producer,
       authorization: context.authorization.planning,
       carrier: facts.carrier,
       projection,
@@ -580,16 +592,14 @@ async function ensureFactsAndPlanning(context: StrictExecutionContext): Promise<
     carrier: facts.carrier,
     dataRoot,
   });
-  const semanticReviewFactory = context.input.container.get(
-    'strictSemanticReviewRuntimeFactory'
-  ) as StrictSemanticReviewRuntimeFactory;
+  const semanticReviewFactory = context.models.semanticReview;
   const semanticReviewSession = await semanticReviewFactory.openSession({
     artifact,
     credentialLocationSymbol: context.authorization.privateCorpus.credentialLocationSymbol,
     ...(checkpoint.semanticReview
       ? { expectedPolicyHash: checkpoint.semanticReview.policyHash }
       : {}),
-    modelVersion: context.authorization.planning.modelHash,
+    modelVersion: context.models.routes.reviewer.modelVersion,
     projection,
     projectRoot: context.projectRoot,
     reviewer: context.authorization.planning.reviewer,
@@ -639,7 +649,7 @@ async function ensureAnalysis(
       throw new Error('STRICT_ANALYSIS_JOURNAL_BINDING_REQUIRED');
     }
     analysis = await executeStrictAnalysisAndProduction({
-      agentService: context.input.container.get('agentService') as Pick<AgentService, 'run'>,
+      agentService: context.models.producer,
       artifact: facts.artifact,
       certifiedPlanningFacts: planning.certifiedPlanningFacts,
       compiledPlan: planning.compiledPlan,
@@ -685,17 +695,63 @@ async function advanceAnalysisJournal(
   });
   await advance(journal, 'EXPRESSION_BATCH_OPEN', {
     eligibleHypothesisCount: analysis.epoch.producerEligibleHypotheses.length,
-    independentReviewVersion: 1,
+    independentReviewVersion: 2,
+    producerInvocationHash: analysis.producerInvocation.invocationHash,
   });
 }
 
 function verifyIndependentReviewResume(
   checkpoint: StrictProductionCheckpointV1,
-  journal: StrictProductionJournal
+  journal: StrictProductionJournal,
+  authorization: StrictExecutionContext['authorization']
 ): void {
   const opened = journal.entries.find((row) => row.state === 'EXPRESSION_BATCH_OPEN');
   const closed = journal.entries.find((row) => row.state === 'HYPOTHESIS_EXPRESSION_SETS_CLOSED');
   const reviews = checkpoint.independentReviews;
+  // 旧检查点可复验原始摘要，不能补发从未采集到的模型凭证。新批次恢复必须核对审批与真实调用。
+  const historical =
+    journal.resumePoint === 'FINALIZED' &&
+    !authorization.planning.modelRoutes &&
+    opened?.payload.independentReviewVersion !== 2;
+  if (!historical && (checkpoint.analysis || opened || reviews?.records.length)) {
+    if (
+      !authorization.planning.modelRoutes ||
+      (opened && opened.payload.independentReviewVersion !== 2)
+    ) {
+      throw new Error('STRICT_INDEPENDENT_REVIEW_RESTART_REQUIRED');
+    }
+    const pins = requireStrictModelRoutes(authorization.planning);
+    const call = checkpoint.analysis?.producerInvocation;
+    if (!call) {
+      throw new Error('STRICT_MODEL_PRODUCER_PROOF_MISSING');
+    }
+    assertStrictModelInvocationV1(call);
+    if (
+      call.role !== 'producer' ||
+      call.runId !== authorization.runId ||
+      hashCanonicalJson(call.route) !== hashCanonicalJson(pins.producer) ||
+      (opened && opened.payload.producerInvocationHash !== call.invocationHash)
+    ) {
+      throw new Error('STRICT_MODEL_PRODUCER_REPLAY_MISMATCH');
+    }
+    for (const record of reviews?.records ?? []) {
+      if (record.result.kind === 'failed') {
+        continue;
+      }
+      const proof = record.decision.modelEvidence;
+      if (
+        !proof ||
+        proof.producer.invocationHash !== call.invocationHash ||
+        hashCanonicalJson(proof.reviewer.route) !== hashCanonicalJson(pins.reviewer) ||
+        hashCanonicalJson(record.decision.reviewerIdentity) !==
+          hashCanonicalJson(authorization.planning.reviewer.identity) ||
+        record.decision.calibrationReceiptHash !==
+          authorization.planning.reviewer.calibrationReceiptHash
+      ) {
+        throw new Error('STRICT_MODEL_REVIEW_REPLAY_MISMATCH');
+      }
+    }
+  }
   if (!reviews) {
     if (
       opened?.payload.independentReviewVersion !== undefined ||
@@ -716,9 +772,9 @@ function verifyIndependentReviewResume(
   if (closed && closed.payload.independentReviewManifestHash !== reviews.manifestHash) {
     throw new Error('STRICT_INDEPENDENT_REVIEW_JOURNAL_DIVERGENCE');
   }
-  assertIndependentReviewCheckpoint(reviews, checkpoint.privateCorpusContent);
+  assertIndependentReviewCheckpoint(reviews, checkpoint.privateCorpusContent, historical);
   if (checkpoint.privateCorpus) {
-    assertIndependentReviewCheckpoint(reviews, checkpoint.privateCorpus);
+    assertIndependentReviewCheckpoint(reviews, checkpoint.privateCorpus, historical);
   }
 }
 
@@ -751,7 +807,7 @@ async function ensurePrivateCorpus(
     content = await persistStrictPrivateCorpusContent({
       acceptedMigrationBundleSemanticHash:
         context.authorization.privateCorpus.acceptedMigrationBundleSemanticHash,
-      agentService: context.input.container.get('agentService') as Pick<AgentService, 'run'>,
+      models: context.models,
       analysis,
       analysisFixpointHash: analysis.fixpoint.fixpointHash,
       baseResolver: resolver,
@@ -789,6 +845,7 @@ async function ensurePrivateCorpus(
     context.checkpoint.privateCorpusContent = content;
     await writeCheckpoint(context.operationRoot, context.checkpoint);
   }
+  context.models.assertCurrent();
   assertStrictPrivateCorpusDispositionReviews(content, analysis);
   await advance(context.journal, 'HYPOTHESIS_EXPRESSION_SETS_CLOSED', {
     independentReviewManifestHash: content.independentReviewManifestHash,
@@ -970,6 +1027,7 @@ async function finalizeAndPublish(
     routeBytesHash: finalization.preparedPublicRoute.routeBytesHash,
     semanticHash: finalization.preparedPublicRoute.semanticHash,
   });
+  context.models.assertCurrent();
   const route = await commitPreparedPublicRoute({
     expectedCurrentHash: context.authorization.expectedPublicRouteHash,
     prepared: {

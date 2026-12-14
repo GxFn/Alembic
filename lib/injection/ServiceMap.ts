@@ -13,6 +13,7 @@ import type { SourceRefReconciler } from '@alembic/core/knowledge';
 import type { LifecycleEventRepository } from '@alembic/core/repositories';
 import type { InProcessFileChangeHandler } from '../recipe-pipeline/sustain/evolution/InProcessFileChangeHandler.js';
 import type { FileChangeDispatcher } from '../service/FileChangeDispatcher.js';
+import type { StrictModelExecutionFactory } from '../service/semantic-review/StrictModelExecution.js';
 import type { ProjectGraphPorts } from '../tools/ProjectGraphPorts.js';
 /**
  * ServiceMap — DI 容器类型安全映射
@@ -209,6 +210,7 @@ export interface ServiceMap {
   systemRunContextFactory: SystemRunContextFactory;
   agentRuntimeBuilder: AgentRuntimeBuilder;
   agentService: AgentService;
+  strictModelExecutionFactory: StrictModelExecutionFactory;
   strictSemanticReviewRuntimeFactory: StrictSemanticReviewRuntimeFactory;
   skillHooks: SkillHooks;
   projectGraphPorts: ProjectGraphPorts;

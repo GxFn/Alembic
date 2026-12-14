@@ -12,6 +12,12 @@ import {
   STRICT_G1_HARD_AXES_V1,
   STRICT_G2_HARD_AXES_V1,
 } from '@alembic/core/knowledge';
+import {
+  createStrictModelIndependenceV1,
+  createStrictModelInvocationV1,
+  STRICT_G2_INDEPENDENT_RULE_V3,
+  strictG2ActorFromInvocationV1,
+} from '@alembic/core/production';
 import { describe, expect, it, vi } from 'vitest';
 
 describe('strict prepared-id crash recovery', () => {
@@ -121,21 +127,41 @@ describe('strict prepared-id crash recovery', () => {
       },
       algorithmVersion: 'gateway-admission-v1',
     });
+    const call = (role: 'producer' | 'reviewer') =>
+      createStrictModelInvocationV1({
+        role,
+        runId: admissionReceipt.runId,
+        invocationId: `fixture-${role}`,
+        servedModelId: `${role}-v1`,
+        route: {
+          providerId: 'fixture',
+          modelId: role,
+          canonicalModelId: role,
+          modelVersion: `${role}-v1`,
+          artifactHash: `sha256:${(role === 'producer' ? 'a' : 'b').repeat(64)}`,
+          deploymentHash: `sha256:${'c'.repeat(64)}`,
+        },
+        promptHash: `sha256:${'d'.repeat(64)}`,
+        outputHash: `sha256:${'e'.repeat(64)}`,
+      });
+    const producer = call('producer'),
+      reviewer = call('reviewer');
     const g2Receipt = createStrictG2ReceiptV1({
       g1Receipt,
       admissionReceipt,
       reviewedFingerprint: reviewed.authoredFingerprint,
-      producer: {
-        identity: 'producer-model',
-        method: 'recipe-expression-v1',
-        modelHash: 'sha256:producer-model',
-        promptHash: 'sha256:producer-prompt',
-      },
-      reviewer: {
-        identity: 'independent-reviewer',
-        method: 'value-gate-v1',
-        modelHash: 'sha256:reviewer-model',
-        promptHash: 'sha256:reviewer-prompt',
+      producer: strictG2ActorFromInvocationV1(producer, 'fixture'),
+      reviewer: strictG2ActorFromInvocationV1(reviewer, 'fixture'),
+      independentReview: {
+        schemaVersion: 1,
+        decisionHash: 'a'.repeat(64),
+        duplicateDecision: 'no-match',
+        verdict: 'pass',
+        modelEvidence: createStrictModelIndependenceV1({
+          producer,
+          reviewer,
+          admissionId: admissionReceipt.admissionId,
+        }),
       },
       rows: STRICT_G2_HARD_AXES_V1.map((axis) => ({
         axis,
@@ -163,7 +189,7 @@ describe('strict prepared-id crash recovery', () => {
       },
       repairAttempt: 0,
       calibrationReceiptHash: 'sha256:calibration',
-      ruleVersion: 'strict-g2-rule-v1',
+      ruleVersion: STRICT_G2_INDEPENDENT_RULE_V3,
       permittedRepairFields: [],
     });
     const prepared = prepareRecipePersistenceV1({

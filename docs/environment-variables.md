@@ -52,6 +52,17 @@ Other `ALEMBIC_*` variables that appear in the source (`ALEMBIC_MCP_MODE`,
 coordination details between Alembic components, not a public configuration
 contract; do not rely on them.
 
+## Independent reviewer for strict publication
+
+Ordinary chat, analysis and candidate generation continue to use the regular AI settings. An authorized strict job pins its producer and reviewer in `planning.modelRoutes`. The reviewer uses a separate provider instance and accepts the following optional process overrides. They are read only when a strict session opens.
+
+| Variable | Scope |
+| --- | --- |
+| `ALEMBIC_STRICT_REVIEWER_API_KEY` | Reviewer credential. If unset, use the credential for the authorized provider. An explicitly empty credential disables that route. |
+| `ALEMBIC_STRICT_REVIEWER_BASE_URL` | Reviewer endpoint. If unset, use the provider's configured endpoint. It must match the approved deployment digest. |
+
+Keep credentials out of the authorization, model registry and receipts. See [strict model identity and recovery](strict-model-identity.md).
+
 ## Retired variables
 
 The following variables documented by the old `.env.example` no longer exist in

@@ -6,6 +6,7 @@ import type {
   StrictColdStartConfigProjectionInputV1,
 } from '@alembic/core/plans';
 import { hashCanonicalJson } from '@alembic/core/project-context-foundation';
+import type { StrictModelRoutesV1 } from '../../../service/semantic-review/StrictModelExecution.js';
 import {
   assertStrictSetupRequestBinding,
   getStrictExternalSetupSession,
@@ -40,6 +41,8 @@ export interface StrictProductionAuthorizationReceiptV1 {
   readonly planning: {
     readonly factQueryFamilies: readonly FactQueryFamilyV1[];
     readonly modelHash: string;
+    /** 仅历史只读复验允许缺省。新批次在重置前校验两份受信路由。 */
+    readonly modelRoutes?: StrictModelRoutesV1;
     readonly promptHash: string;
     readonly strictConfig: StrictColdStartConfigProjectionInputV1;
     readonly reviewer: {
