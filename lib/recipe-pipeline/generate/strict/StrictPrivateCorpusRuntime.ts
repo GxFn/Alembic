@@ -43,6 +43,8 @@ import {
 import {
   createAgentSemanticDispositionReviewRequestV1,
   createProductionActorIdentityV1,
+  createStrictExpressionTerminalReturnReceiptV1,
+  createTypedGateReturnV1,
   type FactQueryExecutionReceiptV1,
   type FinalExpandedMiningScheduleReceiptV1,
   type HypothesisExpressionSetReceiptV1,
@@ -81,6 +83,11 @@ import {
   executeStrictDispositionReviewV5,
   type StrictSemanticReviewCheckpointPortV1,
 } from './StrictDispositionReviewRuntime.js';
+import {
+  hasStrictReviewSuccessor,
+  type StrictIndependentReviewPort,
+  type StrictIndependentReviewRecord,
+} from './StrictIndependentReviewCheckpoint.js';
 import type { StrictProductionJournal } from './StrictProductionJournal.js';
 
 export interface StrictPrivateCorpusContentResultV1 {
@@ -88,6 +95,7 @@ export interface StrictPrivateCorpusContentResultV1 {
   readonly revisionCheckpointReceipt: PrivateCorpusRevisionCheckpointReceiptV1;
   readonly revisionId: string;
   readonly rootManifestHash: string;
+  readonly independentReviewManifestHash: string;
   readonly g1Receipts: readonly StrictG1ReceiptV1[];
   readonly hypothesisExpressionSetReceipts: readonly HypothesisExpressionSetReceiptV1[];
   readonly bindings: readonly RecipeProductionBindingV1[];
@@ -202,6 +210,7 @@ interface StrictPrivateCorpusPersistenceInput {
     readonly calibrationReceiptHash: string;
     readonly identity: ReviewerIdentityV1;
   };
+  readonly independentReviews: StrictIndependentReviewPort;
   readonly semanticReviewCheckpoint: StrictSemanticReviewCheckpointPortV1;
   readonly semanticReviewSession: StrictSemanticReviewSessionV1;
   readonly resumeInitReceipt?: PrivateCorpusRevisionInitReceiptV1;
@@ -290,6 +299,23 @@ export async function persistStrictPrivateCorpusContent(
         credentialLocationSymbol: input.credentialLocationSymbol,
         acceptedMigrationBundleSemanticHash: input.acceptedMigrationBundleSemanticHash,
       });
+  // 被拒绝、等待修订和检查点失配都可能阻止闭合，异常出口也必须释放本次打开的连接。
+  try {
+    return await persistOpenedCorpus(input, revisionId, expectedCurrentContext, initialized);
+  } finally {
+    initialized.runtime.close();
+  }
+}
+
+async function persistOpenedCorpus(
+  input: StrictPrivateCorpusPersistenceInput,
+  revisionId: string,
+  expectedCurrentContext: PrivateCorpusRevisionExpectedContextV1,
+  initialized: Pick<
+    Awaited<ReturnType<typeof initializePrivateCorpusRevisionV1>>,
+    'handle' | 'runtime'
+  >
+): Promise<StrictPrivateCorpusContentResultV1> {
   const initReceipt = initialized.handle.initReceipt;
   await input.onRevisionInitialized?.(initReceipt);
   const repositories = createAlembicRepositories(initialized.runtime.connection);
@@ -363,7 +389,9 @@ export async function persistStrictPrivateCorpusContent(
     initReceipt,
     expectedCurrentContext
   );
+  const independentReviewManifestHash = input.independentReviews.manifestHash();
   const rootManifestHash = hashCanonicalJson({
+    independentReviewManifestHash,
     analysisFixpointHash: input.analysisFixpointHash,
     bindings: bindings.map((binding) => binding.bindingHash),
     expressionTerminalRows,
@@ -374,8 +402,8 @@ export async function persistStrictPrivateCorpusContent(
     revisionCheckpointHash: revisionCheckpointReceipt.checkpointHash,
     readyMemberProofs: readyMembers.map((member) => member.proofHash),
   });
-  initialized.runtime.close();
   return Object.freeze({
+    independentReviewManifestHash,
     revisionInitReceipt: initReceipt,
     revisionCheckpointReceipt,
     revisionId,
@@ -679,9 +707,13 @@ async function persistStrictProposal(
   set: StrictProducerExpressionSetV1,
   proposal: StrictProposal
 ): Promise<void> {
+  const previous = context.input.independentReviews.lookup(proposal.expressionId);
   const candidate = prepareStrictAdmissionCandidate(context, set, proposal);
   accumulators.g1Receipts.push(candidate.g1);
   if (candidate.g1.verdict !== 'pass') {
+    if (previous) {
+      throw new Error('STRICT_INDEPENDENT_REVIEW_G1_DIVERGENCE');
+    }
     recordStrictRejectedTerminal(
       accumulators,
       proposal.expressionId,
@@ -701,6 +733,9 @@ async function persistStrictProposal(
     reviewedProjection: candidate.reviewed,
   });
   if (admitted.receipt.disposition !== 'admit') {
+    if (previous) {
+      throw new Error('STRICT_INDEPENDENT_REVIEW_ADMISSION_DIVERGENCE');
+    }
     await persistStrictDispositionTerminal(
       context,
       accumulators,
@@ -716,32 +751,92 @@ async function persistStrictProposal(
     // 新版本重新经过 G1，不能把旧 G1 收据错误绑定到新内容后继续 G2 或持久化。
     throw new Error(`STRICT_PRIVATE_CORPUS_G1_READMISSION_REQUIRED:${proposal.expressionId}`);
   }
-  const review = await reviewer.review({
-    authored: proposal.authored,
-    evidence: context.input.evidence,
-    expectedSourceRevisionVectorHash: context.input.evidence.sourceRevisionVectorHash,
-    producerIdentity: `producer/${context.input.producerModelHash}`,
-    admissionReceiptId: admitted.receipt.admissionId,
-    calibrationReceiptHash: context.input.reviewer.calibrationReceiptHash,
-    repairAttempt: set.version - 1,
+  const repairAttempt = set.version - 1;
+  const requestHash = hashCanonicalJson({
+    runId: context.input.runId,
+    expressionId: proposal.expressionId,
+    setHash: set.setHash,
+    reviewEvidence: context.input.evidence.projectionHash,
+    producer: context.input.producerModelHash,
+    reviewer: context.input.reviewer,
+    admission: admitted.receipt.receiptHash,
+    g1: candidate.g1.receiptHash,
+    fingerprint: candidate.reviewed.authoredFingerprint,
+    repairAttempt,
   });
-  const g2 = createStrictG2FromIndependentReview(
+  if (previous && previous.requestHash !== requestHash) {
+    throw new Error('STRICT_INDEPENDENT_REVIEW_REQUEST_DIVERGENCE');
+  }
+  const decision =
+    previous?.decision ??
+    (await reviewer.review({
+      authored: proposal.authored,
+      evidence: context.input.evidence,
+      expectedSourceRevisionVectorHash: context.input.evidence.sourceRevisionVectorHash,
+      producerIdentity: `producer/${context.input.producerModelHash}`,
+      admissionReceiptId: admitted.receipt.admissionId,
+      calibrationReceiptHash: context.input.reviewer.calibrationReceiptHash,
+      repairAttempt,
+    }));
+  if (
+    decision.admissionReceiptId !== admitted.receipt.admissionId ||
+    decision.sourceRevisionVectorHash !== context.input.evidence.sourceRevisionVectorHash ||
+    decision.calibrationReceiptHash !== context.input.reviewer.calibrationReceiptHash ||
+    hashCanonicalJson(decision.reviewerIdentity) !==
+      hashCanonicalJson(context.input.reviewer.identity)
+  ) {
+    throw new Error('STRICT_INDEPENDENT_REVIEW_IDENTITY_DIVERGENCE');
+  }
+
+  const result = resolveIndependentReview(
     context,
     set,
+    proposal,
     candidate.g1,
     admitted.receipt,
     candidate.reviewed,
-    review
+    decision
   );
-  if (g2.verdict !== 'pass') {
+  // 先耐久化本次判定再允许副作用。重放时重新构造并核验，不能仅信任一个 pass 布尔值。
+  await context.input.independentReviews.confirm({
+    expressionId: proposal.expressionId,
+    requestHash,
+    repairAttempt,
+    decision,
+    result,
+  });
+  if (result.kind === 'failed') {
     recordStrictRejectedTerminal(
       accumulators,
       proposal.expressionId,
-      'g2-rejected',
-      `strict-g2:${g2.receiptHash.slice(7, 31)}`,
+      'failed',
+      result.gate.receiptId,
+      result.gate.receiptHash
+    );
+    return;
+  }
+  const { g2 } = result;
+  if (result.kind === 'revision-required') {
+    // 当前版本是末端，未收到真实子版本，不能声称修订已完成，也不能提交原稿。
+    throw new Error(`STRICT_G2_REVISION_REQUIRED:${proposal.expressionId}:${g2.receiptHash}`);
+  }
+  if (result.kind !== 'pass') {
+    recordStrictRejectedTerminal(
+      accumulators,
+      proposal.expressionId,
+      result.kind,
+      `g2:${g2.receiptHash.slice(7, 31)}`,
       g2.receiptHash
     );
     return;
+  }
+  if (
+    decision.verdict !== 'pass' ||
+    decision.duplicateDecision !== 'no-match' ||
+    g2.verdict !== 'pass' ||
+    g2.independentReview?.decisionHash !== decision.decisionHash
+  ) {
+    throw new Error('STRICT_INDEPENDENT_REVIEW_WRITE_DENIED');
   }
   await persistStrictContentReadyProposal(
     context,
@@ -842,7 +937,12 @@ async function persistStrictContentReadyProposal(
 function recordStrictRejectedTerminal(
   accumulators: StrictPersistenceAccumulators,
   expressionId: string,
-  terminalFate: 'g1-rejected' | 'admission-rejected' | 'g2-rejected',
+  terminalFate:
+    | 'g1-rejected'
+    | 'admission-rejected'
+    | 'g2-rejected'
+    | 'failed'
+    | 'repair-superseded',
   terminalReceiptId: string,
   terminalReceiptHash: string
 ): void {
@@ -944,7 +1044,7 @@ function createStrictTerminalExpressionSetReceipts(
       expressionSet: set,
       parentReceipt: parentReceipt ?? null,
       privateCorpusRevision,
-      terminalHead: true,
+      terminalHead: !sets.some((child) => child.parentSetId === set.setId),
       terminalResolutions,
     });
     receiptById.set(receipt.receiptId, receipt);
@@ -1223,26 +1323,41 @@ function createStrictIndependentReviewer(input: StrictPrivateCorpusPersistenceIn
   });
 }
 
-function createStrictG2FromIndependentReview(
+function resolveIndependentReview(
   context: StrictPersistenceContext,
   set: StrictProducerExpressionSetV1,
+  proposal: StrictProposal,
   g1: StrictG1ReceiptV1,
   admission: StrictAdmissionReceiptV1,
   reviewed: StrictReviewedProjection,
   review: IndependentReviewDecisionV1
-): StrictG2ReceiptV1 {
-  const axisNames: Record<
-    IndependentReviewDecisionV1['axes'][number]['axis'],
-    Parameters<typeof createStrictG2ReceiptV1>[0]['rows'][number]['axis']
-  > = {
-    entailment: 'entailment',
-    'contradiction-free': 'contradiction-free',
-    'project-specificity': 'project-specificity-nontriviality',
-    actionability: 'actionability',
-    'scope-correctness': 'scope-generalization-correctness',
-    'retrieval-fitness': 'retrieval-negative-intent-fitness',
-  };
-  return createStrictG2ReceiptV1({
+): StrictIndependentReviewRecord['result'] {
+  const projection = IndependentValueReviewer.projectG2Review(review, set.version - 1);
+  if (projection.kind === 'unscored') {
+    // 整体拒绝从未产生逐轴评分。保留原始原因和证据坐标，发出失败凭证而非伪造六行。
+    const gate = createStrictExpressionTerminalReturnReceiptV1({
+      runId: context.input.runId,
+      analysisFixpointHash: context.input.analysisFixpointHash,
+      privateCorpusRevision: context.revisionId,
+      hypothesisId: set.hypothesis.hypothesisId,
+      expressionSetReceiptId: `expression-set:${set.setId}`,
+      expressionId: proposal.expressionId,
+      authoredFingerprint: proposal.authoredFingerprint,
+      terminalFate: 'failed',
+      gateReturn: createTypedGateReturnV1({
+        gate: 'G2',
+        verdict: 'failed',
+        reasonCode: projection.reasonCode,
+        owner: 'independent-reviewer',
+        resumePoint: 'independent-review',
+        permittedMutation: 'none',
+        semanticRepairDepth: set.version - 1,
+      }),
+    });
+    return { kind: 'failed', gate };
+  }
+  const g2 = createStrictG2ReceiptV1({
+    ...projection.fields,
     g1Receipt: g1,
     admissionReceipt: admission,
     reviewedFingerprint: reviewed.authoredFingerprint,
@@ -1258,29 +1373,11 @@ function createStrictG2FromIndependentReview(
       modelHash: hashCanonicalJson(review.reviewerIdentity),
       promptHash: context.input.reviewer.calibrationReceiptHash,
     },
-    rows: review.axes.map((row) => ({
-      axis: axisNames[row.axis],
-      axisVerdict:
-        row.verdict === 'pass' ? ('pass' as const) : row.verdict === 'narrow' ? 'revise' : 'fail',
-      score: row.score,
-      reasonCode: row.reasonCode,
-      evidenceRefs: row.evidenceEntryIds,
-      repairable: row.verdict === 'narrow',
-    })),
-    novelty: {
-      decision:
-        review.noveltyDecision === 'novel-project-specific'
-          ? 'novel-project-specific'
-          : review.noveltyDecision === 'known-general'
-            ? 'generic'
-            : 'already-covered',
-      reasonCode: review.reasonCode,
-      evidenceRefs: review.axes.flatMap((row) => row.evidenceEntryIds),
-    },
+    // 这里只陈述语料库准入结论。评审的重复或合并意见在 independentReview 中单独签入。
     duplicate: {
       decision: 'no-match',
       reasonCode: 'core-admission-complete-corpus-no-match',
-      evidenceRefs: review.axes.flatMap((row) => row.evidenceEntryIds),
+      evidenceRefs: projection.fields.novelty.evidenceRefs,
       admissionAlgorithmVersion: admission.algorithmVersion,
       comparedPrivateCorpusRevision: admission.privateCorpusRevision,
       matchedRecipeIds: [],
@@ -1288,11 +1385,13 @@ function createStrictG2FromIndependentReview(
       targetRecipeId: null,
       consolidationFingerprint: null,
     },
-    repairAttempt: set.version - 1,
     calibrationReceiptHash: context.input.reviewer.calibrationReceiptHash,
-    ruleVersion: 'alembic-main-independent-value-g2-v1',
-    permittedRepairFields: review.verdict === 'narrow' ? ['authored-projection'] : [],
   });
+  if (g2.verdict === 'revise') {
+    const replaced = hasStrictReviewSuccessor(context.input.expressionSets, set, proposal);
+    return { kind: replaced ? 'repair-superseded' : 'revision-required', g2 };
+  }
+  return { kind: g2.verdict === 'pass' ? 'pass' : 'g2-rejected', g2 };
 }
 
 function currentAcceptedCorpusRoot(
@@ -1357,6 +1456,14 @@ async function prepareStrictDraftPersistence(
     `${prepared.preparedRecipeId}.json`
   );
   const rowCheckpoint = await readPreparedRowCheckpoint(rowCheckpointPath, prepared.preparedHash);
+  if (
+    rowCheckpoint &&
+    (rowCheckpoint.g1ReceiptHash !== g1.receiptHash ||
+      rowCheckpoint.admissionReceiptHash !== admission.receiptHash ||
+      rowCheckpoint.g2ReceiptHash !== g2.receiptHash)
+  ) {
+    throw new Error('STRICT_PREPARED_ROW_CHECKPOINT_DIVERGENCE');
+  }
   return {
     item,
     reviewed,

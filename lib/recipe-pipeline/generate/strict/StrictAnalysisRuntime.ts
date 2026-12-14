@@ -477,7 +477,7 @@ function reviewStrictProducerResult(
   ) {
     throw new Error('STRICT_PRODUCER_HYPOTHESIS_CONSERVATION_FAILED');
   }
-  state.expressionSets = state.lineages.map((lineage) => {
+  const nextSets = state.lineages.map((lineage) => {
     const row = byHypothesis.get(lineage.hypothesis.hypothesisId);
     if (!row) {
       throw new Error('STRICT_PRODUCER_HYPOTHESIS_CONSERVATION_FAILED');
@@ -491,7 +491,9 @@ function reviewStrictProducerResult(
       reasonHash: hashCanonicalJson({ reason: 'initial-strict-authoring' }),
     });
   });
-  for (const set of state.expressionSets) {
+  // 生产方确实提交新版本时，父版本仍是修复深度和终态证据的一部分，不能被最后一版覆盖。
+  state.expressionSets = [...state.expressionSets, ...nextSets];
+  for (const set of nextSets) {
     state.expressionSetByHypothesis.set(set.hypothesis.hypothesisId, set);
   }
   state.context = createStrictAnalysisContextProjectionV1({

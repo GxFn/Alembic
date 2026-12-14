@@ -30,6 +30,7 @@ import { resolveMainCertifiedProjectScopeHash } from '../../lib/project-facts/Ce
 import { resolveProjectScopeAnalysisContext } from '../../lib/project-scope/ProjectScopeAnalysis.js';
 import { createMainStrictFactQueryFamiliesV1 } from '../../lib/recipe-pipeline/generate/strict/StrictFactExecutionRuntime.js';
 import { buildStrictCandidateCoverage } from '../../lib/recipe-pipeline/generate/strict/StrictFinalizationRuntime.js';
+import type { StrictIndependentReviewCheckpoint } from '../../lib/recipe-pipeline/generate/strict/StrictIndependentReviewCheckpoint.js';
 import {
   STRICT_PRODUCTION_STATES_V1,
   StrictProductionJournal,
@@ -1334,8 +1335,188 @@ describe('RecipePipelineFacade strict production integration', () => {
     }
   }, 30_000);
 
-  it('records every G2 rejection as a terminal without writing private corpus content', async () => {
-    const fixture = await createFixture({ reviewerMode: 'reject' });
+  it.each([
+    ['reject', 'g2-rejected'],
+    ['narrow-generic', 'g2-rejected'],
+    ['narrow-covered', 'g2-rejected'],
+    ['merge', 'g2-rejected'],
+    ['duplicate', 'g2-rejected'],
+    ['narrow-duplicate', 'g2-rejected'],
+    ['narrow-merge', 'g2-rejected'],
+    ['narrow', 'revision-required'],
+    ['malformed', 'failed'],
+  ] as const)(
+    'G2 %s records %s without handing the candidate to storage',
+    async (mode, expected) => {
+      const fixture = await createFixture({ reviewerMode: mode });
+      const persist = vi.spyOn(
+        RecipeProductionGateway.prototype,
+        'persistPreparedReviewedCandidate'
+      );
+      const expectedError =
+        expected === 'failed'
+          ? 'EXPRESSION_SET_TERMINAL_HEAD_UNRESOLVED'
+          : expected === 'revision-required'
+            ? 'STRICT_G2_REVISION_REQUIRED'
+            : 'EXPRESSION_SET_TERMINAL_HEAD_NOT_CLOSED';
+      try {
+        await expect(executeFixture(fixture)).rejects.toThrow(expectedError);
+        const checkpoint = await readJson(
+          path.join(
+            fixture.dataRoot,
+            'strict-production/operations/strict-integration-run',
+            'strict-production.checkpoint.json'
+          )
+        );
+        const independent = checkpoint.independentReviews as StrictIndependentReviewCheckpoint;
+        expect(independent.records.length).toBeGreaterThan(0);
+        expect(independent.records.length).toBe(fixture.agentService.independentCalls);
+        for (const { result, decision } of independent.records) {
+          expect(result.kind).toBe(expected);
+          if (result.kind === 'failed') {
+            expect(decision.axes).toEqual([]);
+            expect(result).not.toHaveProperty('g2');
+            expect(result.gate).toMatchObject({
+              terminalFate: 'failed',
+              gateReturn: {
+                gate: 'G2',
+                verdict: 'failed',
+                reasonCode: 'review-output-invalid',
+                permittedMutation: 'none',
+              },
+            });
+          } else {
+            const revise = expected === 'revision-required';
+            expect(decision.verdict).toBe(revise ? 'narrow' : 'reject');
+            expect(result.g2).toMatchObject({
+              verdict: revise ? 'revise' : 'reject',
+              permittedRepairFields: revise ? ['authored-projection'] : [],
+              duplicate: { decision: 'no-match' },
+              independentReview: {
+                duplicateDecision: decision.duplicateDecision,
+                decisionHash: decision.decisionHash,
+              },
+            });
+          }
+        }
+        if (mode === 'duplicate' || mode === 'malformed' || mode === 'narrow') {
+          // 重启后故意将模型切到通过；既有否决不能靠重抽结果穿过。损坏的决策也不能通过恢复。
+          fixture.agentService.reviewerMode = 'pass';
+          await expect(executeFixture(fixture)).rejects.toThrow(expectedError);
+          expect(fixture.agentService.independentCalls).toBe(independent.records.length);
+          const bad = structuredClone(independent);
+          Object.assign(bad.records[0].decision, { decisionHash: '0'.repeat(64) });
+          const altered = {
+            ...bad,
+            manifestHash: hashCanonicalJson({ schemaVersion: 1, records: bad.records }),
+          };
+          const file = path.join(
+            fixture.dataRoot,
+            'strict-production/operations/strict-integration-run/strict-production.checkpoint.json'
+          );
+          await fsp.writeFile(file, JSON.stringify({ ...checkpoint, independentReviews: altered }));
+          await expect(executeFixture(fixture)).rejects.toThrow(
+            'STRICT_REVIEW_DECISION_BINDING_INVALID'
+          );
+        }
+        expect(persist).not.toHaveBeenCalled();
+        expect(checkpoint).not.toHaveProperty('privateCorpusContent');
+        expect(checkpoint).not.toHaveProperty('candidateCoverage');
+        await expect(
+          fsp.stat(path.join(fixture.dataRoot, '.asd/context/recipe-publications/active.json'))
+        ).rejects.toMatchObject({ code: 'ENOENT' });
+        expect(fixture.agentService.admissionNoWriteObserved).toBe(true);
+        const initReceipt = await readJson(
+          path.join(
+            fixture.dataRoot,
+            'strict-production/operations/strict-integration-run',
+            'strict-private-revision-init-receipt.json'
+          )
+        );
+        const corpusDatabase = new Database(
+          path.join(
+            fixture.dataRoot,
+            '.asd/context/recipe-runs/strict-integration-run/corpora',
+            String(initReceipt.revisionId),
+            '.asd/alembic.db'
+          ),
+          { readonly: true, fileMustExist: true }
+        );
+        try {
+          expect(
+            (
+              corpusDatabase.prepare('SELECT COUNT(*) AS count FROM knowledge_entries').get() as {
+                count: number;
+              }
+            ).count
+          ).toBe(0);
+        } finally {
+          corpusDatabase.close();
+        }
+      } finally {
+        persist.mockRestore();
+        fixture.database.close();
+      }
+    },
+    30_000
+  );
+
+  it('G2 seals a real revision as historical and publishes only its verified successor', async () => {
+    const fixture = await createFixture({ reviewerMode: 'repaired' });
+    try {
+      await expect(executeFixture(fixture)).resolves.toMatchObject({ status: 'FINALIZED' });
+      const file = path.join(
+        fixture.dataRoot,
+        'strict-production/operations/strict-integration-run/strict-production.checkpoint.json'
+      );
+      const checkpoint = await readJson(file);
+      const trace = checkpoint.independentReviews as StrictIndependentReviewCheckpoint;
+      expect(trace.records[0]).toMatchObject({
+        expressionId: 'expression-prior-0',
+        repairAttempt: 0,
+        result: { kind: 'repair-superseded', g2: { verdict: 'revise' } },
+      });
+      expect(trace.records[1]).toMatchObject({
+        repairAttempt: 1,
+        result: { kind: 'pass', g2: { verdict: 'pass' } },
+      });
+      const content = readRecord(checkpoint.privateCorpusContent);
+      expect(content.hypothesisExpressionSetReceipts).toMatchObject([
+        { version: 1, terminalHead: false, terminalClosure: 'historical' },
+        { version: 2, terminalHead: true, terminalClosure: 'expressed' },
+      ]);
+      expect(content.expressionTerminalRows).toContainEqual(
+        expect.objectContaining({
+          expressionId: 'expression-prior-0',
+          recipeId: null,
+          terminalFate: 'repair-superseded',
+        })
+      );
+      const calls = fixture.agentService.independentCalls;
+      await expect(executeFixture(fixture)).resolves.toMatchObject({ status: 'FINALIZED' });
+      expect(fixture.agentService.independentCalls).toBe(calls);
+      await fsp.writeFile(file, JSON.stringify(withoutKey(checkpoint, 'independentReviews')));
+      await expect(executeFixture(fixture)).rejects.toThrow(
+        'STRICT_INDEPENDENT_REVIEW_CHECKPOINT_MISSING'
+      );
+      await fsp.writeFile(
+        file,
+        JSON.stringify({
+          ...checkpoint,
+          independentReviews: { ...trace, manifestHash: sha('changed') },
+        })
+      );
+      await expect(executeFixture(fixture)).rejects.toThrow(
+        'STRICT_INDEPENDENT_REVIEW_JOURNAL_DIVERGENCE'
+      );
+    } finally {
+      fixture.database.close();
+    }
+  }, 30000);
+
+  it('G2 records exhausted repair as a real rejection without granting another rewrite', async () => {
+    const fixture = await createFixture({ reviewerMode: 'exhausted' });
+    const persist = vi.spyOn(RecipeProductionGateway.prototype, 'persistPreparedReviewedCandidate');
     try {
       await expect(executeFixture(fixture)).rejects.toThrow(
         'EXPRESSION_SET_TERMINAL_HEAD_NOT_CLOSED'
@@ -1343,47 +1524,54 @@ describe('RecipePipelineFacade strict production integration', () => {
       const checkpoint = await readJson(
         path.join(
           fixture.dataRoot,
-          'strict-production/operations/strict-integration-run',
-          'strict-production.checkpoint.json'
+          'strict-production/operations/strict-integration-run/strict-production.checkpoint.json'
         )
       );
-      expect(checkpoint).not.toHaveProperty('privateCorpusContent');
+      const trace = checkpoint.independentReviews as StrictIndependentReviewCheckpoint;
+      expect(trace.records.slice(0, 2).map((row) => row.result.kind)).toEqual([
+        'repair-superseded',
+        'repair-superseded',
+      ]);
+      expect(trace.records[2]).toMatchObject({
+        repairAttempt: 2,
+        decision: { verdict: 'reject', reasonCode: 'independent-repair-exhausted' },
+        result: { kind: 'g2-rejected', g2: { verdict: 'reject', permittedRepairFields: [] } },
+      });
+      expect(persist).not.toHaveBeenCalled();
+    } finally {
+      persist.mockRestore();
+      fixture.database.close();
+    }
+  }, 30000);
+
+  it('G2 isolates a rejected candidate in a mixed batch and blocks G3 with residue', async () => {
+    const fixture = await createFixture({ reviewerMode: 'mixed' });
+    try {
+      await expect(executeFixture(fixture)).rejects.toThrow('STRICT_G3_RESIDUE_REJECTED');
+      const checkpoint = await readJson(
+        path.join(
+          fixture.dataRoot,
+          'strict-production/operations/strict-integration-run/strict-production.checkpoint.json'
+        )
+      );
+      const independent = checkpoint.independentReviews as StrictIndependentReviewCheckpoint;
+      expect(independent.records[0].result.kind).toBe('g2-rejected');
+      expect(independent.records[1].result.kind).toBe('pass');
+      const rows = readRecord(checkpoint.privateCorpusContent).expressionTerminalRows as Array<
+        Record<string, unknown>
+      >;
+      expect(rows).toHaveLength(6);
+      expect(
+        rows.find((row) => row.expressionId === independent.records[0].expressionId)
+      ).toMatchObject({ terminalFate: 'g2-rejected', recipeId: null });
+      expect(
+        rows.find((row) => row.expressionId === independent.records[1].expressionId)
+      ).toMatchObject({ terminalFate: 'content-ready' });
       expect(checkpoint).not.toHaveProperty('candidateCoverage');
-      await expect(
-        fsp.stat(path.join(fixture.dataRoot, '.asd/context/recipe-publications/active.json'))
-      ).rejects.toMatchObject({ code: 'ENOENT' });
-      expect(fixture.agentService.admissionNoWriteObserved).toBe(true);
-      const initReceipt = await readJson(
-        path.join(
-          fixture.dataRoot,
-          'strict-production/operations/strict-integration-run',
-          'strict-private-revision-init-receipt.json'
-        )
-      );
-      const corpusDatabase = new Database(
-        path.join(
-          fixture.dataRoot,
-          '.asd/context/recipe-runs/strict-integration-run/corpora',
-          String(initReceipt.revisionId),
-          '.asd/alembic.db'
-        ),
-        { readonly: true, fileMustExist: true }
-      );
-      try {
-        expect(
-          (
-            corpusDatabase.prepare('SELECT COUNT(*) AS count FROM knowledge_entries').get() as {
-              count: number;
-            }
-          ).count
-        ).toBe(0);
-      } finally {
-        corpusDatabase.close();
-      }
     } finally {
       fixture.database.close();
     }
-  }, 30_000);
+  }, 30000);
 
   it('fails closed when a prepared-row admission receipt changes during recovery', async () => {
     const fixture = await createFixture();
@@ -1822,6 +2010,21 @@ async function removeEvidenceRoot(evidenceRoot: string): Promise<void> {
   await fsp.rm(evidenceRoot, { force: true, recursive: true });
 }
 
+type IndependentMode =
+  | 'pass'
+  | 'reject'
+  | 'narrow-generic'
+  | 'narrow-covered'
+  | 'duplicate'
+  | 'merge'
+  | 'narrow-duplicate'
+  | 'narrow-merge'
+  | 'narrow'
+  | 'malformed'
+  | 'mixed'
+  | 'repaired'
+  | 'exhausted';
+
 interface StrictFixtureOptions {
   readonly authorizationProjectIdentityHash?: string;
   readonly dispositionReviewerMode?:
@@ -1834,7 +2037,7 @@ interface StrictFixtureOptions {
     | 'rebound'
     | 'reused';
   readonly producerMode?: 'proposals' | 'zero' | 'no-hypothesis';
-  readonly reviewerMode?: 'pass' | 'reject';
+  readonly reviewerMode?: IndependentMode;
 }
 
 async function createFixture(options: StrictFixtureOptions = {}, ownedRoots = roots) {
@@ -2060,6 +2263,7 @@ class DeterministicStrictAgentService {
   readonly model = 'fixture-reviewer';
   networkRequestCount = 0;
   admissionNoWriteObserved = false;
+  independentCalls = 0;
   readonly dispositionReviewInvocations: Array<{
     readonly prompt: string;
     readonly reply: string;
@@ -2068,7 +2272,7 @@ class DeterministicStrictAgentService {
 
   constructor(
     private readonly producerMode: 'proposals' | 'zero' | 'no-hypothesis',
-    private readonly reviewerMode: 'pass' | 'reject',
+    public reviewerMode: IndependentMode,
     private dispositionReviewerMode: NonNullable<StrictFixtureOptions['dispositionReviewerMode']>,
     private readonly assertAdmissionNoWrite: () => Promise<void>
   ) {}
@@ -2181,6 +2385,22 @@ class DeterministicStrictAgentService {
   private async runIndependentValueReview(input: Record<string, unknown>) {
     await this.assertAdmissionNoWrite();
     this.admissionNoWriteObserved = true;
+    this.independentCalls++;
+    const mode =
+      this.reviewerMode === 'repaired'
+        ? this.independentCalls === 1
+          ? 'narrow'
+          : 'pass'
+        : this.reviewerMode === 'exhausted'
+          ? 'narrow'
+          : this.reviewerMode === 'mixed'
+            ? this.independentCalls === 1
+              ? 'duplicate'
+              : 'pass'
+            : this.reviewerMode;
+    if (mode === 'malformed') {
+      return agentResult('no valid review', 'plan-selection');
+    }
     const prompt = String(readRecord(input.message).content ?? '');
     const slice = /--- (E-\d+) (.+?):(\d+)-(\d+) blob=/u.exec(prompt);
     if (!slice) {
@@ -2197,13 +2417,22 @@ class DeterministicStrictAgentService {
           'retrieval-fitness',
         ].map((axis) => ({
           axis,
-          verdict: 'pass',
-          score: 2,
+          verdict: mode.startsWith('narrow') && axis === 'entailment' ? 'narrow' : 'pass',
+          score: mode.startsWith('narrow') && axis === 'entailment' ? 1 : 2,
           reasonCode: 'frozen-source-entails-projection',
           evidenceEntryIds: [slice[1]],
         })),
-        noveltyDecision: this.reviewerMode === 'pass' ? 'novel-project-specific' : 'known-general',
-        duplicateDecision: 'no-match',
+        noveltyDecision:
+          mode === 'reject' || mode === 'narrow-generic'
+            ? 'known-general'
+            : mode === 'narrow-covered'
+              ? 'not-novel'
+              : 'novel-project-specific',
+        duplicateDecision: mode.endsWith('duplicate')
+          ? 'duplicate'
+          : mode.endsWith('merge')
+            ? 'merge'
+            : 'no-match',
         citedLines: [`${slice[2]}:${slice[3]}`],
       }),
       'plan-selection'
@@ -2306,6 +2535,29 @@ class DeterministicStrictAgentService {
             suffix: 'producer-zero',
           })
         : null;
+    // 只有这些夹具显式提交带不同表达式 ID 的真实修订版本。通常的 narrow 场景没有子版本。
+    const revisions =
+      this.reviewerMode === 'repaired' ? 1 : this.reviewerMode === 'exhausted' ? 2 : 0;
+    for (let i = 0; i < revisions; i++) {
+      await port.reviewProducerResult({
+        expressionSets: [
+          {
+            hypothesisId: 'hypothesis-strict-main',
+            proposals: [
+              {
+                expressionId: `expression-prior-${i}`,
+                kind: 'draft',
+                authored: {
+                  ...authoredProjection(firstCell.moduleId, firstCell.dimensionId, evidenceEntryId),
+                  title: `Initial proposal ${i}`,
+                },
+              },
+            ],
+            zeroDisposition: null,
+          },
+        ],
+      });
+    }
     await port.reviewProducerResult({
       expressionSets:
         this.producerMode === 'no-hypothesis'

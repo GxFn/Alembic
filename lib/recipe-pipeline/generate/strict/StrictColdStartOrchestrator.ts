@@ -63,6 +63,12 @@ import {
   verifyStrictPublicServingBundle,
   verifyStrictPublicServingData,
 } from './StrictFinalizationRuntime.js';
+import {
+  assertIndependentReviewCheckpoint,
+  independentReviewPort,
+  type StrictIndependentReviewCheckpoint,
+  sealIndependentReviews,
+} from './StrictIndependentReviewCheckpoint.js';
 import { compileStrictColdStartPlanning } from './StrictPlanningRuntime.js';
 import {
   indexSealAndVerifyStrictPrivateCorpus,
@@ -103,6 +109,7 @@ interface StrictProductionCheckpointV1 {
   finalization?: ReturnType<typeof finalizeStrictCandidate>;
   publicServingBundle?: StrictPublicServingBundleReceiptV1;
   semanticReview?: StrictSemanticReviewCheckpointV1;
+  independentReviews?: StrictIndependentReviewCheckpoint;
   rejectedPublicSnapshotIds?: string[];
 }
 
@@ -248,6 +255,7 @@ async function runStrictColdStartProductionInternal(
         runtimeConfigReceipt,
       });
       const checkpoint = await readCheckpoint(operationRoot);
+      verifyIndependentReviewResume(checkpoint, journal);
       if (journal.resumePoint === 'FINALIZED') {
         return await verifyFinalizedReplay({
           authorization,
@@ -650,6 +658,11 @@ async function ensureAnalysis(
     analysis,
     baselineScheduleHash: planning.compiledPlan.schedule.baselineScheduleHash,
   });
+  if (!context.checkpoint.independentReviews) {
+    // 先封存空清单再打开批次。恢复时新批次缺失清单不能被误判为首次调用。
+    context.checkpoint.independentReviews = sealIndependentReviews([]);
+    await writeCheckpoint(context.operationRoot, context.checkpoint);
+  }
   await advanceAnalysisJournal(context.journal, analysis);
   return analysis;
 }
@@ -672,7 +685,41 @@ async function advanceAnalysisJournal(
   });
   await advance(journal, 'EXPRESSION_BATCH_OPEN', {
     eligibleHypothesisCount: analysis.epoch.producerEligibleHypotheses.length,
+    independentReviewVersion: 1,
   });
+}
+
+function verifyIndependentReviewResume(
+  checkpoint: StrictProductionCheckpointV1,
+  journal: StrictProductionJournal
+): void {
+  const opened = journal.entries.find((row) => row.state === 'EXPRESSION_BATCH_OPEN');
+  const closed = journal.entries.find((row) => row.state === 'HYPOTHESIS_EXPRESSION_SETS_CLOSED');
+  const reviews = checkpoint.independentReviews;
+  if (!reviews) {
+    if (
+      opened?.payload.independentReviewVersion !== undefined ||
+      closed?.payload.independentReviewManifestHash !== undefined
+    ) {
+      throw new Error('STRICT_INDEPENDENT_REVIEW_CHECKPOINT_MISSING');
+    }
+    // 已发布的旧版本只允许沿原有只读复验路径返回。旧的未完成批次没有评审意见，
+    // 不能在恢复时把“未知”升级为允许写入，需要从新的授权批次开始。
+    if (
+      (opened || checkpoint.privateCorpusContent || checkpoint.privateCorpus) &&
+      journal.resumePoint !== 'FINALIZED'
+    ) {
+      throw new Error('STRICT_INDEPENDENT_REVIEW_RESTART_REQUIRED');
+    }
+    return;
+  }
+  if (closed && closed.payload.independentReviewManifestHash !== reviews.manifestHash) {
+    throw new Error('STRICT_INDEPENDENT_REVIEW_JOURNAL_DIVERGENCE');
+  }
+  assertIndependentReviewCheckpoint(reviews, checkpoint.privateCorpusContent);
+  if (checkpoint.privateCorpus) {
+    assertIndependentReviewCheckpoint(reviews, checkpoint.privateCorpus);
+  }
 }
 
 async function ensurePrivateCorpus(
@@ -692,6 +739,10 @@ async function ensurePrivateCorpus(
     throw new Error('STRICT_PRIVATE_CORPUS_WORKSPACE_RESOLVER_MISMATCH');
   }
   const semanticReviewCheckpoint = createSemanticReviewCheckpointPort(context);
+  const initialReviews = context.checkpoint.independentReviews;
+  if (!initialReviews) {
+    throw new Error('STRICT_INDEPENDENT_REVIEW_CHECKPOINT_MISSING');
+  }
   let content = context.checkpoint.privateCorpusContent;
   if (!content) {
     const initReceipt = await readOptionalJson(
@@ -715,6 +766,10 @@ async function ensurePrivateCorpus(
       planHash: planning.compiledPlan.canonicalPlanHash,
       producerModelHash: context.authorization.planning.modelHash,
       recoveryRoot: path.join(context.operationRoot, 'prepared-rows'),
+      independentReviews: independentReviewPort(initialReviews, async (reviews) => {
+        context.checkpoint.independentReviews = reviews;
+        await writeCheckpoint(context.operationRoot, context.checkpoint);
+      }),
       runId: context.input.request.runId,
       runtimeReceiptHash: context.runtimeArtifactReceipt.receiptHash,
       terminalObligations: analysis.fixpoint.terminalObligations,
@@ -727,11 +782,16 @@ async function ensurePrivateCorpus(
       onRevisionInitialized: (receipt) =>
         writeJsonAtomic(path.join(context.operationRoot, REVISION_INIT_FILE), receipt),
     });
+    assertIndependentReviewCheckpoint(
+      context.checkpoint.independentReviews ?? initialReviews,
+      content
+    );
     context.checkpoint.privateCorpusContent = content;
     await writeCheckpoint(context.operationRoot, context.checkpoint);
   }
   assertStrictPrivateCorpusDispositionReviews(content, analysis);
   await advance(context.journal, 'HYPOTHESIS_EXPRESSION_SETS_CLOSED', {
+    independentReviewManifestHash: content.independentReviewManifestHash,
     expressionSetManifestHash: hashCanonicalJson(
       content.hypothesisExpressionSetReceipts.map((receipt) => receipt.receiptHash)
     ),

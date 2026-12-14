@@ -52,6 +52,7 @@ import {
   executeStrictDispositionReviewV5,
   type StrictSemanticReviewCheckpointPortV1,
 } from './StrictDispositionReviewRuntime.js';
+import { hasStrictReviewSuccessor } from './StrictIndependentReviewCheckpoint.js';
 import type {
   StrictPrivateCorpusContentResultV1,
   StrictPrivateCorpusResultV1,
@@ -1843,21 +1844,48 @@ function resolveStrictG3Residue(
       )
     ),
   ].sort();
+  const receipts = new Map(
+    input.privateCorpus.hypothesisExpressionSetReceipts.map((receipt) => [
+      receipt.receiptId,
+      receipt,
+    ])
+  );
   const suppressedExpressionIds = input.expressionSets
-    .flatMap((set) => set.proposals)
-    .map((proposal) => proposal.expressionId)
-    .filter((expressionId) => {
-      const fate = terminalByExpression.get(expressionId)?.terminalFate;
+    .flatMap((set) => set.proposals.map((proposal) => ({ set, proposal })))
+    .filter(({ set, proposal }) => {
+      const terminal = terminalByExpression.get(proposal.expressionId);
+      if (!terminal) {
+        return true;
+      }
+      const fate = terminal.terminalFate;
+      if (fate === 'repair-superseded') {
+        // 历史修订仍计入守恒，只排除已有完整父子凭证的旧稿。子版本自身仍经过本轮全部检查。
+        const prior = receipts.get(`expression-set:${set.setId}`);
+        const child = input.expressionSets.find((candidate) => candidate.parentSetId === set.setId);
+        const next = child && receipts.get(`expression-set:${child.setId}`);
+        return (
+          !prior ||
+          prior.terminalHead ||
+          next?.parentReceiptId !== prior.receiptId ||
+          !prior.expressions.some(
+            (row) =>
+              row.expressionId === proposal.expressionId &&
+              row.terminalFate === fate &&
+              row.terminalReceiptHash === terminal.terminalReceiptHash
+          ) ||
+          !hasStrictReviewSuccessor(input.expressionSets, set, proposal)
+        );
+      }
       return (
         !fate ||
         fate === 'g1-rejected' ||
         fate === 'admission-rejected' ||
         fate === 'g2-rejected' ||
-        fate === 'repair-superseded' ||
         fate === 'failed' ||
         fate === 'unknown'
       );
     })
+    .map(({ proposal }) => proposal.expressionId)
     .sort();
   if (unresolvedHypothesisIds.length > 0 || suppressedExpressionIds.length > 0) {
     throw new Error(

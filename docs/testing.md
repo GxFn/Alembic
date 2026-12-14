@@ -47,3 +47,19 @@ Agent internals are tested in `AlembicAgent`: SDK wire formats, model routing, r
 Embedding configuration and host lifecycle belong here: the provider, isolation, route and generation tests use the real Core adapters with controlled HTTP and temporary storage. The direct Core indexing integration fixture must represent stored chunks with real producer/source metadata; an attempted operation or partial object is not evidence that indexing or persistence completed.
 
 Before removing a duplicate test, map its meaningful positive and negative cases to owner coverage and retain a Main consumer test for the actual adapter. SDK mocks must use real `Response` objects and valid protocol payloads. Gate fixtures must include confirmed tool results, and request/reply tests must publish a distinct correlated reply. Never weaken production validation to preserve an obsolete fixture.
+
+## Strict independent review and recovery
+
+Run `npm test -- test/integration/StrictRecipePipelineFacade.integration.test.ts -t G2` to exercise the host with a deterministic reviewer, real package entry points and a temporary private database.
+
+A successful producer stage supplies candidate expressions. It does not authorize a write. The host first obtains G1 and admission receipts for an unchanged fingerprint. An admission match follows the existing disposition path with its verified target. On the admit path the Agent projects its independent assessment using Core's G2 rules. The admission result and the reviewer's duplicate opinion are separate evidence.
+
+| Review result | Host behavior |
+| --- | --- |
+| Unscored rejection | Save a failed gate return with the original reason. Never invent scores. |
+| Reject, including an unsupported novelty or a duplicate or merge opinion | Bind the rejection to the G2 receipt. Do not persist that proposal. Unresolved proposals prevent publication. |
+| Revise, no successor | Save the decision and stop with `STRICT_G2_REVISION_REQUIRED`. The host does not generate a replacement on its own. |
+| Revise, matching revised child supplied | Retain the previous version as historical. Only the successor can satisfy the outstanding review after fresh admission and evaluation. Further requests for revision after two repairs are rejected. |
+| Pass | Require both decisions to approve the same revision, then verify persistence, publication and readback separately. |
+
+The checkpoint stores structured decisions before any candidate write. Resume verifies the stored decision, its input binding and the journal's sealed review manifest. Do not edit or delete failed decisions to retry. A historical finalized run may be verified read-only. An unfinished legacy batch without review evidence must restart under a new authorization.
