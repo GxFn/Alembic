@@ -106,6 +106,17 @@ export interface KnowledgeStatsWire {
     searchHitsLast30d: number;
     version: number;
     ruleFalsePositiveRate: number | null;
+    /**
+     * 暂存复核结论：形状与 StatsProps.stagingReview 一致。
+     * Stats.toJSON() 只在该字段存在时原样输出，未复核的条目不带它，故为可选；
+     * 这里只补类型契约，供 Dashboard 生成类型读取，不改变任何运行时行为。
+     */
+    stagingReview?: {
+        outcome: 'pass' | 'fail';
+        reviewer?: string;
+        notes?: string;
+        reviewedAt: number;
+    };
 }
 export interface KnowledgeConstraintsWire {
     guards: Array<{
