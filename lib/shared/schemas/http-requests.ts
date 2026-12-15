@@ -61,7 +61,9 @@ export const DeprecateKnowledgeBody = z.object({
   reason: z.string().min(1, 'reason is required'),
 });
 
-export const BatchPublishBody = BatchIds;
+export const BatchPublishBody = BatchIds.extend({
+  autoApprovableOnly: z.boolean().optional(),
+});
 
 export const BatchDeleteBody = BatchIds;
 

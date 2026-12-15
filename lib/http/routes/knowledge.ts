@@ -98,16 +98,10 @@ router.get('/', async (req: Request, res: Response): Promise<void> => {
   const container = getServiceContainer();
   const knowledgeService = container.get('knowledgeService');
 
-  if (keyword) {
-    const result = await knowledgeService.search(String(keyword), { page, pageSize });
-    const sanitized = sanitizePaginatedForAPI(
-      result as unknown as Parameters<typeof sanitizePaginatedForAPI>[0]
-    );
-    await attachSourceRefStatus(container, (sanitized as { data: Record<string, unknown>[] }).data);
-    return void res.json({ success: true, data: sanitized });
-  }
-
   const filters: Record<string, unknown> = {};
+  if (keyword) {
+    filters.keyword = String(keyword);
+  }
   if (lifecycle) {
     filters.lifecycle = lifecycle;
   }
@@ -192,7 +186,7 @@ router.get('/lifecycle', async (req: Request, res: Response) => {
  * staging 复核队列（Option A：宿主 LLM 按需复核的只读读面）。返回 staging 中「尚无 pass/fail
  * 结论」的条目及其「断言 vs 源码」所需内容（断言四要素 + reasoning.sources 引用位置）；宿主据此
  * 读源码、对比断言，再经 POST /:id/staging-review（或 in-process knowledge.manage review）写回结论。
- * 可选 ?limit=N（最旧优先）。必须置于 GET /:id 之前，否则被字面路由遮蔽。Dashboard 与复核者共用。
+ * 可选 ?limit=N（截止时间最早优先，未设截止时间排最后）。必须置于 GET /:id 之前。
  */
 router.get('/staging-review-queue', async (req: Request, res: Response) => {
   const container = getServiceContainer();
@@ -486,7 +480,11 @@ router.post('/batch-publish', validate(BatchPublishBody), async (req: Request, r
 
   const container = getServiceContainer();
   const recipeProductionGateway = container.get('recipeProductionGateway');
-  const context = getContext(req);
+  // 旧请求与人工勾选仍走显式审核。快速发布的资格由 Core 在每条写入前复核。
+  const context = {
+    ...getContext(req),
+    ...(req.body.autoApprovableOnly === true ? { autoApprovableOnly: true } : {}),
+  };
 
   const results = await Promise.allSettled(
     ids.map((id: string) =>
@@ -665,7 +663,10 @@ router.post('/:id/staging-review', async (req: Request, res: Response) => {
   if (!recorded) {
     res.status(409).json({
       success: false,
-      error: { message: `entry ${id} is not in staging`, code: 'NOT_IN_STAGING' },
+      error: {
+        message: `entry ${id} is not in staging or changed during review`,
+        code: 'NOT_IN_STAGING',
+      },
     });
     return;
   }

@@ -100,6 +100,18 @@ it('registered evolution factories preserve promotion and patch truth through fi
       stagingDeadline: null,
     });
 
+    const verification = await container.get('proposalGateway').submit({
+      recipeId: entry.id,
+      action: 'valid',
+      source: 'host-agent',
+      confidence: 0.9,
+    });
+    expect(verification.outcome).toBe('verified');
+    await sync.syncAll(runtime.connection.getDb());
+    expect(
+      (await repositories.knowledgeRepository.findById(entry.id))?.stats.lastVerifiedAt
+    ).toBeGreaterThan(0);
+
     const result = await container.get('contentPatcher').applyProposal({
       id: 'factory-patch',
       type: 'update',

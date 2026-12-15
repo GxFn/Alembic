@@ -3,6 +3,7 @@ import { invokeRouter } from '../helpers/express.js';
 
 const mocks = vi.hoisted(() => ({
   knowledgeService: {
+    list: vi.fn(),
     create: vi.fn(),
     delete: vi.fn(),
     publish: vi.fn(),
@@ -247,6 +248,53 @@ describe('knowledge route entrypoint safety boundary', () => {
     expect(mocks.knowledgeService.publish).not.toHaveBeenCalled();
   });
 
+  test('uses one paginated query for both keyword and structural filters', async () => {
+    mocks.knowledgeService.list.mockResolvedValue({
+      data: [],
+      pagination: { page: 2, pageSize: 10, total: 10 },
+    });
+    const response = await invokeRouter(knowledgeRouter, {
+      mountPath: '/api/v1/knowledge',
+      path: '/api/v1/knowledge?keyword=A_%25&source=manual&category=architecture&lifecycle=staging&kind=pattern&language=swift&tag=test&page=2&limit=10',
+    });
+    expect(response.status).toBe(200);
+    expect(mocks.knowledgeService.list).toHaveBeenCalledWith(
+      {
+        keyword: 'A_%',
+        source: 'manual',
+        category: 'architecture',
+        lifecycle: 'staging',
+        kind: 'pattern',
+        language: 'swift',
+        tag: 'test',
+      },
+      { page: 2, pageSize: 10 }
+    );
+    expect(response.body.data).toMatchObject({ pagination: { total: 10, page: 2 } });
+  });
+
+  test('forwards quick publication intent for every ID and preserves partial results', async () => {
+    mocks.recipeProductionGateway.publish.mockRejectedValueOnce(new Error('No longer eligible'));
+    const response = await invokeRouter(knowledgeRouter, {
+      body: { ids: ['revoked', 'k-1'], confirmed: true, autoApprovableOnly: true },
+      method: 'POST',
+      mountPath: '/api/v1/knowledge',
+      path: '/api/v1/knowledge/batch-publish',
+    });
+    expect(response.status).toBe(200);
+    for (const id of ['revoked', 'k-1']) {
+      expect(mocks.recipeProductionGateway.publish).toHaveBeenCalledWith(
+        id,
+        expect.objectContaining({ autoApprovableOnly: true })
+      );
+    }
+    expect(response.body.data).toMatchObject({
+      successCount: 1,
+      failureCount: 1,
+      failed: [{ id: 'revoked', error: 'No longer eligible' }],
+    });
+  });
+
   test('batch publish keeps confirmation gate and reports one freshness refresh', async () => {
     const response = await invokeRouter(knowledgeRouter, {
       body: { ids: ['k-1', 'k-2'], confirmed: true },
@@ -257,6 +305,9 @@ describe('knowledge route entrypoint safety boundary', () => {
 
     expect(response.status).toBe(200);
     expect(mocks.recipeProductionGateway.publish).toHaveBeenCalledTimes(2);
+    expect(mocks.recipeProductionGateway.publish.mock.calls[0][1]).not.toHaveProperty(
+      'autoApprovableOnly'
+    );
     expect(mocks.searchEngine.refreshIndex).toHaveBeenCalledTimes(1);
     expect(response.body.data).toMatchObject({
       successCount: 2,
